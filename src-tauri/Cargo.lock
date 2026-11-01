@@ -5839,6 +5839,7 @@ dependencies = [
  "hmac 0.13.0",
  "log",
  "oo7",
+ "rand 0.10.3",
  "russh",
  "russh-sftp",
  "serde",

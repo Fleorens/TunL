@@ -4,6 +4,7 @@ pub mod edit;
 pub mod exchange;
 pub mod groups;
 pub mod import;
+pub mod keys;
 pub mod probe;
 pub mod prompts;
 pub mod rdp;
@@ -43,6 +44,9 @@ mod ipc_tests;
 
 #[cfg(test)]
 mod ipc_import_tests;
+
+#[cfg(test)]
+mod ipc_keys_tests;
 
 #[cfg(test)]
 mod ipc_ssh_tests;
