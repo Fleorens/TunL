@@ -444,10 +444,10 @@ describe("what is written to the terminal", () => {
 
 ## Critères d'acceptation
 
-- [ ] `npm run review` passe, et `node scripts/contract-tests.mjs T61 --check` affiche `OK` partout.
-- [ ] `grep -c "snippets_list\|snippet_create\|snippet_update\|snippet_delete" src-tauri/src/lib.rs` compte 4.
-- [ ] `grep -rn "snippets" src-tauri/src/store/mod.rs` ne montre aucun changement de `STORE_VERSION`.
-- [ ] Aucune nouvelle exception `project-rules: allow`.
+- [x] `npm run review` passe, et `node scripts/contract-tests.mjs T61 --check` affiche `OK` partout.
+- [x] `grep -c "snippets_list\|snippet_create\|snippet_update\|snippet_delete" src-tauri/src/lib.rs` compte 4.
+- [x] `grep -rn "snippets" src-tauri/src/store/mod.rs` ne montre aucun changement de `STORE_VERSION`.
+- [x] Aucune nouvelle exception `project-rules: allow`.
 
 ## À regarder par Florian
 
