@@ -80,7 +80,7 @@ function KnownHostRow({ entry, onForget }: { entry: KnownHostEntry; onForget: ()
   const [open, setOpen] = useState(false);
   const forgetLabel = t("settings.ssh.forget", { host: entry.host });
   return (
-    <li aria-label={hostLabel(entry.host, entry.port)} className="flex items-center gap-3 py-2">
+    <li aria-label={hostLabel(entry.host, entry.port)} className="flex items-center gap-3 py-0">
       <div className="grid min-w-0 flex-1">
         <span className="truncate font-mono text-sm">{entry.host}</span>
         <span
@@ -111,10 +111,7 @@ export function KnownHostsList() {
   const { t } = useTranslation();
   const { entries, forget } = useKnownHosts();
   return (
-    <SettingGroup
-      title={t("settings.ssh.knownHosts")}
-      description={t("settings.ssh.knownHostsHelp")}
-    >
+    <SettingGroup title={t("settings.ssh.knownHosts")}>
       {entries === null ? null : entries.length === 0 ? (
         <p className="py-3 text-xs text-muted-foreground">{t("settings.ssh.noKnownHosts")}</p>
       ) : (

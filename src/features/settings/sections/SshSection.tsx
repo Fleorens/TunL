@@ -1,6 +1,7 @@
 // The Settings tab — SSH: the connection defaults (timeout, keepalive) and the known hosts TunL trusts (T31b).
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
+import { SshKeysList } from "@/features/keys/SshKeysList";
 import { SettingGroup, SettingSelect } from "@/features/settings/SettingRow";
 import { saveSettings } from "@/features/settings/save-settings";
 import { KnownHostsList } from "@/features/settings/sections/KnownHostsList";
@@ -28,8 +29,8 @@ export function SshSection() {
   }));
 
   return (
-    <div className="flex flex-col gap-6">
-      <SettingGroup title={t("settings.ssh.defaults")} description={t("settings.ssh.defaultsHelp")}>
+    <div className="flex flex-col gap-0">
+      <SettingGroup title={t("settings.ssh.defaults")}>
         <SettingSelect
           label={t("settings.ssh.connectTimeout")}
           value={String(connectTimeout)}
@@ -43,7 +44,6 @@ export function SshSection() {
         />
         <SettingSelect
           label={t("settings.ssh.keepalive")}
-          description={t("settings.ssh.keepaliveHelp")}
           value={String(keepalive)}
           options={keepaliveOptions(t, keepalive)}
           onChange={(next) =>
@@ -54,6 +54,7 @@ export function SshSection() {
           }
         />
       </SettingGroup>
+      <SshKeysList />
       <KnownHostsList />
     </div>
   );

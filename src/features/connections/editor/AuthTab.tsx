@@ -1,7 +1,11 @@
+import { FilePlus } from "lucide-react";
+import { useState } from "react";
 import { useController } from "react-hook-form";
 import { useTranslation } from "react-i18next";
+import { IconButton } from "@/components/IconButton";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { GenerateKeyDialog } from "@/features/keys/GenerateKeyDialog";
 import { FieldError } from "./FieldError";
 import { useFormHook } from "./form-context";
 import type { ConnectionFormValues } from "./form-values";
@@ -47,6 +51,7 @@ function AuthCard({
 export function AuthTab() {
   const { t } = useTranslation();
   const form = useFormHook();
+  const [open, setOpen] = useState(false);
   const protocolForm = useController({ name: "protocol", control: form.control });
   const rdpDomainForm = useController({ name: "rdpDomain", control: form.control });
   const sshAuthForm = useController({ name: "sshAuthMethod", control: form.control });
@@ -85,15 +90,26 @@ export function AuthTab() {
         <>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="sshKeyPath">{t("editor.fields.keyPath")}</Label>
-            <Input
-              id="sshKeyPath"
-              {...sshKeyPathForm.field}
-              placeholder="~/.ssh/id_ed25519"
-              aria-invalid={sshKeyPathForm.fieldState.invalid}
-            />
+            <div className="flex items-center gap-2">
+              <Input
+                id="sshKeyPath"
+                {...sshKeyPathForm.field}
+                placeholder="~/.ssh/id_ed25519"
+                aria-invalid={sshKeyPathForm.fieldState.invalid}
+                className="flex-1"
+              />
+              <IconButton label={t("editor.auth.generateKey")} onClick={() => setOpen(true)}>
+                <FilePlus className="size-4" />
+              </IconButton>
+            </div>
             <FieldError message={sshKeyPathForm.fieldState.error?.message} />
           </div>
           <SecretField kind="passphrase" />
+          <GenerateKeyDialog
+            open={open}
+            onOpenChange={setOpen}
+            onGenerated={(key) => sshKeyPathForm.field.onChange(key.privatePath)}
+          />
         </>
       )}
 
