@@ -124,11 +124,12 @@ pub fn generate_ed25519(
         .map_err(|error| AppError::internal(error.to_string()))?;
     write_file(&private_path, private_openssh.as_bytes(), 0o600)?;
 
-    let public_line = public.to_openssh().map_err(|error| AppError::internal(error.to_string()))?;
-    write_file(&public_path, format!("{public_line}\n").as_bytes(), 0o644).map_err(|error| {
+    let public_line = public
+        .to_openssh()
+        .map_err(|error| AppError::internal(error.to_string()))?;
+    write_file(&public_path, format!("{public_line}\n").as_bytes(), 0o644).inspect_err(|_| {
         // The public key could not be written: remove the private key just created so nothing private is left behind.
         let _ = fs::remove_file(&private_path);
-        error
     })?;
 
     Ok(SshKeyFile {
@@ -192,7 +193,15 @@ mod tests {
     #[test]
     fn accepts_and_refuses_the_contract_names() {
         let long = "k".repeat(65);
-        for name in ["", ".hidden", "../evil", "a/b", "key.pub", "with space", long.as_str()] {
+        for name in [
+            "",
+            ".hidden",
+            "../evil",
+            "a/b",
+            "key.pub",
+            "with space",
+            long.as_str(),
+        ] {
             assert!(!valid_key_name(name));
         }
         for name in ["id_ed25519", "work-2026.key", "a"] {

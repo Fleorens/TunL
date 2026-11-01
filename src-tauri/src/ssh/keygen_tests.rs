@@ -36,7 +36,10 @@ fn a_new_pair_is_private_and_listed() {
     assert_eq!(key.public_key, public.trim_end());
     let private = PrivateKey::from_openssh(read(&dir.join("id_ed25519"))).unwrap();
     assert!(!private.is_encrypted());
-    assert_eq!(private.fingerprint(HashAlg::Sha256).to_string(), key.fingerprint);
+    assert_eq!(
+        private.fingerprint(HashAlg::Sha256).to_string(),
+        key.fingerprint
+    );
     assert_eq!(
         PublicKey::from_openssh(&public)
             .unwrap()
@@ -55,11 +58,17 @@ fn a_passphrase_encrypts_the_private_key() {
     assert!(private.is_encrypted());
     assert!(private.decrypt("wrong").is_err());
     let open = private.decrypt("correct horse").unwrap();
-    assert_eq!(open.fingerprint(HashAlg::Sha256).to_string(), key.fingerprint);
+    assert_eq!(
+        open.fingerprint(HashAlg::Sha256).to_string(),
+        key.fingerprint
+    );
 
     generate_ed25519(dir.path(), "plain", "", Some("")).unwrap();
     let plain = PrivateKey::from_openssh(read(&dir.path().join("plain"))).unwrap();
-    assert!(!plain.is_encrypted(), "an empty passphrase is no passphrase");
+    assert!(
+        !plain.is_encrypted(),
+        "an empty passphrase is no passphrase"
+    );
 }
 
 #[test]
@@ -83,7 +92,15 @@ fn an_existing_file_is_never_overwritten() {
 #[test]
 fn bad_names_and_comments_are_refused_before_anything_is_written() {
     let long = "k".repeat(65);
-    for name in ["", ".hidden", "../evil", "a/b", "key.pub", "with space", long.as_str()] {
+    for name in [
+        "",
+        ".hidden",
+        "../evil",
+        "a/b",
+        "key.pub",
+        "with space",
+        long.as_str(),
+    ] {
         assert!(!valid_key_name(name), "{name:?}");
     }
     for name in ["id_ed25519", "work-2026.key", "a"] {

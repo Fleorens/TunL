@@ -5,7 +5,7 @@
 use tauri::State;
 
 use crate::error::AppResult;
-use crate::ssh::keygen::{generate_ed25519, list_keys, SshKeyFile};
+use crate::ssh::keygen::{SshKeyFile, generate_ed25519, list_keys};
 use crate::state::AppState;
 
 /// The SSH keys folder inside the app config directory (docs/01-architecture.md §9).
