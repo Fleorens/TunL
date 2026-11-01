@@ -15,6 +15,7 @@ import { secretHandlers } from "./mock/secrets";
 import { resetMockSessions, sessionHandlers } from "./mock/sessions";
 import { settingsHandlers } from "./mock/settings";
 import { resetMockSftp, sftpHandlers } from "./mock/sftp";
+import { snippetHandlers } from "./mock/snippets";
 import { resetMockTabs, tabsHandlers } from "./mock/tabs";
 import { resetMockTransfers, transferHandlers } from "./mock/transfers";
 import { resetMockWindow, windowHandlers } from "./mock/window";
@@ -65,6 +66,7 @@ const HANDLERS: Record<string, Handler> = {
   ...settingsHandlers,
   ...sessionHandlers,
   ...sftpHandlers,
+  ...snippetHandlers,
   ...tabsHandlers,
   ...transferHandlers,
   ...windowHandlers,

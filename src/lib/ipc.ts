@@ -19,6 +19,8 @@ import type { SecretKind } from "@/bindings/SecretKind";
 import type { SessionEvent } from "@/bindings/SessionEvent";
 import type { SessionTarget } from "@/bindings/SessionTarget";
 import type { Settings } from "@/bindings/Settings";
+import type { Snippet } from "@/bindings/Snippet";
+import type { SnippetInput } from "@/bindings/SnippetInput";
 import type { StoreSnapshot } from "@/bindings/StoreSnapshot";
 import type { TitleBarMode } from "@/bindings/TitleBarMode";
 import type { TransferEvent } from "@/bindings/TransferEvent";
@@ -111,6 +113,13 @@ export const ipc = {
   // Settings
   settingsGet: () => call<Settings>("settings_get"),
   settingsUpdate: (settings: Settings) => call<Settings>("settings_update", { settings }),
+
+  // Saved commands (T61): a name, a text, and where it is offered. Stored in `snippets.json`.
+  snippetsList: () => call<Snippet[]>("snippets_list"),
+  snippetCreate: (input: SnippetInput) => call<Snippet>("snippet_create", { input }),
+  snippetUpdate: (id: string, input: SnippetInput) =>
+    call<Snippet>("snippet_update", { id, input }),
+  snippetDelete: (id: string) => call<void>("snippet_delete", { id }),
 
   // Tabs (T60): the tabs of the last run, to offer reopening at startup, and the saved set.
   tabsLoad: () => call<SavedTab[]>("tabs_load"),

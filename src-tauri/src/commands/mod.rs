@@ -10,6 +10,7 @@ pub mod rdp;
 pub mod secrets;
 pub mod settings;
 pub mod sftp;
+pub mod snippets;
 pub mod ssh;
 pub mod store;
 pub mod tabs;
@@ -20,6 +21,8 @@ pub mod wol;
 mod ipc_known_hosts_tests;
 #[cfg(test)]
 mod ipc_prompts_tests;
+#[cfg(test)]
+mod ipc_snippets_tests;
 #[cfg(test)]
 mod ipc_tabs_tests;
 

@@ -6,8 +6,10 @@ import type { ConnectionTemplates } from "@/bindings/ConnectionTemplates";
 import type { Group } from "@/bindings/Group";
 import type { ProtocolSettings } from "@/bindings/ProtocolSettings";
 import type { Settings } from "@/bindings/Settings";
+import type { Snippet } from "@/bindings/Snippet";
 import type { SshAuth } from "@/bindings/SshAuth";
 import type { WolConfig } from "@/bindings/WolConfig";
+import { MOCK_SNIPPETS } from "./snippets";
 
 /** Fixed, readable UUIDs for the demo data (the property names are the readable part). */
 export const MOCK_IDS = {
@@ -361,6 +363,8 @@ export interface MockState {
   connections: Connection[];
   settings: Settings;
   quarantined: string[];
+  /** The saved commands, in order, to offer on a tab (T61). */
+  snippets: Snippet[];
   /** `"<connectionId>:<kind>"` for every stored secret. Never the value itself (S1). */
   secrets: string[];
 }
@@ -372,6 +376,7 @@ export function freshState(): MockState {
     connections: [...MOCK_CONNECTIONS],
     settings: MOCK_SETTINGS,
     quarantined: [],
+    snippets: [...MOCK_SNIPPETS],
     secrets: [`${MOCK_IDS.ad01}:password`, `${MOCK_IDS.dbProd}:passphrase`],
   });
 }
