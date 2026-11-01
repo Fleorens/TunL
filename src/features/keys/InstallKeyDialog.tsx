@@ -115,10 +115,12 @@ export function InstallKeyDialog({
   const switchToKey = async (): Promise<void> => {
     // canUseKey guarantees an SSH connection that does not already use this key.
     if (connection.settings.protocol !== "ssh" || !selectedKey) return;
-    const input = toInput(connection);
-    input.settings = {
-      ...connection.settings,
-      auth: { method: "key", path: selectedKey.privatePath },
+    const input = {
+      ...toInput(connection),
+      settings: {
+        ...connection.settings,
+        auth: { method: "key" as const, path: selectedKey.privatePath },
+      },
     };
     const updated = await useConnections.getState().update(connection.id, input);
     if (!updated.ok) {

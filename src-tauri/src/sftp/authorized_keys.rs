@@ -58,15 +58,21 @@ impl KeyParts {
     }
 }
 
-/// `key.to_openssh()`, one OpenSSH line, or an internal error when it is not one line.
+/// `key.to_openssh()`, one OpenSSH line, or an error when it is not one line: the parser keeps everything after
+/// the base64 data as the comment, line breaks included, and a second line must never reach the server.
 fn key_line(key: &PublicKey) -> AppResult<String> {
-    key.to_openssh()
-        .map_err(|error| AppError::internal(format!("the public key is not one line: {error}")))
+    let line = key
+        .to_openssh()
+        .map_err(|error| AppError::internal(format!("the public key is not one line: {error}")))?;
+    if line.contains(['\n', '\r']) {
+        return Err(AppError::validation("publicKeyPath", "is not one line"));
+    }
+    Ok(line)
 }
 
 /// Read the public key the UI chose. `public_key_path` must be exactly `~/.ssh/<name>.pub` with
 /// `valid_key_name(<name>)`, else `validation("publicKeyPath", …)`; read from `ssh_dir`. A missing file:
-/// `not_found`; a file that is not one OpenSSH public key: `validation("publicKeyPath", …)`. The message never
+/// `not_found`; a file that is not one OpenSSH public key on one line: `validation("publicKeyPath", …)`. The message never
 /// quotes the file (S7).
 pub fn read_public_key(ssh_dir: &Path, public_key_path: &str) -> AppResult<PublicKey> {
     // The path is `~/.ssh/<name>.pub` with a single, valid component (no "/", no "..", no traversal).
@@ -101,6 +107,10 @@ pub fn read_public_key(ssh_dir: &Path, public_key_path: &str) -> AppResult<Publi
         Err(error) => return Err(error.into()),
     };
 
+    // One OpenSSH line, its final line break aside: anything more would be appended to the server's file.
+    if content.trim_end().contains(['\n', '\r']) {
+        return Err(AppError::validation("publicKeyPath", "is not one line"));
+    }
     PublicKey::from_openssh(&content)
         .map_err(|_| AppError::validation("publicKeyPath", "is not a public key"))
 }

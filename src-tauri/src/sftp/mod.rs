@@ -24,6 +24,8 @@ pub mod tree;
 pub mod tree_upload;
 
 #[cfg(test)]
+mod authorized_keys_line_tests;
+#[cfg(test)]
 mod authorized_keys_tests;
 #[cfg(test)]
 mod ops_tests;
@@ -100,8 +102,8 @@ impl SftpRegistry {
             .ok_or_else(|| AppError::not_found(format!("sftp session {id}")))
     }
 
-    /// The connection the session under `id` was opened from, or `not_found` when the tab is not
-    /// (or no longer) connected.
+    /// The connection the session under `id` was opened from: `None` when the tab is not (or no longer)
+    /// connected, or was opened without a saved connection.
     pub fn connection_id(&self, id: Uuid) -> AppResult<Option<Uuid>> {
         let map = self
             .sessions

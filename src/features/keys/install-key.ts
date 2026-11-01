@@ -21,11 +21,14 @@ export function installKey(
 
   return new Promise<KeyInstall>((resolve, reject) => {
     let settled = false;
+    const onAbort = (): void =>
+      fail({ kind: "cancelled", message: "install cancelled", detail: null });
 
     // Close the session exactly once, whatever the outcome, so one is never left open on the backend.
     const close = (): void => {
       if (settled) return;
       settled = true;
+      signal?.removeEventListener("abort", onAbort);
       // A failed close has no recovery here; swallow it rather than leave an unhandled rejection.
       ipc.sessionClose(sessionId).catch(() => {});
     };
@@ -40,6 +43,8 @@ export function installKey(
     };
 
     const onEvent = (event: SessionEvent): void => {
+      // Cancelled (or already over): a late `connected` must not install the key anyway.
+      if (settled) return;
       if (event.type === "connected") {
         void ipc.sftpInstallKey(sessionId, publicKeyPath).then(settle).catch(fail);
       } else if (event.type === "error") {
@@ -47,9 +52,12 @@ export function installKey(
       }
     };
 
-    signal?.addEventListener("abort", () =>
-      fail({ kind: "cancelled", message: "install cancelled", detail: null }),
-    );
+    if (signal?.aborted) {
+      // Cancelled before it started: no session to open (closing an unknown id is harmless).
+      onAbort();
+      return;
+    }
+    signal?.addEventListener("abort", onAbort, { once: true });
 
     void ipc.sftpOpen(sessionId, { type: "saved", connectionId }, onEvent).catch(fail);
   });
