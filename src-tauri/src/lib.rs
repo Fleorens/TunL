@@ -185,6 +185,7 @@ pub fn invoke_handler<R: tauri::Runtime>()
         commands::keys::ssh_key_generate,
         commands::rdp::rdp_detect,
         commands::rdp::rdp_open,
+        commands::rdp::rdp_open_quick,
         commands::wol::wol_wake,
         window_chrome::window_apply_title_bar,
     ]

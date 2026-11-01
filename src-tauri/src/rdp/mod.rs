@@ -10,6 +10,8 @@ mod detect_tests;
 #[cfg(test)]
 mod launch_tests;
 #[cfg(test)]
+mod quick_tests;
+#[cfg(test)]
 mod tunnel_cert_tests;
 #[cfg(test)]
 mod tunnel_fallback_tests;
