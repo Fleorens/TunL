@@ -1,10 +1,10 @@
 # Plan de réalisation — TunL v1
 
-70 fiches en 11 jalons (dont 16 encore à écrire). Chaque fiche tient dans **une session opencode** du modèle local.
+70 fiches en 11 jalons, toutes écrites. Chaque fiche tient dans **une session opencode** du modèle local.
 L'orchestrateur (Claude) écrit les fiches détaillées **par lots** : chaque lot est ajusté après relecture de ce que
 le modèle a réellement livré. Une fiche qui cite des signatures de code pas encore écrit finirait par mentir.
 
-## Où on en est (2026-10-30)
+## Où on en est (2026-11-01)
 
 - Lots 1 à 5 : **validés** (T01 → T30). Revue du lot 5 le 2026-10-20 : quatre défauts corrigés et figés
   (`e2e/review-lot5.spec.ts`, `src-tauri/src/sftp/transfer_reserve_tests.rs`), voir le commit de revue.
@@ -13,9 +13,12 @@ le modèle a réellement livré. Une fiche qui cite des signatures de code pas e
 - Lot 7 : **validé** (T43 → T53), issu de la revue globale du 2026-10-27 (`docs/09-revue-globale.md`). Revue du
   2026-10-30 : le focus sur « Nom » de T44 ne marchait qu'au démarrage de l'app (son test passait par chance de
   timing, et la file de `dev` ne lance pas les e2e), corrigé et figé (`e2e/review-lot7.spec.ts`).
-- Lot 8 : **prêt** (T54 → T60, M10 : SFTP et onglets), écrit le 2026-10-30 à la revue du lot 7. Ordre conseillé :
-  celui du tableau M10 (chaque fiche dépend de la précédente).
-- Lot 9 (T61 → T64c) : **cadré** dans `docs/10-fonctions-a-venir.md`, fiches à écrire à la revue du lot 8.
+- Lot 8 : **validé** (T54 → T60, M10 : SFTP et onglets). Revue du 2026-10-31 : T59 relancée (job #78) puis
+  complétée (titre d'un doublon, garde du dialogue de fermeture, `tabsRightOf`), critères visuels vérifiés sur
+  captures du mock.
+- Lot 9 : **prêt** (T61 → T64c, M10 : commandes enregistrées, clés SSH, RDP rapide, volets), écrit le 2026-11-01.
+  Ordre conseillé : celui du tableau M10 (chaque fiche dépend de la précédente). Décisions prises à l'écriture :
+  `docs/10-fonctions-a-venir.md` § « Décisions prises à l'écriture du lot 9 ».
 - À partir de T17b, `npm run review` démarre aussi les conteneurs SSH de test (podman, `npm run test:ssh`).
 - En attente de Florian, dans la vraie app (`npm run tauri dev`) :
   - T10 et T11 : créer, modifier et supprimer une connexion, avec un bastion (voir « À regarder » des deux fiches) ;
@@ -195,22 +198,22 @@ Périmètre et décisions : `docs/10-fonctions-a-venir.md`.
 
 | Fiche | Titre | Dépend de | Risque | Repli | Statut |
 |---|---|---|---|---|---|
-| T54 | SFTP : sélection multiple, téléchargement et suppression en lot | T53 | moyen | Sonnet 5 · medium | livrée |
-| T55 | SFTP : téléchargement récursif d'un dossier | T54 | moyen | Opus 5 · high | livrée |
-| T56 | SFTP : envoi récursif d'un dossier | T55 | moyen | Opus 5 · high | livrée |
-| T57 | SFTP : éditer un fichier distant — moteur (dossier privé, surveillance, renvoi, conflit) | T56 | **élevé** | Opus 5 · high | livrée |
-| T57b | SFTP : éditer un fichier distant — interface | T57 | moyen | Sonnet 5 · medium | livrée |
-| T58 | SSH ↔ SFTP en un clic (ouvrir en SFTP, terminal dans le dossier) | T57b | faible | Sonnet 5 · medium | livrée |
-| T59 | Onglets : glisser pour réordonner, menu d'onglet (dupliquer, fermer les autres) | T58 | moyen | Sonnet 5 · medium | livrée |
-| T60 | Rouvrir les onglets de la dernière fois (réglage Jamais / Demander / Toujours) | T59 | faible | Sonnet 5 · medium | livrée |
-| T61 | Commandes enregistrées : modèle, `snippets.json`, commandes, ipc et mock | T60 | moyen | Sonnet 5 · high | à écrire |
-| T61b | Commandes enregistrées : palette, menu du terminal, Paramètres | T61 | moyen | Sonnet 5 · medium | à écrire |
-| T62 | Clés SSH : générer une paire ed25519 | T61b | moyen | Opus 5 · high | à écrire |
-| T62b | Clés SSH : installer la clé publique sur un serveur | T62 | moyen | Opus 5 · high | à écrire |
-| T63 | RDP rapide sans enregistrer (reprend le contrat de T51 sur `rdp://`) | T62b | moyen | Sonnet 5 · high | à écrire |
-| T64 | Terminal en volets : modèle et store | T63 | moyen | Opus 5 · high | à écrire |
-| T64b | Terminal en volets : rendu, redimensionnement, focus, raccourcis | T64 | **élevé** | Opus 5 · high | à écrire |
-| T64c | Terminal en volets : fermeture, reconnexion par volet, barre d'état | T64b | moyen | Opus 5 · high | à écrire |
+| T54 | SFTP : sélection multiple, téléchargement et suppression en lot | T53 | moyen | Sonnet 5 · medium | validée |
+| T55 | SFTP : téléchargement récursif d'un dossier | T54 | moyen | Opus 5 · high | validée |
+| T56 | SFTP : envoi récursif d'un dossier | T55 | moyen | Opus 5 · high | validée |
+| T57 | SFTP : éditer un fichier distant — moteur (dossier privé, surveillance, renvoi, conflit) | T56 | **élevé** | Opus 5 · high | validée |
+| T57b | SFTP : éditer un fichier distant — interface | T57 | moyen | Sonnet 5 · medium | validée |
+| T58 | SSH ↔ SFTP en un clic (ouvrir en SFTP, terminal dans le dossier) | T57b | faible | Sonnet 5 · medium | validée |
+| T59 | Onglets : glisser pour réordonner, menu d'onglet (dupliquer, fermer les autres) | T58 | moyen | Sonnet 5 · medium | validée |
+| T60 | Rouvrir les onglets de la dernière fois (réglage Jamais / Demander / Toujours) | T59 | faible | Sonnet 5 · medium | validée |
+| T61 | Commandes enregistrées : modèle, `snippets.json`, commandes, ipc et mock | T60 | moyen | Sonnet 5 · high | prête |
+| T61b | Commandes enregistrées : palette, menu du terminal, Paramètres | T61 | moyen | Sonnet 5 · medium | prête |
+| T62 | Clés SSH : générer une paire ed25519 | T61b | moyen | Opus 5 · high | prête |
+| T62b | Clés SSH : installer la clé publique sur un serveur | T62 | moyen | Opus 5 · high | prête |
+| T63 | RDP rapide sans enregistrer (reprend le contrat de T51 sur `rdp://`) | T62b | moyen | Sonnet 5 · high | prête |
+| T64 | Terminal en volets : modèle et store | T63 | moyen | Opus 5 · high | prête |
+| T64b | Terminal en volets : rendu, redimensionnement, focus, raccourcis | T64 | **élevé** | Opus 5 · high | prête |
+| T64c | Terminal en volets : fermeture, reconnexion par volet, barre d'état | T64b | moyen | Opus 5 · high | prête |
 
 ## Chemin critique
 
@@ -235,5 +238,5 @@ local qui écrit le code (voir `AGENTS.md`).
 | 5 | T22 → T30 (+ T25b, T26b, T26c, T26d, T28b) | **validé** à la revue du 2026-10-20 |
 | 6 | T31 → T40 (+ T28c, T30b) | **validé** à la revue du 2026-10-22, T40 le 2026-10-25 |
 | 7 | T43 → T53 | **validé** à la revue du 2026-10-30 (écrit le 2026-10-27, `docs/09-revue-globale.md`) |
-| 8 | T54 → T60 (+ T57b) | écrit le 2026-10-30, à la revue du lot 7 |
-| 9 | T61 → T64 (+ T61b, T62b, T64b, T64c) | cadré, à écrire à la revue du lot 8 |
+| 8 | T54 → T60 (+ T57b) | **validé** à la revue du 2026-10-31 (écrit le 2026-10-30) |
+| 9 | T61 → T64 (+ T61b, T62b, T64b, T64c) | écrit le 2026-11-01, à la revue du lot 8 |

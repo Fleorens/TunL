@@ -84,3 +84,21 @@ les onglets, le terminal et la palette, et une fiche qui cite du code pas encore
 - Raccourcis : partager, fermer le volet, passer au volet suivant ; poignées de redimensionnement
   (`react-resizable-panels`, déjà là).
 - La barre d'état décrit le volet actif. Fermer le dernier volet ferme l'onglet.
+
+### Décisions prises à l'écriture du lot 9 (2026-11-01)
+
+- **Commandes enregistrées** : `snippets.json` illisible → mis en quarantaine comme `connections.json` (jamais
+  remplacé en silence par une liste vide). Plusieurs lignes ne partent qu'en collage entre crochets ; si le shell n'a
+  pas demandé ce mode (`dash`, vieux `bash`), rien n'est envoyé et un toast le dit. Aucun Entrée final, jamais. Le
+  terminal gagne un menu au clic droit (Copier, Coller, Commandes enregistrées).
+- **Clés SSH** : `rand 0.10` devient une dépendance directe de `tunl`, avec la seule fonctionnalité que russh active
+  déjà (aucune crate nouvelle dans `Cargo.lock`). L'installation passe par une courte session SFTP sans onglet
+  (mêmes bastions et mêmes questions qu'un onglet), lancée depuis le menu d'une connexion SSH ; la ligne écrite est
+  reconstruite à partir de la clé (`to_openssh`), jamais recopiée du fichier local, et ajoutée en fin de fichier.
+- **RDP rapide** : cible sans connexion enregistrée, `RdpSettings::default()`, aucun mot de passe lu ni demandé par
+  TunL (FreeRDP le demande). Les tests `rdp://` de T51 sont remplacés par ceux de T63.
+- **Volets** : `sessions` reste la liste des onglets (T59, T60 inchangés) ; les volets en plus vivent dans
+  `layouts[tabId]`, le premier volet est l'onglet lui-même. Au plus 4 volets par onglet, non rouverts au démarrage
+  (T60 ne rouvre qu'un volet par onglet). Chaque terminal vit dans un élément créé une fois et déplacé d'un
+  emplacement à l'autre : un partage ne recrée jamais un terminal. Raccourcis : `Ctrl+Shift+D` (à droite),
+  `Ctrl+Shift+S` (en bas), `Ctrl+Alt+flèches` (volet suivant ou précédent), `Ctrl+Shift+W` ferme le volet actif.
