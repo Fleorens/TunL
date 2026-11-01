@@ -17,7 +17,8 @@
       "rdp": "RDP",
       "availability": "Availability",
       "backup": "Backup",
-      "about": "About"
+      "about": "About",
+      "snippets": "Saved commands"
     },
     "appearance": {
       "theme": "Theme",
@@ -131,6 +132,22 @@
       "configDir": "Configuration folder",
       "logDir": "Logs folder",
       "showFolder": "Show"
+    },
+    "snippets": {
+      "notSecret": "Saved commands are not encrypted: never put a password in one.",
+      "empty": "No saved command yet.",
+      "new": "New command",
+      "edit": "Edit {{name}}",
+      "delete": "Delete {{name}}",
+      "deleteConfirm": "Delete the command “{{name}}”?",
+      "name": "Name",
+      "text": "Command",
+      "scope": "Offered",
+      "everywhere": "Everywhere",
+      "scopeSome": "Only on…",
+      "scopeEmpty": "Choose at least one connection or group.",
+      "newTitle": "New command",
+      "editTitle": "Edit {{name}}"
     }
   },
   "exchange": {
@@ -461,7 +478,8 @@
       "connections": "Connections",
       "tab": "Current tab",
       "quickConnect": "Quick connect",
-      "actions": "Actions"
+      "actions": "Actions",
+      "snippets": "Saved commands"
     },
     "quickConnectTo": "{{protocol}} to {{target}}",
     "saveAsConnection": "Save as a new connection…",
@@ -472,7 +490,8 @@
       "toggleTheme": "Toggle theme",
       "shortcuts": "Keyboard shortcuts",
       "settings": "Settings"
-    }
+    },
+    "sendSnippet": "Send: {{name}}"
   },
   "shortcuts": {
     "title": "Keyboard shortcuts",
@@ -646,6 +665,12 @@
       "previous": "Previous match",
       "caseSensitive": "Match case",
       "regex": "Regular expression"
+    },
+    "menu": {
+      "copy": "Copy",
+      "paste": "Paste",
+      "snippets": "Saved commands",
+      "noSnippets": "No command for this connection"
     }
   },
   "sftp": {
@@ -772,5 +797,8 @@
       "description": "TunL could not find a FreeRDP 3 client on this computer. Install one of these commands, then retry.",
       "copy": "Copy the command for {{distro}}"
     }
+  },
+  "snippets": {
+    "multilineRefused": "This shell does not accept a multi-line paste: nothing was sent."
   }
 }

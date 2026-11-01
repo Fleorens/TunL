@@ -26,6 +26,8 @@ export interface LiveSession {
   prompt: string;
   /** The line being typed, run when a `\r` is received. */
   line: string;
+  /** Building a multi-line line inside a bracketed paste: `\r` joins the lines without running the command. */
+  pasting?: boolean;
   /** Set once the banner and prompt are printed: the shell can echo a line only then (T58). SFTP and RDP shells have none. */
   ready?: boolean;
   cols: number;
@@ -202,6 +204,9 @@ async function runSession(session: LiveSession, target: ResolvedTarget): Promise
   // sends on `connected` (T58) arrives before them; `feed` waits for this flag so the line lands
   // after the prompt, not between the banner and the prompt.
   session.ready = true;
+  // Ask the terminal for bracketed paste (bash 5.1 and later), so a multi-line snippet pastes as one
+  // block instead of being run line by line (T61b).
+  await output("\u001b[?2004h");
 }
 
 /** Run one line when a `\r` is received, then print the next prompt (unless the session closes). */
@@ -229,7 +234,15 @@ async function runLine(session: LiveSession, s: ReturnType<typeof scheduler>): P
   await output(session.prompt);
 }
 
-/** Feed typed characters: echo them, erase with backspace, run a line on Enter. */
+/** The ESC that opens and closes a bracketed paste, sent by the terminal around a multi-line paste. */
+const BRACKET_OPEN = "\u001b[200~";
+const BRACKET_CLOSE = "\u001b[201~";
+
+/**
+ * Feed typed characters: echo them, erase with backspace, run a line on Enter. The input is read by index so
+ * the bracketed-paste markers (multi-byte) can be matched: inside a paste, a `\r` joins the lines without
+ * running the command, which runs only at a `\r` received outside a paste.
+ */
 async function feed(session: LiveSession, input: string): Promise<void> {
   const s = scheduler(session);
   // A `cd` the UI sends on `connected` (T58) arrives before the shell prints its banner and prompt;
@@ -238,20 +251,36 @@ async function feed(session: LiveSession, input: string): Promise<void> {
     if (!sessions.has(session.id)) return;
     await s.wait();
   }
-  for (const ch of input) {
-    if (ch === "\r") {
-      await runLine(session, s);
-      session.line = "";
-    } else if (ch === "\u007f") {
-      session.line = session.line.slice(0, -1);
-      await s.output("\b \b");
-    } else if (ch === "\u0003") {
-      await s.output("^C\r\n");
-      session.line = "";
-      await s.output(session.prompt);
+  for (let i = 0; i < input.length; ) {
+    if (input.startsWith(BRACKET_OPEN, i)) {
+      session.pasting = true;
+      i += BRACKET_OPEN.length;
+    } else if (input.startsWith(BRACKET_CLOSE, i)) {
+      session.pasting = false;
+      i += BRACKET_CLOSE.length;
     } else {
-      session.line += ch;
-      await s.output(ch);
+      const ch = input[i];
+      if (ch === "\r") {
+        if (session.pasting) {
+          // A line break in a paste: show it and join the lines, but do not run the command.
+          session.line += "\n";
+          await s.output("\r\n");
+        } else {
+          await runLine(session, s);
+          session.line = "";
+        }
+      } else if (ch === "\u007f") {
+        session.line = session.line.slice(0, -1);
+        await s.output("\b \b");
+      } else if (ch === "\u0003") {
+        await s.output("^C\r\n");
+        session.line = "";
+        await s.output(session.prompt);
+      } else {
+        session.line += ch;
+        await s.output(ch);
+      }
+      i += 1;
     }
   }
 }

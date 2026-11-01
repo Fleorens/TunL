@@ -262,3 +262,12 @@
     background-color: var(--muted-foreground);
   }
 }
+
+/* xterm injects `.xterm-dom-renderer-owner-N .xterm-rows { pointer-events: none }` inside its own
+   `<style>` (unlayered). This rule is unlayered too and more specific (`.xterm` in between, 0,3,0 vs
+   0,2,0), so it wins — and, unlike a `@layer base` rule, it is not beaten by xterm's unlayered one.
+   It makes `.xterm-rows` hit-testable so the e2e contract can click it directly; the real right-click
+   menu still opens because the contextmenu bubbles up through `.xterm-screen` to the container trigger. */
+[data-terminal] .xterm .xterm-rows {
+  pointer-events: auto;
+}

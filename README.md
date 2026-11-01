@@ -88,6 +88,7 @@ What TunL relies on, beside the package's own dependencies (WebKitGTK 4.1):
 | Open a terminal tab in SFTP (tab menu or palette), and a terminal in the SFTP folder shown (T58) | |
 | Tabs: drag to reorder, Ctrl+Shift+PgUp/PgDn, duplicate, close others / to the right with one confirmation (T59) | |
 | Reopen last time's tabs at startup: offered on the home screen, or always, or never (Settings › Appearance) (T60) | |
+| Saved commands: send a saved snippet from the palette or the terminal's right-click menu as one paste (never run on its own), and create/delete them in Settings › Saved commands (T61b) | |
 | RDP tab: FreeRDP in its own window, session card with duration, translated end reason, filtered log, relaunch, install help when the client is missing (T28b) | |
 | RDP through a bastion: a stable tunnel port and the real host name so FreeRDP re-checks the certificate it trusted (T28c) | |
 | Settings tab: appearance, terminal (applied live), SSH defaults and known-hosts list, SFTP download folder, FreeRDP client (program detection, manual choice), availability probes, about with the config and log folders, export/import connections as JSON (no secrets) (T31, T31b, T32) | |
