@@ -11,9 +11,11 @@ use tokio::sync::mpsc;
 use tokio_util::sync::CancellationToken;
 use uuid::Uuid;
 
-use crate::error::AppResult;
+use crate::commands::keys::ssh_dir;
+use crate::error::{AppError, AppResult, ErrorKind};
 use crate::sessions::{SessionEvent, SessionHandle, SessionSink};
 use crate::sftp::RemoteEntry;
+use crate::sftp::authorized_keys::{KeyInstall, install_public_key, read_public_key};
 use crate::sftp::ops;
 use crate::sftp::session::{SftpRun, run_sftp_session};
 use crate::ssh::session::{SessionTarget, default_username, resolve_target};
@@ -178,6 +180,38 @@ pub async fn sftp_chmod(
 ) -> AppResult<()> {
     ops::validate_remote_path("path", &path)?;
     ops::chmod(&*state.sftp.get(session_id)?, &path, mode).await
+}
+
+/// Install a public key of `~/.ssh` on the server of a connected SFTP session (T62b): the session is looked up
+/// first (`not_found`), then the key is read, then the remote home is `realpath(".")`.
+#[tauri::command]
+pub async fn sftp_install_key(
+    state: State<'_, AppState>,
+    session_id: Uuid,
+    public_key_path: String,
+) -> AppResult<KeyInstall> {
+    let sftp = state.sftp.get(session_id)?;
+    let Some(dir) = ssh_dir() else {
+        return Err(AppError::new(ErrorKind::Io, "no home directory"));
+    };
+    let key = read_public_key(&dir, &public_key_path)?;
+    let home = ops::realpath(&sftp, ".").await?;
+    let result = install_public_key(&sftp, &home, &key).await?;
+
+    // Name the host and the result, never the key (S8).
+    let host = match state.sftp.connection_id(session_id)? {
+        Some(id) => state.read_store().await.ok().and_then(|store| {
+            store
+                .connections
+                .iter()
+                .find(|c| c.id == id)
+                .map(|c| c.name.clone())
+        }),
+        None => None,
+    }
+    .unwrap_or_else(|| session_id.to_string());
+    log::info!("key {result:?} on {host}");
+    Ok(result)
 }
 
 /// An SFTP tab's sink on the Tauri side: its events go out through the `Channel` passed at open time,

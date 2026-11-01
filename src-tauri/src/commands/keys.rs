@@ -6,7 +6,7 @@ use crate::secrets::SecretValue;
 use crate::ssh::keygen::{SshKeyFile, generate_ed25519, list_keys, valid_key_name};
 
 /// `~/.ssh`, or `None` when the user has no home directory.
-fn ssh_dir() -> Option<PathBuf> {
+pub(crate) fn ssh_dir() -> Option<PathBuf> {
     std::env::home_dir().map(|home| home.join(".ssh"))
 }
 

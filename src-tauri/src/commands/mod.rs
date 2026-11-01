@@ -49,6 +49,9 @@ mod ipc_import_tests;
 mod ipc_keys_tests;
 
 #[cfg(test)]
+mod ipc_key_install_tests;
+
+#[cfg(test)]
 mod ipc_ssh_tests;
 
 #[cfg(test)]

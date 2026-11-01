@@ -14,6 +14,7 @@ import { filterConnections } from "@/features/connections/filter";
 import { openImport } from "@/features/connections/open-import";
 import { buildSidebarSections, compareNames } from "@/features/connections/sections";
 import { useConnections } from "@/features/connections/store";
+import { InstallKeyDialog } from "@/features/keys/InstallKeyDialog";
 import { openSession } from "@/features/sessions/open-session";
 import { ConfirmDelete } from "@/features/shell/sidebar/ConfirmDelete";
 import { ConnectionContextMenu } from "@/features/shell/sidebar/ConnectionContextMenu";
@@ -62,6 +63,9 @@ export function Sidebar() {
     name: string;
   } | null>(null);
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
+
+  const [installKeyTarget, setInstallKeyTarget] = useState<Connection | null>(null);
+  const [installKeyOpen, setInstallKeyOpen] = useState(false);
 
   // Raw data only, then derive: a selector that builds an array would loop forever in React 19.
   const groups = useConnections((state) => state.groups);
@@ -119,6 +123,17 @@ export function Sidebar() {
   const closeConfirmDelete = () => {
     setConfirmDelete(null);
     setConfirmDeleteOpen(false);
+  };
+
+  const openInstallKey = (connection: Connection) => {
+    setInstallKeyTarget(connection);
+    // Menu → dialog focus conflict: open on the next tick so the menu closes first.
+    setTimeout(() => setInstallKeyOpen(true), 0);
+  };
+
+  const onInstallKeyOpenChange = (next: boolean) => {
+    setInstallKeyOpen(next);
+    if (!next) setInstallKeyTarget(null);
   };
 
   const handleConfirmDelete = async () => {
@@ -186,6 +201,7 @@ export function Sidebar() {
                 selectedId={selectedId}
                 onSelectId={setSelectedId}
                 onConfirmDelete={openConfirmDelete}
+                onInstallKey={openInstallKey}
                 jumpHostNames={jumpHostNames}
               />
             )}
@@ -200,6 +216,7 @@ export function Sidebar() {
                   selectedId={selectedId}
                   onSelectId={setSelectedId}
                   onConfirmDelete={openConfirmDelete}
+                  onInstallKey={openInstallKey}
                   jumpHostNames={jumpHostNames}
                 />
               </section>
@@ -213,6 +230,7 @@ export function Sidebar() {
                   selectedId={selectedId}
                   onSelectId={setSelectedId}
                   onConfirmDelete={openConfirmDelete}
+                  onInstallKey={openInstallKey}
                   jumpHostNames={jumpHostNames}
                 />
               </section>
@@ -246,6 +264,7 @@ export function Sidebar() {
                     selectedId={selectedId}
                     onSelectId={setSelectedId}
                     onConfirmDelete={openConfirmDelete}
+                    onInstallKey={openInstallKey}
                     jumpHostNames={jumpHostNames}
                   />
                 </GroupSection>
@@ -260,6 +279,7 @@ export function Sidebar() {
                   selectedId={selectedId}
                   onSelectId={setSelectedId}
                   onConfirmDelete={openConfirmDelete}
+                  onInstallKey={openInstallKey}
                   jumpHostNames={jumpHostNames}
                 />
               </section>
@@ -305,6 +325,14 @@ export function Sidebar() {
           onConfirm={handleConfirmDelete}
         />
       )}
+
+      {installKeyTarget !== null && (
+        <InstallKeyDialog
+          open={installKeyOpen}
+          connection={installKeyTarget}
+          onOpenChange={onInstallKeyOpenChange}
+        />
+      )}
     </aside>
   );
 }
@@ -315,12 +343,14 @@ function ConnectionsList({
   selectedId,
   onSelectId,
   onConfirmDelete,
+  onInstallKey,
   jumpHostNames,
 }: {
   connections: readonly Connection[];
   selectedId: string | null;
   onSelectId: (id: string) => void;
   onConfirmDelete: (connection: Connection) => void;
+  onInstallKey: (connection: Connection) => void;
   jumpHostNames: Map<string, string>;
 }) {
   const groups = useConnections((state) => state.groups);
@@ -333,6 +363,7 @@ function ConnectionsList({
           groups={groups}
           onSelectId={onSelectId}
           onConfirmDelete={onConfirmDelete}
+          onInstallKey={onInstallKey}
         >
           <ConnectionRow
             connection={connection}

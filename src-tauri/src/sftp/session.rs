@@ -77,8 +77,9 @@ pub async fn run_sftp_session(
         return;
     };
 
-    // The session is registered while the tab is connected, so the sftp_* commands can find it.
-    registry.insert(id, Arc::new(sftp));
+    // The session is registered while the tab is connected, so the sftp_* commands can find it, and
+    // with the connection it serves (T62b) so a command can name the host it acts on.
+    registry.insert(id, Arc::new(sftp), target.connection_id);
     sink.event(SessionEvent::Connected);
 
     // Wait for the tab to close (the cancel token, set by `session_close`) or the connection to be

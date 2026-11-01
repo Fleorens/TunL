@@ -566,9 +566,9 @@ test("the menu offers it on SSH connections only", async ({ page }) => {
 
 ## Critères d'acceptation
 
-- [ ] `npm run review` passe (dont `npm run test:ssh`), et `node scripts/contract-tests.mjs T62b --check` affiche `OK`
+- [x] `npm run review` passe (dont `npm run test:ssh`), et `node scripts/contract-tests.mjs T62b --check` affiche `OK`
   partout.
-- [ ] Aucune nouvelle exception `project-rules: allow`.
+- [x] Aucune nouvelle exception `project-rules: allow`.
 - [ ] Le dialogue d'installation : la liste des clés montre le nom et une empreinte tronquée, sans déborder (à
   l'écran).
 

@@ -9,6 +9,7 @@ import type { Group } from "@/bindings/Group";
 import type { GroupInput } from "@/bindings/GroupInput";
 import type { ImportPreview } from "@/bindings/ImportPreview";
 import type { ImportReport } from "@/bindings/ImportReport";
+import type { KeyInstall } from "@/bindings/KeyInstall";
 import type { KnownHostEntry } from "@/bindings/KnownHostEntry";
 import type { ProbeResult } from "@/bindings/ProbeResult";
 import type { PromptAnswer } from "@/bindings/PromptAnswer";
@@ -194,6 +195,10 @@ export const ipc = {
   sftpRemove: (sessionId: string, path: string) => call<void>("sftp_remove", { sessionId, path }),
   sftpChmod: (sessionId: string, path: string, mode: number) =>
     call<void>("sftp_chmod", { sessionId, path, mode }),
+  // Install a public key on the server over a short SFTP session (T62b): the session is opened, waited for
+  // `connected`, and closed by the caller. Returns whether the key was added or was already present.
+  sftpInstallKey: (sessionId: string, publicKeyPath: string) =>
+    call<KeyInstall>("sftp_install_key", { sessionId, publicKeyPath }),
 
   // Transfers (T26): download a remote file, upload a local one, cancel one. The steps and the end
   // come back through one `Channel` (built by `transferChannel`), the callback itself with the mock.

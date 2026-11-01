@@ -13,6 +13,7 @@ use uuid::Uuid;
 
 use crate::error::{AppError, AppResult};
 
+pub mod authorized_keys;
 pub mod edit;
 pub mod edit_registry;
 pub mod ops;
@@ -22,6 +23,10 @@ pub mod transfer;
 pub mod tree;
 pub mod tree_upload;
 
+#[cfg(test)]
+mod authorized_keys_line_tests;
+#[cfg(test)]
+mod authorized_keys_tests;
 #[cfg(test)]
 mod ops_tests;
 #[cfg(test)]
@@ -67,17 +72,21 @@ pub struct RemoteEntry {
 /// The connected SFTP tabs, by tab id (docs/01 §6).
 ///
 /// `SftpSession` does not implement `Debug`, so neither does this registry (T24's test would not
-/// compile against a derived one).
+/// compile against a derived one). Each session keeps the connection it was opened from, so a command
+/// can name the host it acts on (T62b).
 #[derive(Default)]
 pub struct SftpRegistry {
-    sessions: Mutex<HashMap<Uuid, Arc<SftpSession>>>,
+    sessions: Mutex<HashMap<Uuid, SessionEntry>>,
 }
 
+/// One registry entry: the session and the connection it was opened from (T62b).
+type SessionEntry = (Arc<SftpSession>, Option<Uuid>);
+
 impl SftpRegistry {
-    /// Register `session` under `id`, replacing any that was there.
-    pub fn insert(&self, id: Uuid, session: Arc<SftpSession>) {
+    /// Register `session` under `id`, replacing any that was there, with the connection it serves.
+    pub fn insert(&self, id: Uuid, session: Arc<SftpSession>, connection_id: Option<Uuid>) {
         if let Ok(mut map) = self.sessions.lock() {
-            map.insert(id, session);
+            map.insert(id, (session, connection_id));
         }
     }
 
@@ -89,8 +98,18 @@ impl SftpRegistry {
             .lock()
             .map_err(|e| AppError::internal(format!("sftp registry poisoned: {e}")))?;
         map.get(&id)
-            .cloned()
+            .map(|(session, _)| session.clone())
             .ok_or_else(|| AppError::not_found(format!("sftp session {id}")))
+    }
+
+    /// The connection the session under `id` was opened from: `None` when the tab is not (or no longer)
+    /// connected, or was opened without a saved connection.
+    pub fn connection_id(&self, id: Uuid) -> AppResult<Option<Uuid>> {
+        let map = self
+            .sessions
+            .lock()
+            .map_err(|e| AppError::internal(format!("sftp registry poisoned: {e}")))?;
+        Ok(map.get(&id).and_then(|(_, connection)| *connection))
     }
 
     /// Forget the session `id` without cancelling it. Idempotent.

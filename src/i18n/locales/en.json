@@ -239,6 +239,7 @@
   "connectionMenu": {
     "connect": "Connect",
     "openSftp": "Open in SFTP",
+    "installKey": "Install a public key…",
     "wake": "Wake up",
     "wakeSent": "Magic packet sent to {{name}}",
     "edit": "Edit",
@@ -822,6 +823,17 @@
       "noPassphrase": "Without a passphrase, anyone who can read the file can use the key.",
       "submit": "Generate"
     },
-    "generated": "Key created: {{path}}"
+    "generated": "Key created: {{path}}",
+    "install": {
+      "title": "Install a public key on {{name}}",
+      "key": "Key",
+      "noKey": "No key in ~/.ssh yet.",
+      "submit": "Install",
+      "connecting": "Connecting to {{name}}…",
+      "added": "Key added to ~/.ssh/authorized_keys on {{name}}.",
+      "present": "This key was already on {{name}}.",
+      "useKey": "Use this key for {{name}}",
+      "switched": "{{name}} now signs in with {{path}}."
+    }
   }
 }
