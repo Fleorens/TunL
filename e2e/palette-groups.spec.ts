@@ -1,5 +1,5 @@
-// T51: the palette hides empty groups, an RDP address opens the editor filled in, and the favorite item of the
-// connection menu is a plain action.
+// T51: the palette hides empty groups, an RDP address can still be saved as a connection (T63: Enter opens it
+// at once), and the favorite item of the connection menu is a plain action.
 import { expect, type Page, test } from "./support/test.ts";
 
 test.beforeEach(async ({ page }) => {
@@ -22,10 +22,10 @@ test("a search shows only the groups that have something", async ({ page }) => {
   await expect(headings(page).filter({ hasText: /^Connections$/ })).toHaveCount(0);
 });
 
-test("an RDP address opens the editor filled in", async ({ page }) => {
+test("Save as a new connection… on an RDP address opens the editor filled in", async ({ page }) => {
   await page.keyboard.press("Control+Shift+T");
   await page.keyboard.type("rdp://10.0.0.9");
-  await page.keyboard.press("Enter");
+  await page.getByRole("option", { name: "Save as a new connection…" }).click();
   const editor = page.getByRole("dialog");
   await expect(editor.getByRole("heading", { name: "New connection" })).toBeVisible();
   await expect(editor.getByRole("radio", { name: "RDP", exact: true })).toHaveAttribute(

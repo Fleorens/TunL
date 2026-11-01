@@ -210,7 +210,7 @@ Périmètre et décisions : `docs/10-fonctions-a-venir.md`.
 | T61b | Commandes enregistrées : palette, menu du terminal, Paramètres | T61 | moyen | Sonnet 5 · medium | livrée |
 | T62 | Clés SSH : générer une paire ed25519 | T61b | moyen | Opus 5 · high | livrée |
 | T62b | Clés SSH : installer la clé publique sur un serveur | T62 | moyen | Opus 5 · high | livrée |
-| T63 | RDP rapide sans enregistrer (reprend le contrat de T51 sur `rdp://`) | T62b | moyen | Sonnet 5 · high | prête |
+| T63 | RDP rapide sans enregistrer (reprend le contrat de T51 sur `rdp://`) | T62b | moyen | Sonnet 5 · high | livrée |
 | T64 | Terminal en volets : modèle et store | T63 | moyen | Opus 5 · high | prête |
 | T64b | Terminal en volets : rendu, redimensionnement, focus, raccourcis | T64 | **élevé** | Opus 5 · high | prête |
 | T64c | Terminal en volets : fermeture, reconnexion par volet, barre d'état | T64b | moyen | Opus 5 · high | prête |

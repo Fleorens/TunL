@@ -5,10 +5,11 @@
 import type { Connection } from "@/bindings/Connection";
 import type { SessionEvent } from "@/bindings/SessionEvent";
 import type { StepKind } from "@/bindings/StepKind";
+import { isValidHost } from "@/features/connections/editor/validation";
 import { jumpChainNames } from "@/features/connections/jump-hosts";
 import type { Handler, MockState } from "./data";
 import { arg } from "./data";
-import { mockDetect } from "./rdp";
+import { MOCK_RDP_CLIENT, mockDetect } from "./rdp";
 import { type LiveSession, notFound, scheduler, sessions, validation } from "./sessions";
 
 /** The fixed loopback port the mock tunnel listens on (the backend picks a free one). */
@@ -125,6 +126,56 @@ function open(
   return { state, result: null };
 }
 
+/**
+ * The connecting steps of a quick RDP tab (T63): no wake, no bastion, just the launch, then the connected
+ * banner and the two info logs. A quick target never leaves on its own, so the tab stays open until
+ * `session_close`.
+ */
+async function runQuickRdp(session: LiveSession, host: string): Promise<void> {
+  const { event } = scheduler(session);
+  // The client's file name is the step label, like `runRdp`.
+  await step(event, "launch", MOCK_RDP_CLIENT.path.split("/").pop() ?? MOCK_RDP_CLIENT.path);
+
+  if (!sessions.has(session.id)) return;
+  await event({ type: "connected" });
+  await event({ type: "log", line: `[INFO][com.freerdp.core] connected to ${host}` });
+  await event({ type: "log", line: "[INFO][com.freerdp.client.sdl] desktop 1920x1080, 32 bpp" });
+}
+
+/** Open a quick RDP tab on an address typed on the fly (T63): no saved connection, no password. */
+function openQuick(
+  state: MockState,
+  args: Record<string, unknown>,
+): { state: MockState; result: unknown } {
+  const { sessionId, host, port, onEvent } = arg<{
+    sessionId: string;
+    host: string;
+    port: number;
+    onEvent: (event: SessionEvent) => void;
+  }>(args);
+
+  // Refusals: nothing starts, no event is emitted (like `rdp_open`).
+  if (sessions.has(sessionId)) throw validation("is already open");
+  if (!isValidHost(host) || !(port >= 1 && port <= 65535)) {
+    throw validation("is not a valid address");
+  }
+
+  const session: LiveSession = {
+    id: sessionId,
+    callbacks: { onEvent, onOutput: () => {} },
+    prompt: "",
+    line: "",
+    cols: 0,
+    rows: 0,
+    timers: [],
+  };
+  sessions.set(sessionId, session);
+  // The steps run in the background; the command answers at once, like the backend.
+  void runQuickRdp(session, host);
+  return { state, result: null };
+}
+
 export const rdpSessionHandlers: Record<string, Handler<Record<string, unknown>>> = {
   rdp_open: open,
+  rdp_open_quick: openQuick,
 };

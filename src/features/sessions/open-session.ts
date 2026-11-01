@@ -3,7 +3,7 @@
 import { toast } from "sonner";
 import type { Connection } from "@/bindings/Connection";
 import type { SessionTarget } from "@/bindings/SessionTarget";
-import type { QuickTarget } from "@/features/palette/quick-connect";
+import { formatQuickTarget, type QuickTarget } from "@/features/palette/quick-connect";
 import { i18n } from "@/i18n";
 import { besideTitle } from "./beside-title";
 import { quickTitle, type Session } from "./session-model";
@@ -24,15 +24,17 @@ export function openSession(connection: Connection, kind?: "terminal" | "sftp"):
 }
 
 /**
- * Opening an SSH address typed on the fly: a real tab titled like the command line. Only SSH targets come here: an RDP
- * tab opens only on a saved connection, so an RDP address opens the editor filled in instead.
+ * Opening an address typed on the fly: a real tab titled like the command line it came from. Both protocols
+ * come here: an RDP address opens an RDP tab, an SSH address opens a shell. An RDP tab is titled by
+ * `formatQuickTarget` (default port 3389), an SSH tab by `quickTitle` as before.
  */
 export function openQuickSession(target: QuickTarget): void {
   useSessions
     .getState()
     .open(
       { type: "quick", host: target.host, port: target.port, username: target.username },
-      quickTitle(target),
+      target.protocol === "rdp" ? formatQuickTarget(target) : quickTitle(target),
+      target.protocol === "rdp" ? "rdp" : "ssh",
     );
 }
 

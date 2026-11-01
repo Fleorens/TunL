@@ -11,7 +11,10 @@ use tokio_util::sync::CancellationToken;
 use uuid::Uuid;
 
 use crate::error::{AppError, AppResult};
-use crate::model::{ProtocolSettings, RdpCertPolicy, RdpSettings, SshDefaults};
+use crate::model::{
+    ConnectionInput, Protocol, ProtocolSettings, RdpCertPolicy, RdpSettings, SshDefaults,
+    normalize_connection_input,
+};
 use crate::rdp::args::{RdpCredentials, RdpEndpoint, build_tunnel_args};
 use crate::rdp::launch::{launch, watch};
 use crate::sessions::{SessionEvent, SessionSink, StepKind};
@@ -73,6 +76,50 @@ pub fn resolve_rdp(
         username: connection.username.clone(),
         settings: settings.clone(),
         via,
+    })
+}
+
+/// Resolve a target typed on the fly (T63): checked like a saved connection (host, port, user), direct
+/// only (`via: None`), with the default RDP settings and no stored `connection_id`. Its name is
+/// `[user@]host[:port]`, the port left out when it is 3389 (so it matches `formatQuickTarget`).
+pub fn resolve_quick_rdp(
+    host: &str,
+    port: u16,
+    username: Option<&str>,
+    store: &Store,
+) -> AppResult<RdpTarget> {
+    // Validate exactly as a saved connection would (host, port, user, jump chain): a bad address is
+    // refused before the client is looked for (S5).
+    let input = ConnectionInput {
+        name: host.to_string(),
+        host: host.to_string(),
+        port,
+        username: username.map(str::to_string),
+        settings: ProtocolSettings::Rdp(RdpSettings::default()),
+        ..ConnectionInput::template(Protocol::Rdp)
+    };
+    let input = normalize_connection_input(&input, None, &store.groups, &store.connections)?;
+
+    let user = match input.username.as_deref() {
+        Some(user) if !user.is_empty() => format!("{user}@"),
+        _ => String::new(),
+    };
+    let name = if input.port == 3389 {
+        format!("{user}{}", input.host)
+    } else if input.host.contains(':') {
+        format!("{user}[{}]:{}", input.host, input.port)
+    } else {
+        format!("{user}{}:{}", input.host, input.port)
+    };
+
+    Ok(RdpTarget {
+        connection_id: Uuid::nil(),
+        name,
+        host: input.host,
+        port: input.port,
+        username: input.username,
+        settings: RdpSettings::default(),
+        via: None,
     })
 }
 

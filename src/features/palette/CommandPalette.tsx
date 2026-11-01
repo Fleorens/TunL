@@ -107,17 +107,17 @@ export function CommandPalette() {
   }, [activeSession, offeredSnippets, t, search]);
   const snippetIds = useMemo(() => snippetEntries.map((snippet) => snippet.id), [snippetEntries]);
 
-  // The first visible item, so the highlight can reset to it whenever the list changes. An RDP target has no
-  // « RDP to … » row, so its first row is « Save as a new connection… ».
+  // The first visible item, so the highlight can reset to it whenever the list changes. For a quick target
+  // (SSH or RDP), the first row is the « … to … » row, which opens the session on Enter.
   const firstValue = useMemo(() => {
     if (mode === "quickConnect") {
       if (!quickTarget) return "";
-      return quickTarget.protocol === "rdp" ? SAVE : QUICK_CONNECT;
+      return QUICK_CONNECT;
     }
     if (matched.length > 0) return matched[0].id;
     if (tabAction) return TAB_SFTP;
     if (snippetIds.length > 0) return snippetValue(snippetIds[0]);
-    if (quickTarget) return quickTarget.protocol === "rdp" ? SAVE : QUICK_CONNECT;
+    if (quickTarget) return QUICK_CONNECT;
     return actionIds.length > 0 ? actionValue(actionIds[0]) : "";
   }, [mode, quickTarget, matched, actionIds, tabAction, snippetIds]);
 
@@ -277,9 +277,8 @@ export function CommandPalette() {
 }
 
 /**
- * The quick-connect rows. For SSH: the « SSH to … » row, then « Save as a new connection… » (so Enter opens the
- * session). For RDP, which opens a tab only on a saved connection: only « Save as a new connection… », which is what
- * Enter picks and fills the editor with.
+ * The quick-connect rows. For SSH: the « SSH to … » row, then « Save as a new connection… »; for RDP: the
+ * « RDP to … » row, then « Save as a new connection… ». Enter picks the first row, which opens the session.
  */
 function QuickConnectGroup({ target }: { target: QuickTarget }) {
   const { t } = useTranslation();
@@ -287,7 +286,7 @@ function QuickConnectGroup({ target }: { target: QuickTarget }) {
 
   return (
     <>
-      {target.protocol === "ssh" && (
+      {(target.protocol === "ssh" || target.protocol === "rdp") && (
         <CommandItem
           value={QUICK_CONNECT}
           onSelect={() => {
@@ -295,10 +294,10 @@ function QuickConnectGroup({ target }: { target: QuickTarget }) {
             openQuickSession(target);
           }}
         >
-          <ProtocolIcon protocol="ssh" className="size-4" />
+          <ProtocolIcon protocol={target.protocol} className="size-4" />
           <span className="flex-1 truncate">
             {t("palette.quickConnectTo", {
-              protocol: t("protocols.ssh"),
+              protocol: t(`protocols.${target.protocol}`),
               target: formatQuickTarget(target),
             })}
           </span>
