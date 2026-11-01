@@ -11,6 +11,7 @@ use tokio::sync::mpsc;
 use tokio_util::sync::CancellationToken;
 use uuid::Uuid;
 
+use crate::commands::keys::ssh_dir;
 use crate::error::{AppError, AppResult, ErrorKind};
 use crate::sessions::{SessionEvent, SessionHandle, SessionSink};
 use crate::sftp::RemoteEntry;
@@ -179,11 +180,6 @@ pub async fn sftp_chmod(
 ) -> AppResult<()> {
     ops::validate_remote_path("path", &path)?;
     ops::chmod(&*state.sftp.get(session_id)?, &path, mode).await
-}
-
-/// `~/.ssh`, or `None` when the user has no home directory.
-fn ssh_dir() -> Option<std::path::PathBuf> {
-    std::env::home_dir().map(|home| home.join(".ssh"))
 }
 
 /// Install a public key of `~/.ssh` on the server of a connected SFTP session (T62b): the session is looked up

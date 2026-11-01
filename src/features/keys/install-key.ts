@@ -26,7 +26,8 @@ export function installKey(
     const close = (): void => {
       if (settled) return;
       settled = true;
-      void ipc.sessionClose(sessionId);
+      // A failed close has no recovery here; swallow it rather than leave an unhandled rejection.
+      ipc.sessionClose(sessionId).catch(() => {});
     };
 
     const settle = (result: KeyInstall): void => {

@@ -50,16 +50,11 @@ impl KeyParts {
         if trimmed.is_empty() || trimmed.starts_with('#') {
             return false;
         }
+        // Any pair, not the first algorithm word: a quoted option may itself contain the algorithm's name.
         let words: Vec<&str> = trimmed.split_whitespace().collect();
-        let Some(algo_pos) = words
-            .iter()
-            .position(|word| *word == self.algorithm.as_str())
-        else {
-            return false;
-        };
         words
-            .get(algo_pos + 1)
-            .is_some_and(|data| *data == self.data.as_str())
+            .windows(2)
+            .any(|pair| pair[0] == self.algorithm.as_str() && pair[1] == self.data.as_str())
     }
 }
 
@@ -97,7 +92,13 @@ pub fn read_public_key(ssh_dir: &Path, public_key_path: &str) -> AppResult<Publi
     let path = ssh_dir.join(format!("{name}.pub"));
     let content = match std::fs::read_to_string(&path) {
         Ok(content) => content,
-        Err(_) => return Err(AppError::not_found("the public key was not found")),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+            return Err(AppError::not_found("the public key was not found"));
+        }
+        Err(error) if error.kind() == std::io::ErrorKind::InvalidData => {
+            return Err(AppError::validation("publicKeyPath", "is not a public key"));
+        }
+        Err(error) => return Err(error.into()),
     };
 
     PublicKey::from_openssh(&content)

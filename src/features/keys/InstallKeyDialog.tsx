@@ -82,6 +82,9 @@ export function InstallKeyDialog({
     if (!open) abortRef.current?.abort();
   }, [open]);
 
+  // The Sidebar unmounts the dialogue as it closes, before the effect above sees `open=false`: abort on unmount too.
+  useEffect(() => () => abortRef.current?.abort(), []);
+
   const selectedKey = keys.find((key) => key.name === keyName) ?? null;
 
   const onKeyChange = (next: string): void => {
@@ -117,7 +120,11 @@ export function InstallKeyDialog({
       ...connection.settings,
       auth: { method: "key", path: selectedKey.privatePath },
     };
-    await useConnections.getState().update(connection.id, input);
+    const updated = await useConnections.getState().update(connection.id, input);
+    if (!updated.ok) {
+      setError(updated.error);
+      return;
+    }
     toast.success(
       t("keys.install.switched", { name: connection.name, path: selectedKey.privatePath }),
     );
@@ -191,7 +198,7 @@ export function InstallKeyDialog({
         </div>
 
         <DialogFooter>
-          <Button onClick={() => void install()} disabled={busy}>
+          <Button onClick={() => void install()} disabled={busy || selectedKey === null}>
             {t("keys.install.submit")}
           </Button>
         </DialogFooter>
@@ -199,7 +206,11 @@ export function InstallKeyDialog({
         <GenerateKeyDialog
           open={generateOpen}
           onOpenChange={setGenerateOpen}
-          onGenerated={() => void useSshKeys.getState().load()}
+          onGenerated={() =>
+            void loadKeys().then(() => {
+              if (keyNameRef.current === "") setKeyName(defaultKeyName(useSshKeys.getState().keys));
+            })
+          }
         />
       </DialogContent>
     </Dialog>
