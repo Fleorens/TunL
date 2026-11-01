@@ -40,11 +40,10 @@ interface SnippetDialogProps {
   open: boolean;
   snippet: Snippet | null;
   onOpenChange: (open: boolean) => void;
-  onClose: () => void;
 }
 
 /** The edit/create dialog for a saved command (T61b). */
-export function SnippetDialog({ open, snippet, onOpenChange, onClose }: SnippetDialogProps) {
+export function SnippetDialog({ open, snippet, onOpenChange }: SnippetDialogProps) {
   const { t } = useTranslation();
   const { create, update } = useSnippets();
   const { connections, groups } = useConnections();
@@ -86,16 +85,21 @@ export function SnippetDialog({ open, snippet, onOpenChange, onClose }: SnippetD
   async function onSubmit() {
     // « Only on… » with no checkbox: the message is already shown, and submitting would create an « Everywhere »
     // command (an empty scope is everywhere), so do not submit — the dialog stays open until one is checked.
-    if (scope === "some" && entries.length === 0) return;
+    // Ids of deleted (or no longer SSH) targets are not shown, so they are not saved either.
+    const visible = entries.filter((entry) =>
+      entry.type === "group"
+        ? groups.some((group) => group.id === entry.id)
+        : sshConnections.some((connection) => connection.id === entry.id),
+    );
+    if (scope === "some" && visible.length === 0) return;
     const payload: SnippetInput = {
       name: form.getValues("name"),
       text: form.getValues("text"),
-      scope: scope === "everywhere" ? [] : entries,
+      scope: scope === "everywhere" ? [] : visible,
     };
     const ok = snippet ? await update(snippet.id, payload) : await create(payload);
     if (ok) {
       onOpenChange(false);
-      onClose();
     }
   }
 

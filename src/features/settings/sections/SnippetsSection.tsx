@@ -17,6 +17,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
 import { useConnections } from "@/features/connections/store";
 import { SettingGroup } from "@/features/settings/SettingRow";
 import { useSnippets } from "@/features/snippets/store";
@@ -91,7 +92,7 @@ function SnippetRow({
   const { t } = useTranslation();
   const [deleting, setDeleting] = useState(false);
   const names = scopeNames(snippet, connections, groups);
-  const scope = names.length === 0 ? t("settings.snippets.everywhere") : names.join(", ");
+  const scope = snippet.scope.length === 0 ? t("settings.snippets.everywhere") : names.join(", ");
   return (
     <li aria-label={snippet.name} className="flex items-center gap-3 py-2">
       <div className="grid min-w-0 flex-1 gap-1">
@@ -175,16 +176,11 @@ export function SnippetsSection() {
             ))}
           </ul>
         )}
-        <button type="button" className="self-start" onClick={() => openDialog(null)}>
+        <Button variant="outline" className="self-start" onClick={() => openDialog(null)}>
           {t("settings.snippets.new")}
-        </button>
+        </Button>
       </div>
-      <SnippetDialog
-        open={dialogOpen}
-        snippet={editing}
-        onOpenChange={closeDialog}
-        onClose={reload}
-      />
+      <SnippetDialog open={dialogOpen} snippet={editing} onOpenChange={closeDialog} />
     </SettingGroup>
   );
 }

@@ -3,7 +3,7 @@
 // adds the right-click; a choice returns the focus to it.
 import { Copy, ClipboardPaste as PasteIcon, Save } from "lucide-react";
 import type { ReactElement } from "react";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   ContextMenu,
@@ -60,9 +60,11 @@ export function TerminalMenu({
   const allSnippets = useSnippets((s) => s.snippets);
   const snippets = useMemo(() => snippetsFor(allSnippets, connection), [allSnippets, connection]);
   const connected = session?.status === "connected";
+  // The selection is read when the menu opens: nothing re-renders this component when it changes.
+  const [canCopy, setCanCopy] = useState(false);
 
   return (
-    <ContextMenu>
+    <ContextMenu onOpenChange={(open) => open && setCanCopy(hasSelection())}>
       <ContextMenuTrigger asChild>{children}</ContextMenuTrigger>
       <ContextMenuContent>
         <ContextMenuItem
@@ -70,7 +72,7 @@ export function TerminalMenu({
             onCopy();
             onFocusTerminal();
           }}
-          disabled={!hasSelection()}
+          disabled={!canCopy}
         >
           <Copy className="size-3.5" />
           {t("terminal.menu.copy")}

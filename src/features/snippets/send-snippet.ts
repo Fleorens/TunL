@@ -4,6 +4,7 @@
 import { toast } from "sonner";
 import type { Snippet } from "@/bindings/Snippet";
 import { getSessionPort } from "@/features/sessions/session-ports";
+import { useSessions } from "@/features/sessions/store";
 import { isBracketedPaste } from "@/features/terminal/paste-mode";
 import { i18n } from "@/i18n";
 import { notifyError } from "@/lib/errors";
@@ -16,6 +17,8 @@ import { snippetPayload } from "./snippet-model";
  */
 export function sendSnippet(sessionId: string, snippet: Snippet): void {
   try {
+    const session = useSessions.getState().sessions.find((x) => x.id === sessionId);
+    if (session?.kind !== "ssh" || session.status !== "connected") return;
     const sessionPort = getSessionPort(sessionId);
     if (!sessionPort) return;
     const payload = snippetPayload(snippet.text, isBracketedPaste(sessionPort.port));
