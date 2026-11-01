@@ -62,6 +62,11 @@ export function resetMockKeys(): void {
   keys = MOCK_KEYS;
 }
 
+/** The public path of every known key, `~/.ssh/<name>.pub`, to validate an install path (T62b). */
+export function mockKeyPublicPaths(): Set<string> {
+  return new Set(keys.map((key) => `~/.ssh/${key.name}.pub`));
+}
+
 export const keyHandlers: Record<string, Handler<Record<string, unknown>>> = {
   ssh_keys_list(state: MockState) {
     return { state, result: [...keys].sort(byName) };

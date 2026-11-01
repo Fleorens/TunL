@@ -172,6 +172,7 @@ pub fn invoke_handler<R: tauri::Runtime>()
         commands::sftp::sftp_count,
         commands::sftp::sftp_remove,
         commands::sftp::sftp_chmod,
+        commands::sftp::sftp_install_key,
         commands::transfer::sftp_download,
         commands::transfer::sftp_upload,
         commands::transfer::transfer_cancel,

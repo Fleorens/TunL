@@ -240,6 +240,7 @@
   "connectionMenu": {
     "connect": "Se connecter",
     "openSftp": "Ouvrir en SFTP",
+    "installKey": "Installer une clé publique…",
     "wake": "Réveiller",
     "wakeSent": "Paquet magique envoyé à {{name}}",
     "edit": "Modifier",
@@ -824,6 +825,17 @@
       "noPassphrase": "Sans phrase de passe, quiconque lit le fichier peut utiliser la clé.",
       "submit": "Générer"
     },
-    "generated": "Clé créée : {{path}}"
+    "generated": "Clé créée : {{path}}",
+    "install": {
+      "title": "Installer une clé publique sur {{name}}",
+      "key": "Clé",
+      "noKey": "Aucune clé dans ~/.ssh.",
+      "submit": "Installer",
+      "connecting": "Connexion à {{name}}…",
+      "added": "Clé ajoutée à ~/.ssh/authorized_keys sur {{name}}.",
+      "present": "Cette clé était déjà sur {{name}}.",
+      "useKey": "Utiliser cette clé pour {{name}}",
+      "switched": "{{name}} se connecte maintenant avec {{path}}."
+    }
   }
 }

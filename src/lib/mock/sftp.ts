@@ -2,10 +2,12 @@
 // then works on one in-memory file system shared by every tab (a folder created in one shows in the
 // other, as on a real server). T25 and T25b are built against it.
 import type { AppError } from "@/bindings/AppError";
+import type { KeyInstall } from "@/bindings/KeyInstall";
 import type { SessionEvent } from "@/bindings/SessionEvent";
 import type { SessionTarget } from "@/bindings/SessionTarget";
 import type { Handler, MockState } from "./data";
 import { arg } from "./data";
+import { mockKeyPublicPaths } from "./keys";
 import type { LiveSession, ResolvedTarget } from "./sessions";
 import { connectSteps, resolveTarget, scheduler, sessions } from "./sessions";
 import * as sftpFs from "./sftp-fs";
@@ -17,6 +19,12 @@ let fs: sftpFs.MockFs = sftpFs.demoFs();
 
 /** The home directory of each connected SFTP tab, by tab id. */
 const homes = new Map<string, string>();
+
+/** The connection name each connected tab resolves to, by tab id, so an install names its host. */
+const hosts = new Map<string, string>();
+
+/** Every (host, key) already installed, so a second install on the same host reports it was present. */
+const installed = new Set<string>();
 
 function validation(message: string): AppError {
   return { kind: "validation", message, detail: null };
@@ -68,6 +76,7 @@ function open(state: MockState, args: Record<string, unknown>): Result {
     timers: [],
   };
   homes.delete(sessionId);
+  hosts.set(sessionId, resolved.name);
   sessions.set(sessionId, session);
   // The steps run in the background; the command answers at once, like the backend.
   void runSftp(session, resolved);
@@ -83,6 +92,20 @@ function onTab<A extends { sessionId: string }>(run: (args: A, home: string) => 
 }
 
 type PathArgs = { sessionId: string; path: string };
+
+/** Install a key on a connected tab: validate the path, then report added, or already present on a second try. */
+function installKey(state: MockState, args: Record<string, unknown>): Result {
+  const { sessionId, publicKeyPath } = arg<{ sessionId: string; publicKeyPath: string }>(args);
+  // A session not (no longer) connected has no home, like the other tab commands.
+  homeOf(sessionId);
+  // The line written is the key's public path under `~/.ssh`; anything else is a bad path (validation).
+  if (!mockKeyPublicPaths().has(publicKeyPath)) throw validation("is not a known public key path");
+  // One install per (host, key): the second on the same host reports the key was already there.
+  const key = `${hosts.get(sessionId) ?? ""}:${publicKeyPath}`;
+  const result: KeyInstall = installed.has(key) ? "alreadyPresent" : "added";
+  if (result === "added") installed.add(key);
+  return { state, result };
+}
 
 export const sftpHandlers: Record<string, Handler<Record<string, unknown>>> = {
   sftp_open: open,
@@ -105,6 +128,7 @@ export const sftpHandlers: Record<string, Handler<Record<string, unknown>>> = {
     fs = sftpFs.chmod(fs, path, mode);
     return null;
   }),
+  sftp_install_key: installKey,
 };
 
 /**
@@ -157,4 +181,6 @@ export function mockRemoteAddFolder(dirs: string[], files: { path: string; size:
 export function resetMockSftp(): void {
   fs = sftpFs.demoFs();
   homes.clear();
+  hosts.clear();
+  installed.clear();
 }

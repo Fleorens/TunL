@@ -4,6 +4,7 @@ import {
   Copy,
   FolderTree,
   FolderUp,
+  Key,
   LogIn,
   Pencil,
   Power,
@@ -37,6 +38,8 @@ interface ConnectionContextMenuProps extends Omit<ComponentProps<typeof ContextM
   onSelectId: (id: string) => void;
   /** Open the confirm-delete dialog, raised in the parent. */
   onConfirmDelete: (connection: Connection) => void;
+  /** Open the install-key dialog, raised in the parent. */
+  onInstallKey: (connection: Connection) => void;
   children: ReactElement;
 }
 
@@ -45,6 +48,7 @@ export function ConnectionContextMenu({
   groups,
   onSelectId,
   onConfirmDelete,
+  onInstallKey,
   children,
 }: ConnectionContextMenuProps) {
   const { t } = useTranslation();
@@ -84,6 +88,13 @@ export function ConnectionContextMenu({
           <ContextMenuItem onClick={() => openSession(connection, "sftp")}>
             <FolderTree className="size-3.5" />
             {t("connectionMenu.openSftp")}
+          </ContextMenuItem>
+        )}
+
+        {connection.settings.protocol === "ssh" && (
+          <ContextMenuItem onClick={() => onInstallKey(connection)}>
+            <Key className="size-3.5" />
+            {t("connectionMenu.installKey")}
           </ContextMenuItem>
         )}
 
