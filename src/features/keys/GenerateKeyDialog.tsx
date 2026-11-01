@@ -13,6 +13,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { FieldError } from "@/features/connections/editor/FieldError";
 import { freeKeyName, isValidKeyName } from "@/features/keys/key-names";
 import { useSshKeys } from "@/features/keys/store";
@@ -46,11 +47,12 @@ export function GenerateKeyDialog({
   // On open: reload the list, clear the fields, and default the name to the first free one once the
   // list is back (the click that opens the dialogue can race the load).
   useEffect(() => {
+    // Both passphrases leave the state as soon as the dialogue closes.
+    setPassphrase("");
+    setConfirm("");
     if (!open) return;
     setName("");
     setComment("");
-    setPassphrase("");
-    setConfirm("");
     setNameError(null);
     setPassError(null);
     setBusy(false);
@@ -75,7 +77,7 @@ export function GenerateKeyDialog({
       setNameError(t("keys.generate.nameTaken"));
       return;
     }
-    if (passphrase && passphrase !== confirm) {
+    if (passphrase !== confirm) {
       setPassError(t("keys.generate.mismatch"));
       return;
     }
@@ -104,9 +106,7 @@ export function GenerateKeyDialog({
 
         <div className="grid gap-4">
           <div className="grid gap-1.5">
-            <label htmlFor="key-name" className="text-sm">
-              {t("keys.generate.name")}
-            </label>
+            <Label htmlFor="key-name">{t("keys.generate.name")}</Label>
             <Input
               id="key-name"
               value={name}
@@ -120,16 +120,12 @@ export function GenerateKeyDialog({
           </div>
 
           <div className="grid gap-1.5">
-            <label htmlFor="key-comment" className="text-sm">
-              {t("keys.generate.comment")}
-            </label>
+            <Label htmlFor="key-comment">{t("keys.generate.comment")}</Label>
             <Input id="key-comment" value={comment} onChange={(e) => setComment(e.target.value)} />
           </div>
 
           <div className="grid gap-1.5">
-            <label htmlFor="key-passphrase" className="text-sm">
-              {t("keys.generate.passphrase")}
-            </label>
+            <Label htmlFor="key-passphrase">{t("keys.generate.passphrase")}</Label>
             <Input
               id="key-passphrase"
               type="password"
@@ -139,9 +135,7 @@ export function GenerateKeyDialog({
           </div>
 
           <div className="grid gap-1.5">
-            <label htmlFor="key-confirm" className="text-sm">
-              {t("keys.generate.confirm")}
-            </label>
+            <Label htmlFor="key-confirm">{t("keys.generate.confirm")}</Label>
             <Input
               id="key-confirm"
               type="password"

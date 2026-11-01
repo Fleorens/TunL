@@ -1,5 +1,5 @@
 // Mock handlers for the SSH key commands (T62): the keys of ~/.ssh kept in memory, replaced
-// (never mutated) on every mutation. Only public material is stored, never the private key (S2).
+// (never mutated) on every generation. Only public material is stored, never the private key (S2).
 import type { AppError } from "@/bindings/AppError";
 import type { SshKeyFile } from "@/bindings/SshKeyFile";
 import { isValidKeyName } from "../../features/keys/key-names";
@@ -54,32 +54,28 @@ export const MOCK_KEYS: readonly SshKeyFile[] = [
   makeKey("old_laptop", { algorithm: "ssh-ed25519", hasPrivate: false }),
 ];
 
+/** The keys of the mock's `~/.ssh`, replaced (never mutated) on every generation. */
+let keys: readonly SshKeyFile[] = MOCK_KEYS;
+
+/** Back to the three demo keys, for `resetMockBackend()`. */
+export function resetMockKeys(): void {
+  keys = MOCK_KEYS;
+}
+
 export const keyHandlers: Record<string, Handler<Record<string, unknown>>> = {
   ssh_keys_list(state: MockState) {
-    return { state, result: [...state.sshKeys].sort(byName) };
+    return { state, result: [...keys].sort(byName) };
   },
 
-  ssh_key_generate(_state, args) {
-    // The mock refuses an invalid or taken name before writing, like the backend; the passphrase is kept only for the call.
-    const {
-      name,
-      comment,
-      passphrase: _passphrase,
-    } = arg<{
-      name: string;
-      comment: string;
-      passphrase: string | null;
-    }>(args);
+  ssh_key_generate(state, args) {
+    // The mock refuses an invalid or taken name before writing, like the backend. The passphrase is never kept.
+    const { name, comment } = arg<{ name: string; comment: string }>(args);
 
     if (!isValidKeyName(name)) throw validation("name: is not a valid key file name");
-    if (_state.sshKeys.some((key) => key.name === name)) {
-      throw validation("name: A file with this name already exists in ~/.ssh.");
-    }
+    if (keys.some((key) => key.name === name)) throw validation("name: already exists");
 
     const key = makeKey(name, { comment });
-    return {
-      state: { ..._state, sshKeys: [..._state.sshKeys, key].sort(byName) },
-      result: key,
-    };
+    keys = [...keys, key].sort(byName);
+    return { state, result: key };
   },
 };

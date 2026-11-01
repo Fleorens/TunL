@@ -29,7 +29,7 @@ function KeyRow({
 }) {
   const { t } = useTranslation();
   return (
-    <li className="flex items-center gap-3 py-0">
+    <li className="flex items-center gap-3 py-2">
       <div className="grid min-w-0 flex-1 gap-0.5">
         <span className="truncate font-mono text-sm">{name}</span>
         <span className="truncate font-mono text-xs text-muted-foreground">
@@ -37,14 +37,13 @@ function KeyRow({
           {hasPrivate ? (comment ? ` · ${comment}` : null) : ` · ${t("settings.ssh.publicOnly")}`}
         </span>
       </div>
-      {hasPrivate && (
-        <IconButton
-          label={t("settings.ssh.copyPublic", { name })}
-          onClick={() => void copyText(publicKey)}
-        >
-          <Copy className="size-4" />
-        </IconButton>
-      )}
+      {/* copyText shows the `clipboard.copied` toast. */}
+      <IconButton
+        label={t("settings.ssh.copyPublic", { name })}
+        onClick={() => void copyText(publicKey)}
+      >
+        <Copy className="size-4" />
+      </IconButton>
     </li>
   );
 }
@@ -62,7 +61,7 @@ export function SshKeysList() {
   }, [reload]);
 
   return (
-    <SettingGroup title={t("settings.ssh.keys")}>
+    <SettingGroup title={t("settings.ssh.keys")} description={t("settings.ssh.keysHelp")}>
       {keys.length === 0 ? (
         <p className="py-3 text-xs text-muted-foreground">{t("settings.ssh.noKeys")}</p>
       ) : (

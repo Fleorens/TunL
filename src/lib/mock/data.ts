@@ -1,4 +1,4 @@
-// project-rules: allow file-size — T62 added the SSH keys state (5 lines); the mock state stays together. Initial state of the mock backend: the three demo groups, the eleven demo connections,
+// Initial state of the mock backend: the three demo groups, the eleven demo connections,
 // the default settings and the form templates. Replaced (never mutated) on every mutation;
 // `freshState()` hands out a clean copy for `resetMockBackend()` and the first load.
 import type { Connection } from "@/bindings/Connection";
@@ -8,9 +8,7 @@ import type { ProtocolSettings } from "@/bindings/ProtocolSettings";
 import type { Settings } from "@/bindings/Settings";
 import type { Snippet } from "@/bindings/Snippet";
 import type { SshAuth } from "@/bindings/SshAuth";
-import type { SshKeyFile } from "@/bindings/SshKeyFile";
 import type { WolConfig } from "@/bindings/WolConfig";
-import { MOCK_KEYS } from "./keys";
 import { MOCK_SNIPPETS } from "./snippets";
 
 /** Fixed, readable UUIDs for the demo data (the property names are the readable part). */
@@ -369,8 +367,6 @@ export interface MockState {
   snippets: Snippet[];
   /** `"<connectionId>:<kind>"` for every stored secret. Never the value itself (S1). */
   secrets: string[];
-  /** The SSH key pairs of `~/.ssh`, as the Settings tab lists them (T62). */
-  sshKeys: SshKeyFile[];
 }
 
 /** A pristine copy of the demo data, for the first load and for `resetMockBackend()`. */
@@ -382,7 +378,6 @@ export function freshState(): MockState {
     quarantined: [],
     snippets: [...MOCK_SNIPPETS],
     secrets: [`${MOCK_IDS.ad01}:password`, `${MOCK_IDS.dbProd}:passphrase`],
-    sshKeys: [...MOCK_KEYS],
   });
 }
 

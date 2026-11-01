@@ -27,7 +27,7 @@ function SettingRow({
   children?: ReactNode;
 }) {
   return (
-    <div className="flex items-center justify-between gap-6 py-2">
+    <div className="flex items-center justify-between gap-6 py-3">
       <div className="grid min-w-0 gap-1">
         {id && children ? (
           <Label htmlFor={id} className="text-sm font-medium">
@@ -126,7 +126,7 @@ function SettingGroup({
   return (
     <div className="divide-y divide-border rounded-xl border bg-card px-4">
       {title && (
-        <div className="grid gap-1 py-2">
+        <div className="grid gap-1 py-3">
           <p className="text-sm font-medium">{title}</p>
           {description && <p className="text-xs text-muted-foreground">{description}</p>}
         </div>

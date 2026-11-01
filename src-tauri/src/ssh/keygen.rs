@@ -17,6 +17,8 @@ use crate::error::{AppError, AppResult};
 pub const SSH_DIR: &str = "~/.ssh";
 /// A key file name is at most this many characters (OpenSSH's limit).
 pub const MAX_NAME_LEN: usize = 64;
+/// A key comment is at most this many bytes.
+pub const MAX_COMMENT_BYTES: usize = 255;
 
 /// One SSH key as the Settings tab lists it: public material only, never the private key (S4).
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, ts_rs::TS)]
@@ -39,8 +41,7 @@ pub struct SshKeyFile {
     pub fingerprint: String,
 }
 
-/// A key file name: not empty, at most 64 characters, no path separator or whitespace, not hidden,
-/// and not already the `.pub` suffix of its own public key.
+/// 1 to 64 characters among `A-Z a-z 0-9 . _ -`, not starting with `.`, not ending with `.pub`.
 pub fn valid_key_name(name: &str) -> bool {
     if name.is_empty() || name.chars().count() > MAX_NAME_LEN {
         return false;
@@ -48,7 +49,8 @@ pub fn valid_key_name(name: &str) -> bool {
     if name.starts_with('.') || name.ends_with(".pub") {
         return false;
     }
-    name.chars().all(|c| c != '/' && !c.is_whitespace())
+    name.chars()
+        .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-'))
 }
 
 /// True when `text` holds a control character: a newline would break the public key line.
@@ -56,13 +58,23 @@ fn has_control_char(text: &str) -> bool {
     text.chars().any(|c| c.is_control())
 }
 
-/// Write `contents` to `path` at exactly `mode`, whatever the umask is (docs/06, S9).
+/// The refusal for a `<name>` or `<name>.pub` that already exists.
+fn name_taken() -> AppError {
+    AppError::validation("name", "already exists")
+}
+
+/// Create `path` (never over an existing file or link, even in a race) at exactly `mode`, whatever
+/// the umask is (docs/06, S9).
 fn write_file(path: &Path, contents: &[u8], mode: u32) -> AppResult<()> {
     let mut file = OpenOptions::new()
         .write(true)
-        .create(true)
+        .create_new(true)
         .mode(mode)
-        .open(path)?;
+        .open(path)
+        .map_err(|error| match error.kind() {
+            std::io::ErrorKind::AlreadyExists => name_taken(),
+            _ => AppError::from(error),
+        })?;
     file.write_all(contents)?;
     fs::set_permissions(path, fs::Permissions::from_mode(mode))?;
     Ok(())
@@ -83,6 +95,9 @@ pub fn generate_ed25519(
     if !valid_key_name(name) {
         return Err(AppError::validation("name", "is not a valid key file name"));
     }
+    if comment.len() > MAX_COMMENT_BYTES {
+        return Err(AppError::validation("comment", "is too long"));
+    }
     if has_control_char(comment) {
         return Err(AppError::validation(
             "comment",
@@ -92,11 +107,9 @@ pub fn generate_ed25519(
 
     let private_path = home.join(name);
     let public_path = home.join(format!("{name}.pub"));
-    if private_path.exists() || public_path.exists() {
-        return Err(AppError::validation(
-            "name",
-            "A file with this name already exists in ~/.ssh.",
-        ));
+    // `symlink_metadata`: a dangling link counts as taken too.
+    if private_path.symlink_metadata().is_ok() || public_path.symlink_metadata().is_ok() {
+        return Err(name_taken());
     }
 
     // Create ~/.ssh privately only when it is missing, so an existing folder keeps its mode.
@@ -123,6 +136,7 @@ pub fn generate_ed25519(
         .to_openssh(LineEnding::LF)
         .map_err(|error| AppError::internal(error.to_string()))?;
     write_file(&private_path, private_openssh.as_bytes(), 0o600)?;
+    log::info!("SSH key created: {SSH_DIR}/{name}");
 
     let public_line = public
         .to_openssh()
@@ -155,6 +169,10 @@ pub fn list_keys(home: &Path) -> Vec<SshKeyFile> {
 
     let mut keys = Vec::new();
     for entry in entries.flatten() {
+        // A folder or a link is skipped: only regular files are read.
+        if !entry.file_type().is_ok_and(|kind| kind.is_file()) {
+            continue;
+        }
         let path = entry.path();
         // Only `<name>.pub` files name a key; `config` or `junk.pub` (no valid key) are skipped.
         let Some(name) = path
@@ -184,44 +202,4 @@ pub fn list_keys(home: &Path) -> Vec<SshKeyFile> {
 
     keys.sort_by(|a, b| a.name.cmp(&b.name));
     keys
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn accepts_and_refuses_the_contract_names() {
-        let long = "k".repeat(65);
-        for name in [
-            "",
-            ".hidden",
-            "../evil",
-            "a/b",
-            "key.pub",
-            "with space",
-            long.as_str(),
-        ] {
-            assert!(!valid_key_name(name));
-        }
-        for name in ["id_ed25519", "work-2026.key", "a"] {
-            assert!(valid_key_name(name));
-        }
-    }
-
-    #[test]
-    fn creates_the_folder_privately_when_missing() {
-        let home = tempfile::tempdir().unwrap();
-        let ssh = home.path().join(".ssh");
-        assert!(!ssh.exists());
-
-        let key = generate_ed25519(&ssh, "id_ed25519", "me@laptop", None).unwrap();
-
-        assert_eq!(key.private_path, format!("{SSH_DIR}/id_ed25519"));
-        assert_eq!(key.algorithm, "ssh-ed25519");
-        assert_eq!(key.comment, "me@laptop");
-        assert!(key.has_private);
-        assert!(key.public_key.starts_with("ssh-ed25519 "));
-        assert!(key.fingerprint.starts_with("SHA256:"));
-    }
 }

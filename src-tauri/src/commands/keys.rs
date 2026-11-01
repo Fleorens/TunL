@@ -1,34 +1,38 @@
 //! The two SSH-key commands the frontend calls: list `~/.ssh` and generate a key (T62).
-//!
-//! The home directory is read from the app state, never from the arguments `ipc.ts` sends, so the UI
-//! never sees where the keys live on disk.
-use tauri::State;
+use std::path::PathBuf;
 
-use crate::error::AppResult;
-use crate::ssh::keygen::{SshKeyFile, generate_ed25519, list_keys};
-use crate::state::AppState;
+use crate::error::{AppError, AppResult, ErrorKind};
+use crate::secrets::SecretValue;
+use crate::ssh::keygen::{SshKeyFile, generate_ed25519, list_keys, valid_key_name};
 
-/// The SSH keys folder inside the app config directory (docs/01-architecture.md §9).
-fn ssh_dir(state: &AppState) -> std::path::PathBuf {
-    state.paths.config_dir.join(".ssh")
+/// `~/.ssh`, or `None` when the user has no home directory.
+fn ssh_dir() -> Option<PathBuf> {
+    std::env::home_dir().map(|home| home.join(".ssh"))
 }
 
-/// List the keys of `~/.ssh`, as the Settings tab lists them. No argument.
+/// The key pairs of `~/.ssh`. No home directory: none.
 #[tauri::command]
-pub async fn ssh_keys_list(state: State<'_, AppState>) -> AppResult<Vec<SshKeyFile>> {
-    Ok(list_keys(&ssh_dir(&state)))
+pub async fn ssh_keys_list() -> AppResult<Vec<SshKeyFile>> {
+    Ok(ssh_dir().map(|dir| list_keys(&dir)).unwrap_or_default())
 }
 
-/// Generate an ed25519 key in `~/.ssh` (S3: the passphrase encrypts the private key).
+/// Create an ed25519 pair in `~/.ssh` (S3: the passphrase encrypts the private key).
 ///
-/// The name is validated before the home directory is touched, so a bad name writes nothing.
+/// The name is checked first, before looking for the home directory, so a bad name writes nothing.
 #[tauri::command]
 pub async fn ssh_key_generate(
-    state: State<'_, AppState>,
     name: String,
     comment: String,
-    passphrase: Option<String>,
+    passphrase: Option<SecretValue>,
 ) -> AppResult<SshKeyFile> {
-    let home = ssh_dir(&state);
-    generate_ed25519(&home, &name, &comment, passphrase.as_deref())
+    if !valid_key_name(&name) {
+        return Err(AppError::validation("name", "is not a valid key file name"));
+    }
+    let dir = ssh_dir().ok_or_else(|| AppError::new(ErrorKind::Io, "no home directory"))?;
+    generate_ed25519(
+        &dir,
+        &name,
+        &comment,
+        passphrase.as_ref().map(SecretValue::expose),
+    )
 }

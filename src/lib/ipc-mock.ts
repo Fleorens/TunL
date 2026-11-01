@@ -7,7 +7,7 @@ import { editHandlers, resetMockEdits } from "./mock/edit";
 import { exchangeHandlers } from "./mock/exchange";
 import { groupHandlers } from "./mock/groups";
 import { importHandlers } from "./mock/import";
-import { keyHandlers } from "./mock/keys";
+import { keyHandlers, resetMockKeys } from "./mock/keys";
 import { probeHandlers } from "./mock/probe";
 import { promptHandlers, resetMockPrompts } from "./mock/prompts";
 import { rdpHandlers } from "./mock/rdp";
@@ -96,6 +96,7 @@ export function resetMockBackend(): void {
   resetMockTabs();
   resetMockTransfers();
   resetMockEdits();
+  resetMockKeys();
   resetMockPrompts();
   resetMockWindow();
 }

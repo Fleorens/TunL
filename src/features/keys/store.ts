@@ -18,7 +18,7 @@ interface SshKeysState {
 }
 
 /** The SSH keys of `~/.ssh`: the list the Settings tab shows, and the new pair to generate. */
-export const useSshKeys = create<SshKeysState>()((set) => ({
+export const useSshKeys = create<SshKeysState>()((set, get) => ({
   keys: [],
 
   async load() {
@@ -32,7 +32,7 @@ export const useSshKeys = create<SshKeysState>()((set) => ({
   async generate(name, comment, passphrase) {
     try {
       const key = await ipc.sshKeyGenerate(name, comment, passphrase === "" ? null : passphrase);
-      set((state) => ({ keys: [...state.keys, key].sort((a, b) => a.name.localeCompare(b.name)) }));
+      await get().load();
       return key;
     } catch (error) {
       notifyError(error);

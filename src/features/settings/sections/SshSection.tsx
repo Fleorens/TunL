@@ -29,8 +29,8 @@ export function SshSection() {
   }));
 
   return (
-    <div className="flex flex-col gap-0">
-      <SettingGroup title={t("settings.ssh.defaults")}>
+    <div className="flex flex-col gap-6">
+      <SettingGroup title={t("settings.ssh.defaults")} description={t("settings.ssh.defaultsHelp")}>
         <SettingSelect
           label={t("settings.ssh.connectTimeout")}
           value={String(connectTimeout)}
@@ -44,6 +44,7 @@ export function SshSection() {
         />
         <SettingSelect
           label={t("settings.ssh.keepalive")}
+          description={t("settings.ssh.keepaliveHelp")}
           value={String(keepalive)}
           options={keepaliveOptions(t, keepalive)}
           onChange={(next) =>

@@ -816,7 +816,7 @@
       "name": "Nom du fichier",
       "nameInvalid": "Lettres, chiffres, point, tiret et tiret bas seulement.",
       "nameTaken": "Un fichier de ce nom existe déjà dans ~/.ssh.",
-      "pathHint": "In ~/.ssh/{{name}}",
+      "pathHint": "~/.ssh/{{name}}",
       "comment": "Commentaire",
       "passphrase": "Phrase de passe",
       "confirm": "Confirmer la phrase de passe",

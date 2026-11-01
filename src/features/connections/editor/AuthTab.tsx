@@ -108,7 +108,12 @@ export function AuthTab() {
           <GenerateKeyDialog
             open={open}
             onOpenChange={setOpen}
-            onGenerated={(key) => sshKeyPathForm.field.onChange(key.privatePath)}
+            onGenerated={(key) =>
+              form.setValue("sshKeyPath", key.privatePath, {
+                shouldDirty: true,
+                shouldValidate: true,
+              })
+            }
           />
         </>
       )}
