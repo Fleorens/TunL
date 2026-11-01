@@ -1,7 +1,8 @@
-// The right-click menu of a session tab: Duplicate, "Open in SFTP" (SSH tabs only), then "Close tab",
-// "Close other tabs", "Close tabs to the right". The tab is the `asChild` trigger, so it keeps its click,
-// middle-click and keyboard handling; the menu only adds the right-click. The Settings tab has no menu.
-import { ArrowRightToLine, Copy, FolderTree, ListX, X } from "lucide-react";
+// The right-click menu of a session tab: Duplicate, "Split right", "Split down" and "Open in SFTP" (SSH tabs
+// only), then "Close tab", "Close other tabs", "Close tabs to the right". The tab is the `asChild` trigger, so it
+// keeps its click, middle-click and keyboard handling; the menu only adds the right-click. The Settings tab has no
+// menu.
+import { ArrowRightToLine, Columns2, Copy, FolderTree, ListX, Rows2, X } from "lucide-react";
 import type { ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -28,6 +29,7 @@ export function TabMenu({ session, children, lastSession }: TabMenuProps) {
   const requestClose = useSessions((s) => s.requestClose);
   const closeOthers = useSessions((s) => s.closeOthers);
   const closeRight = useSessions((s) => s.closeRight);
+  const splitPane = useSessions((s) => s.splitPane);
 
   return (
     <ContextMenu>
@@ -38,10 +40,20 @@ export function TabMenu({ session, children, lastSession }: TabMenuProps) {
           {t("tabMenu.duplicate")}
         </ContextMenuItem>
         {session.kind === "ssh" && (
-          <ContextMenuItem onClick={() => openSftpFrom(session)}>
-            <FolderTree className="size-3.5" />
-            {t("tabMenu.openSftp")}
-          </ContextMenuItem>
+          <>
+            <ContextMenuItem onClick={() => splitPane(session.id, "right")}>
+              <Columns2 className="size-3.5" />
+              {t("tabMenu.splitRight")}
+            </ContextMenuItem>
+            <ContextMenuItem onClick={() => splitPane(session.id, "down")}>
+              <Rows2 className="size-3.5" />
+              {t("tabMenu.splitDown")}
+            </ContextMenuItem>
+            <ContextMenuItem onClick={() => openSftpFrom(session)}>
+              <FolderTree className="size-3.5" />
+              {t("tabMenu.openSftp")}
+            </ContextMenuItem>
+          </>
         )}
         <ContextMenuSeparator />
         <ContextMenuItem onClick={() => requestClose(session.id)}>

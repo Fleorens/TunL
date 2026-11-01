@@ -1,272 +1,78 @@
-// One session tab: the terminal, always mounted, plus one overlay for its status (connecting, error, ended).
-// The section is hidden while another tab is active; the terminal stays mounted so it is back when you return.
-import { Check, Loader2, ShieldAlert, Unplug, X } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
-import { useState } from "react";
-import { useTranslation } from "react-i18next";
-import type { ErrorKind } from "@/bindings/ErrorKind";
-import { Button } from "@/components/ui/button";
-import { useConnections } from "@/features/connections/store";
-import { HostKeyChangedCard } from "@/features/prompts/HostKeyChangedCard";
-import { RdpCard } from "@/features/rdp/RdpCard";
-import { RdpMissingCard } from "@/features/rdp/RdpMissingCard";
-import { SftpExplorer } from "@/features/sftp/SftpExplorer";
-import { useUi } from "@/features/shell/ui-store";
-import { TerminalView } from "@/features/terminal/TerminalView";
-import { describeError } from "@/lib/errors";
-import { type Session, type SessionStepView, stepKey } from "./session-model";
+// One session tab. The section is hidden while another tab is active; its panes stay mounted so they are back
+// when you return. An SSH tab lays its panes out (T64b): the layout renders the slots, and each pane's body is
+// rendered by a portal into its own host element, which the slots move around without remounting the terminal.
+import { useEffect, useMemo, useRef } from "react";
+import { createPortal } from "react-dom";
+import { PaneBody } from "./PaneBody";
+import { PaneLayoutView } from "./PaneLayoutView";
+import { dropPaneHost, paneHost } from "./pane-hosts";
+import { type PaneNode, paneIds } from "./pane-model";
+import type { Session } from "./session-model";
 import { getSessionPort } from "./session-ports";
 import { useSessions } from "./store";
-import { TunnelAnimation } from "./TunnelAnimation";
 
-/** The help phrase of the error card, per error kind, or null when the kind has none. A Record keeps it exhaustive: a new Rust kind breaks the build here until it is listed. */
-type HintKey =
-  | "sessions.error.hints.network"
-  | "sessions.error.hints.timeout"
-  | "sessions.error.hints.auth"
-  | "sessions.error.hints.cancelled";
-
-const ERROR_HINTS: Record<ErrorKind, HintKey | null> = {
-  notFound: null,
-  validation: null,
-  io: null,
-  store: null,
-  secret: null,
-  network: "sessions.error.hints.network",
-  timeout: "sessions.error.hints.timeout",
-  auth: "sessions.error.hints.auth",
-  hostKeyRejected: null,
-  hostKeyChanged: null,
-  cancelled: "sessions.error.hints.cancelled",
-  sftp: null,
-  rdpClientMissing: null,
-  rdp: null,
-  wol: null,
-  inUse: null,
-  internal: null,
-};
-
-/** The tab's terminal, and the overlay matching its status. */
+/** The tab's panes (one for an SFTP or RDP tab), in a section named after the tab. */
 export function SessionView({ session, active }: { session: Session; active: boolean }) {
-  const sessionPort = getSessionPort(session.id);
-  const port = sessionPort?.port ?? null;
-  // Edit connection only while the saved connection still exists (it may have been deleted since).
-  const editable = useConnections((state) =>
-    state.connections.some((c) => c.id === session.connectionId),
-  );
-  // An SSH tab renders its terminal only once it has a port; an SFTP tab has none and renders the
-  // explorer only when connected (the home is not ready before then, under the overlays and banner).
-  if (session.kind === "ssh" && !port) return null;
+  // An SSH tab renders only once it has a port (its first pane's terminal needs it).
+  if (session.kind === "ssh" && !getSessionPort(session.id)) return null;
   return (
     <section aria-label={session.title} hidden={!active} className="flex h-full flex-col">
-      <div className="relative min-h-0 flex-1">
-        {session.kind === "ssh" && port ? (
-          <TerminalView
-            port={port}
-            sessionId={session.id}
-            active={active}
-            connected={session.status === "connected"}
-          />
-        ) : session.kind === "sftp" ? (
-          session.status === "connected" ? (
-            <SftpExplorer key={session.runId} sessionId={session.runId} active={active} />
-          ) : null
-        ) : session.kind === "rdp" ? (
-          session.status === "connected" || session.status === "closed" ? (
-            <RdpCard key={`rdp-${session.runId}`} session={session} />
-          ) : null
-        ) : null}
-        <AnimatePresence>
-          {session.status === "connecting" && (
-            <ConnectingOverlay key="connecting" session={session} onClose={cancel(session.id)} />
-          )}
-          {session.status === "error" &&
-            (session.error?.kind === "rdpClientMissing" ? (
-              <RdpMissingCard
-                key="missing"
-                onRetry={reconnect(session.id)}
-                onClose={cancel(session.id)}
-              />
-            ) : (
-              <SessionErrorCard
-                key="error"
-                session={session}
-                onRetry={reconnect(session.id)}
-                onEdit={editable ? edit(session.connectionId) : null}
-                onClose={cancel(session.id)}
-              />
-            ))}
-        </AnimatePresence>
-      </div>
-      {session.kind !== "rdp" && session.status === "closed" && (
-        <ClosedBanner
-          code={session.exitStatus}
-          onReconnect={() => useSessions.getState().reconnect(session.id)}
-        />
+      {session.kind === "ssh" ? (
+        <SshPanes session={session} active={active} />
+      ) : (
+        <PaneBody session={session} focused={active} visible={active} />
       )}
     </section>
   );
 }
 
-/** The Cancel of the connecting card goes through the same close flow as the tab's close button. */
-function cancel(id: string): () => void {
-  return () => useSessions.getState().requestClose(id);
-}
-
-/** A new attempt on the same tab, with a fresh backend run. */
-function reconnect(id: string): () => void {
-  return () => useSessions.getState().reconnect(id);
-}
-
-function edit(connectionId: string | null): (() => void) | null {
-  if (!connectionId) return null;
-  return () => useUi.getState().openEditor({ mode: "edit", id: connectionId });
-}
-
-/** The connecting card: the steps of this attempt, each started, done, or failed, with a Cancel. */
-function ConnectingOverlay({ session, onClose }: { session: Session; onClose: () => void }) {
-  const { t } = useTranslation();
-  return (
-    <motion.div
-      role="status"
-      aria-live="polite"
-      className="absolute inset-0 flex h-full w-full items-center justify-center bg-background/60"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.12 }}
-    >
-      <div className="flex w-80 max-w-[calc(100%-2rem)] flex-col rounded-lg glass shadow-elevated p-5">
-        <TunnelAnimation protocol={session.kind} />
-        <p className="mt-3 text-sm font-medium">
-          {t("sessions.connecting", { name: session.title })}
-        </p>
-        <ul className="mt-3 flex flex-col gap-1.5 text-sm">
-          {session.steps.map((step) => (
-            <StepLine key={`${step.step}:${step.label}`} step={step} />
-          ))}
-        </ul>
-        <Button variant="outline" size="sm" onClick={onClose} className="mt-3 self-end">
-          {t("sessions.cancel")}
-        </Button>
-      </div>
-    </motion.div>
+/** A terminal tab's layout, and the body of each of its panes, portaled into the pane's host element. */
+function SshPanes({ session, active }: { session: Session; active: boolean }) {
+  const layout = useSessions((state) => state.layouts[session.id]);
+  // A tab without a layout has one pane: itself.
+  const tree = useMemo<PaneNode>(
+    () => layout?.tree ?? { type: "pane", id: session.id },
+    [layout, session.id],
   );
-}
+  const ids = useMemo(() => paneIds(tree), [tree]);
+  const activePane = layout?.activePane ?? session.id;
+  const panes = layout?.panes ?? [];
+  usePaneHostCleanup(ids);
 
-/** One step line: an icon for its state, then its translated label. */
-function StepLine({ step }: { step: SessionStepView }) {
-  const { t } = useTranslation();
-  const icon =
-    step.state === "started" ? (
-      <Loader2 className="size-4 animate-spin" />
-    ) : step.state === "done" ? (
-      <Check className="size-4 draw-in" />
-    ) : (
-      <X className="size-4 text-destructive" />
-    );
   return (
-    <li className="flex items-center gap-2">
-      <span aria-hidden className="inline-flex size-4 items-center justify-center">
-        {icon}
-      </span>
-      <span className="min-w-0 truncate">{t(stepKey(step), { label: step.label })}</span>
-    </li>
-  );
-}
-
-/** The error card: which step failed, how to fix it, an expandable detail, and Close / Edit / Retry. */
-function SessionErrorCard({
-  session,
-  onRetry,
-  onEdit,
-  onClose,
-}: {
-  session: Session;
-  onRetry: () => void;
-  onEdit: (() => void) | null;
-  onClose: () => void;
-}) {
-  const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
-  const error = session.error;
-  if (!error) return null;
-  // A changed host key has its own card: explain the refusal, offer to remove the old key, reconnect.
-  if (error.detail?.type === "hostKeyChanged") {
-    return (
-      <HostKeyChangedCard
-        name={session.title}
-        detail={error.detail}
-        onReconnect={onRetry}
-        onClose={onClose}
-      />
-    );
-  }
-  const hostKey = error.kind === "hostKeyRejected" || error.kind === "hostKeyChanged";
-  const hintKey = ERROR_HINTS[error.kind];
-  return (
-    <motion.div
-      role="alert"
-      className="absolute inset-0 flex h-full w-full items-center justify-center bg-background/60"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.12 }}
-    >
-      <div className="flex w-80 max-w-[calc(100%-2rem)] flex-col gap-3 rounded-lg glass shadow-elevated p-5">
-        <div className="flex items-center gap-2">
-          {hostKey ? <ShieldAlert className="size-4" /> : <Unplug className="size-4" />}
-          <p className="text-sm font-medium">{describeError(error).title}</p>
-        </div>
-        <ul className="flex max-h-38 flex-col gap-1.5 overflow-y-auto text-sm">
-          {session.steps.map((step) => (
-            <StepLine key={`${step.step}:${step.label}`} step={step} />
-          ))}
-        </ul>
-        {hintKey && <p className="text-sm text-muted-foreground">{t(hintKey)}</p>}
-        <Button
-          variant="ghost"
-          size="sm"
-          aria-expanded={open}
-          onClick={() => setOpen((current) => !current)}
-          className="self-start text-muted-foreground"
-        >
-          {t("sessions.error.details")}
-        </Button>
-        {open && (
-          <p className="font-mono text-xs break-words whitespace-pre-wrap text-muted-foreground">
-            {error.message}
-          </p>
-        )}
-        <div className="flex flex-wrap justify-end gap-2">
-          <Button variant="outline" size="sm" onClick={onClose}>
-            {t("sessions.error.close")}
-          </Button>
-          {onEdit && (
-            <Button variant="outline" size="sm" onClick={onEdit}>
-              {t("sessions.error.edit")}
-            </Button>
-          )}
-          <Button size="sm" onClick={onRetry}>
-            {t("sessions.error.retry")}
-          </Button>
-        </div>
-      </div>
-    </motion.div>
-  );
-}
-
-/** The end banner under the terminal: the exit code, and a Reconnect. The terminal keeps its last line visible. */
-function ClosedBanner({ code, onReconnect }: { code: number | null; onReconnect: () => void }) {
-  const { t } = useTranslation();
-  return (
-    <div className="flex shrink-0 items-center justify-between gap-3 border-t bg-card px-3 py-1.5 text-xs">
-      <span className="text-muted-foreground">
-        {code === null ? t("sessions.closed.withoutCode") : t("sessions.closed.withCode", { code })}
-      </span>
-      <Button variant="outline" size="xs" onClick={onReconnect}>
-        {t("sessions.reconnect")}
-      </Button>
+    <div className="min-h-0 flex-1">
+      <PaneLayoutView tabId={session.id} node={tree} ids={ids} activePane={activePane} />
+      {ids.map((id) => {
+        const pane = id === session.id ? session : panes.find((p) => p.id === id);
+        if (!pane) return null;
+        return createPortal(
+          <PaneBody session={pane} focused={active && id === activePane} visible={active} />,
+          paneHost(id),
+          id,
+        );
+      })}
     </div>
   );
+}
+
+/** Drop the host element of a pane gone from the tree, and of every pane once the tab is gone. */
+function usePaneHostCleanup(ids: readonly string[]): void {
+  const kept = useRef<readonly string[]>([]);
+  const mounted = useRef(false);
+  useEffect(() => {
+    for (const id of kept.current) if (!ids.includes(id)) dropPaneHost(id);
+    kept.current = ids;
+  }, [ids]);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      const gone = kept.current;
+      // StrictMode remounts at once: drop the hosts only if the tab is still unmounted afterwards, or a new
+      // host would replace the one its terminal lives in.
+      setTimeout(() => {
+        if (!mounted.current) for (const id of gone) dropPaneHost(id);
+      });
+    };
+  }, []);
 }
