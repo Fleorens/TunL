@@ -189,7 +189,8 @@ test("keys go to the focused pane; Ctrl+Alt+arrows and a click move the focus", 
   await expect(screen(tab, 1, 2)).toContainText("echo on-the-left");
   await expect(screen(tab, 2, 2)).not.toContainText("on-the-left");
 
-  await screen(tab, 2, 2).click();
+  // xterm sets `pointer-events: none` on its rows: the click lands on the pane's screen, under them.
+  await screen(tab, 2, 2).click({ force: true });
   await expect(pane(tab, 2, 2)).toHaveAttribute("data-active", "true");
   await expect(pane(tab, 1, 2)).toHaveAttribute("data-active", "false");
 });

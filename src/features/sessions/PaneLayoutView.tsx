@@ -55,7 +55,12 @@ function PaneSlot({
   useLayoutEffect(() => {
     if (!slot) return;
     slot.appendChild(paneHost(id));
-    const focus = () => useSessions.getState().focusPane(tabId, id);
+    const focus = () => {
+      const state = useSessions.getState();
+      // Already focused: no new state (a click fires both pointerdown and focusin).
+      if (state.activeId === tabId && state.layouts[tabId]?.activePane === id) return;
+      state.focusPane(tabId, id);
+    };
     slot.addEventListener("pointerdown", focus);
     slot.addEventListener("focusin", focus);
     return () => {
@@ -72,7 +77,13 @@ function PaneSlot({
       ref={setSlot}
       aria-label={t("panes.label", { index: ids.indexOf(id) + 1, count: ids.length })}
       data-active={active ? "true" : "false"}
-      className={cn("m-0 h-full w-full min-w-0 p-0", active && "ring-1 ring-inset ring-ring")}
+      // The ring sits on a layer above the terminal (whose opaque background would hide an inset shadow), and
+      // takes no room, so the text does not move.
+      className={cn(
+        "relative m-0 h-full w-full min-w-0 p-0",
+        active &&
+          "after:pointer-events-none after:absolute after:inset-0 after:z-10 after:ring-1 after:ring-inset after:ring-ring",
+      )}
     />
   );
 }

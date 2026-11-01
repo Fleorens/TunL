@@ -1,6 +1,7 @@
-// The right-click menu of a session tab: Duplicate, "Split right", "Split down" and "Open in SFTP" (SSH tabs only), then "Close tab",
-// "Close other tabs", "Close tabs to the right". The tab is the `asChild` trigger, so it keeps its click,
-// middle-click and keyboard handling; the menu only adds the right-click. The Settings tab has no menu.
+// The right-click menu of a session tab: Duplicate, "Split right", "Split down" and "Open in SFTP" (SSH tabs
+// only), then "Close tab", "Close other tabs", "Close tabs to the right". The tab is the `asChild` trigger, so it
+// keeps its click, middle-click and keyboard handling; the menu only adds the right-click. The Settings tab has no
+// menu.
 import { ArrowRightToLine, Columns2, Copy, FolderTree, ListX, Rows2, X } from "lucide-react";
 import type { ReactElement } from "react";
 import { useTranslation } from "react-i18next";
@@ -48,13 +49,11 @@ export function TabMenu({ session, children, lastSession }: TabMenuProps) {
               <Rows2 className="size-3.5" />
               {t("tabMenu.splitDown")}
             </ContextMenuItem>
+            <ContextMenuItem onClick={() => openSftpFrom(session)}>
+              <FolderTree className="size-3.5" />
+              {t("tabMenu.openSftp")}
+            </ContextMenuItem>
           </>
-        )}
-        {session.kind === "ssh" && (
-          <ContextMenuItem onClick={() => openSftpFrom(session)}>
-            <FolderTree className="size-3.5" />
-            {t("tabMenu.openSftp")}
-          </ContextMenuItem>
         )}
         <ContextMenuSeparator />
         <ContextMenuItem onClick={() => requestClose(session.id)}>
