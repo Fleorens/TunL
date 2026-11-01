@@ -56,8 +56,7 @@ export function mapRun(
   const layouts: Record<string, TabLayout> = { ...state.layouts };
   for (const tabId of Object.keys(layouts)) {
     const layout = layouts[tabId];
-    const index = layout.panes.findIndex((pane) => pane.id === id);
-    if (index === -1) continue;
+    if (!layout.panes.some((pane) => pane.id === id)) continue;
     layouts[tabId] = {
       ...layout,
       panes: layout.panes.map((pane) => (pane.id === id ? update(pane) : pane)),
