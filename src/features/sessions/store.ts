@@ -1,38 +1,40 @@
 // The session tabs: open, switch, close (with confirmation), and reconnect (docs/01 §6.2).
 // The live xterm ports live in `session-ports.ts`, never here, so this state stays immutable and clone-able.
 import { create } from "zustand";
-import type { SessionEvent } from "@/bindings/SessionEvent";
 import type { SessionTarget } from "@/bindings/SessionTarget";
-import { useConnections } from "@/features/connections/store";
 import { usePrompts } from "@/features/prompts/store";
 import { useSettings } from "@/features/settings/store";
-import { notifyError, toAppError } from "@/lib/errors";
-import { ipc, type TerminalSize } from "@/lib/ipc";
+import { notifyError } from "@/lib/errors";
+import { ipc } from "@/lib/ipc";
 import { besideTitle } from "./beside-title";
 import {
-  applySessionEvent,
+  MAX_PANES,
+  nextPane,
+  type PaneNode,
+  paneIds,
+  type SplitDirection,
+  splitPane,
+  type TabLayout,
+} from "./pane-model";
+import {
   newSession,
   restartSession,
   type Session,
   type SessionKind,
   uniqueTitle,
 } from "./session-model";
-import {
-  getSessionPort,
-  registerSessionPort,
-  removeSessionPort,
-  sendSessionSize,
-} from "./session-ports";
-import { cdCommand, hasControlChar } from "./shell-quote";
+import { registerSessionPort, removeSessionPort } from "./session-ports";
+import { start } from "./session-run";
+import { hasControlChar } from "./shell-quote";
 import { moveTab, neighbourTab, relativeTab, SETTINGS_TAB, tabIds, tabsRightOf } from "./tabs";
-
-const DEFAULT_SIZE: TerminalSize = { cols: 80, rows: 24 };
 
 interface SessionsState {
   sessions: readonly Session[];
   activeId: string | null;
   /** The session tab ids waiting for the close confirmation, or null. */
   closing: readonly string[] | null;
+  /** The split tabs, by tab id. A tab absent here has one pane: itself. */
+  layouts: Record<string, TabLayout>;
   /** The Settings tab is open (a virtual tab, never a session id). */
   settingsOpen: boolean;
   /** The folder a freshly opened SSH tab should `cd` into, keyed by tab id, removed on close. */
@@ -71,6 +73,13 @@ interface SessionsState {
   /** Close every tab to the right of `id` (the Settings tab is never closed). */
   closeRight: (id: string) => void;
   close: (id: string) => void;
+  /** Split the focused pane of a terminal (`ssh`) tab: a new pane on the same target, focused, its own session
+   *  started at once. Returns its id, or null (not an SSH tab, or already `MAX_PANES` panes). */
+  splitPane: (tabId: string, direction: SplitDirection) => string | null;
+  /** Focus a pane of a tab (and make that tab active). An unknown pane: nothing. */
+  focusPane: (tabId: string, paneId: string) => void;
+  /** Move the focus to the next or previous pane of the active tab, wrapping. One pane: nothing. */
+  focusNextPane: (delta: 1 | -1) => void;
   /** A new attempt on the same tab, with a fresh backend run. */
   reconnect: (id: string) => void;
 }
@@ -79,6 +88,7 @@ export const useSessions = create<SessionsState>()((set, get) => ({
   sessions: [],
   activeId: null,
   closing: null,
+  layouts: {},
   settingsOpen: false,
   startDirs: {},
 
@@ -238,24 +248,102 @@ export const useSessions = create<SessionsState>()((set, get) => ({
 
   close(id) {
     const session = get().sessions.find((s) => s.id === id);
-    if (session) {
-      // Dropping this session's prompt removes its dialogue from the queue (the backend cancels its wait).
-      usePrompts.getState().dropSession(session.runId);
-      ipc.sessionClose(session.runId).catch(notifyError);
+    const layout = get().layouts[id];
+    // A split tab closes every pane too: its own session, then each pane's, with its own run and port.
+    const panes = layout?.panes ?? [];
+    const runs = [session?.runId, ...panes.map((pane) => pane.runId)].filter(
+      (runId): runId is string => runId !== undefined,
+    );
+    const panesToClose = [id, ...panes.map((pane) => pane.id)];
+    for (const runId of runs) {
+      // Dropping a session's prompt removes its dialogue from the queue (the backend cancels its wait).
+      usePrompts.getState().dropSession(runId);
+      ipc.sessionClose(runId).catch(notifyError);
     }
-    removeSessionPort(id);
+    for (const paneId of panesToClose) removeSessionPort(paneId);
     set((state) => {
       const remaining = state.sessions.filter((s) => s.id !== id);
       const startDirs = Object.fromEntries(
         Object.entries(state.startDirs).filter(([key]) => key !== id),
       );
-      if (state.activeId !== id) return { sessions: remaining, startDirs };
+      const layouts = Object.fromEntries(
+        Object.entries(state.layouts).filter(([key]) => key !== id),
+      );
+      if (state.activeId !== id) return { sessions: remaining, startDirs, layouts };
       return {
         sessions: remaining,
         startDirs,
+        layouts,
         activeId: neighbourTab(tabIds(state.sessions, state.settingsOpen), id) ?? null,
       };
     });
+  },
+
+  splitPane(tabId, direction) {
+    const session = get().sessions.find((s) => s.id === tabId);
+    // Only a terminal (`ssh`) tab splits; an SFTP or RDP tab keeps its single pane.
+    if (session?.kind !== "ssh") return null;
+    const layout = get().layouts[tabId];
+    // The tab itself counts as the first pane, before any split.
+    const count = layout ? paneIds(layout.tree).length : 1;
+    if (count >= MAX_PANES) return null;
+
+    const paneId = crypto.randomUUID();
+    // A pane is a session like another, on the same target, of the same kind.
+    const pane = newSession(paneId, session.title, session.target, "ssh");
+    registerSessionPort(paneId);
+
+    // Split the focused pane: the tab itself before the first split, else the last focused pane.
+    const focusId = layout ? layout.activePane : tabId;
+    const root: PaneNode = layout ? layout.tree : { type: "pane", id: tabId };
+    const tree = splitPane(root, focusId, direction, paneId);
+    const newLayout: TabLayout = {
+      tree,
+      activePane: paneId,
+      panes: [...(layout?.panes ?? []), pane],
+    };
+
+    set((state) => ({
+      layouts: { ...state.layouts, [tabId]: newLayout },
+      // The new pane is focused, so its tab stays active.
+      activeId: tabId,
+    }));
+    // The pane starts its own attempt at once, on its own run and port.
+    start(paneId, paneId);
+    return paneId;
+  },
+
+  focusPane(tabId, paneId) {
+    const layout = get().layouts[tabId];
+    if (layout) {
+      // An unknown pane: nothing.
+      if (!paneIds(layout.tree).includes(paneId)) return;
+      set((state) => ({
+        activeId: tabId,
+        layouts: {
+          ...state.layouts,
+          [tabId]: { ...layout, activePane: paneId },
+        },
+      }));
+    } else if (paneId === tabId) {
+      // A single-pane tab has one pane: itself.
+      set({ activeId: tabId });
+    }
+  },
+
+  focusNextPane(delta) {
+    const activeId = get().activeId;
+    if (activeId === null) return;
+    const layout = get().layouts[activeId];
+    // One pane: nothing.
+    if (!layout) return;
+    const next = nextPane(layout.tree, layout.activePane, delta);
+    set((state) => ({
+      layouts: {
+        ...state.layouts,
+        [activeId]: { ...layout, activePane: next },
+      },
+    }));
   },
 
   reconnect(id) {
@@ -269,99 +357,3 @@ export const useSessions = create<SessionsState>()((set, get) => ({
     start(id, runId);
   },
 }));
-
-/** The close confirmation without `id` once its session is no longer connected; `null` when nothing is left. */
-function dropClosing(
-  closing: readonly string[] | null,
-  id: string,
-  status: Session["status"],
-): readonly string[] | null {
-  if (!closing?.includes(id) || status === "connected") return closing;
-  const rest = closing.filter((closingId) => closingId !== id);
-  return rest.length === 0 ? null : rest;
-}
-
-/**
- * Start one attempt: open the backend session, apply its events (only while they belong to this run),
- * and push its bytes to the tab's port. A refusal at the Target step becomes an error on the session.
- */
-function start(id: string, runId: string): void {
-  const session = useSessions.getState().sessions.find((s) => s.id === id);
-  if (!session) return;
-
-  const onEvent = (event: SessionEvent): void => {
-    const current = useSessions.getState().sessions.find((s) => s.id === id);
-    // A late event of a previous attempt (before a reconnect) must not touch this tab.
-    if (!current || current.runId !== runId) return;
-    const next = applySessionEvent(current, event);
-    useSessions.setState((state) => ({
-      sessions: state.sessions.map((s) => (s.id === id ? next : s)),
-      // A pending close confirmation no longer applies once the session is not connected: drop its id.
-      closing: dropClosing(state.closing, id, next.status),
-    }));
-    // When the attempt ends (error or closed), drop this run's pending questions: an answer typed
-    // after the backend abandoned its wait (PROMPT_TIMEOUT) would otherwise go into the void.
-    if (current.status !== next.status && (next.status === "error" || next.status === "closed")) {
-      usePrompts.getState().dropSession(runId);
-    }
-    if (event.type === "connected") {
-      // An SFTP tab has no terminal to size; only SSH does.
-      if (session.kind === "ssh") sendSessionSize(id);
-      // A folder kept for this tab goes out on every connect, so a reconnect lands in it again.
-      const startDir = useSessions.getState().startDirs[id];
-      if (session.kind === "ssh" && startDir) {
-        getSessionPort(id)?.port.write(cdCommand(startDir));
-      }
-      if (current.connectionId) void useConnections.getState().touch(current.connectionId);
-    }
-  };
-
-  const onOutput = (bytes: Uint8Array): void => {
-    getSessionPort(id)?.push(bytes);
-  };
-
-  const onError = (error: unknown): void => {
-    useSessions.setState((state) => ({
-      sessions: state.sessions.map((s) =>
-        s.id === id && s.runId === runId
-          ? applySessionEvent(s, { type: "error", error: toAppError(error) })
-          : s,
-      ),
-    }));
-  };
-
-  openBackend(session, runId, onEvent, onOutput).catch(onError);
-}
-
-/**
- * Choose the backend call for this tab's kind: RDP against its saved connection, SFTP against its target,
- * otherwise a shell with its terminal size and callbacks (events and bytes through the two channels).
- */
-function openBackend(
-  session: Session,
-  runId: string,
-  onEvent: (event: SessionEvent) => void,
-  onOutput: (bytes: Uint8Array) => void,
-): Promise<unknown> {
-  if (session.kind === "rdp") {
-    // A quick target (an `rdp://` address) opens through `rdp_open_quick`; a saved connection through
-    // `rdp_open` (unchanged). "Relaunch" calls the right command again, through this same branch.
-    if (session.target.type === "quick") {
-      return ipc.rdpOpenQuick(
-        runId,
-        session.target.host,
-        session.target.port,
-        session.target.username,
-        onEvent,
-      );
-    }
-    if (!session.connectionId) {
-      return Promise.reject(new Error("an RDP tab needs a saved connection"));
-    }
-    return ipc.rdpOpen(runId, session.connectionId, onEvent);
-  }
-  if (session.kind === "sftp") {
-    return ipc.sftpOpen(runId, session.target, onEvent);
-  }
-  return ipc.sshOpen(runId, session.target, session.size ?? DEFAULT_SIZE, { onEvent, onOutput });
-}
