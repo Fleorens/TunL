@@ -64,13 +64,9 @@ export function TerminalView({
     active,
     onAction: (action: TerminalKeyAction) => {
       switch (action) {
-        case "copy": {
-          const selection = term?.getSelection() ?? "";
-          if (selection.length > 0) {
-            writeClipboardText(selection).catch(notifyError);
-          }
+        case "copy":
+          copySelection();
           break;
-        }
         case "paste":
           paste();
           break;

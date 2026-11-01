@@ -192,7 +192,8 @@ test("the palette offers the tab's commands and sends one without running it", a
 
 test("the terminal menu sends a two-line command as one paste", async ({ page }) => {
   const screen = await openTerminal(page, "pi-hole");
-  await screen.click({ button: "right" });
+  // `force`: xterm's DOM renderer makes `.xterm-rows` `pointer-events: none` (see e2e/terminal.spec.ts).
+  await screen.click({ button: "right", force: true });
   const menu = page.getByRole("menu");
   await expect(menu.getByRole("menuitem", { name: "Copy" })).toBeDisabled();
   await expect(menu.getByRole("menuitem", { name: "Paste" })).toBeVisible();

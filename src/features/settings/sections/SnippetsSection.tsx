@@ -146,13 +146,13 @@ export function SnippetsSection() {
     reload();
   }, [reload]);
 
-  // Opens the dialog for a new command (null snippet) or an edit; clears the snippet when it closes.
+  // Opens the dialog for a new command (null snippet) or an edit. The snippet is kept while the dialog closes, so
+  // its title and fields do not switch to « New command » during the closing animation.
   const openDialog = useCallback((snippet: Snippet | null) => {
     setEditing(snippet);
     setDialogOpen(true);
   }, []);
   const closeDialog = useCallback(() => {
-    setEditing(null);
     setDialogOpen(false);
   }, []);
 

@@ -25,12 +25,8 @@ import { useConnections } from "@/features/connections/store";
 import { useSnippets } from "@/features/snippets/store";
 
 const formSchema = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(1, { error: "validation.name" })
-    .max(100, { error: "validation.name" }),
-  text: z.string().min(1, { error: "validation.text" }),
+  name: z.string().trim().min(1, { error: "required" }).max(100, { error: "tooLong" }),
+  text: z.string().min(1, { error: "required" }),
   scope: z.enum(["everywhere", "some"]),
 });
 
@@ -58,7 +54,9 @@ export function SnippetDialog({ open, snippet, onOpenChange }: SnippetDialogProp
   });
 
   useEffect(() => {
-    if (!open || !snippet) {
+    // Closing keeps the fields as they are (no flash of an empty form during the closing animation).
+    if (!open) return;
+    if (!snippet) {
       form.reset({ name: "", text: "", scope: "everywhere" });
       setEntries([]);
       return;
@@ -82,15 +80,16 @@ export function SnippetDialog({ open, snippet, onOpenChange }: SnippetDialogProp
     );
   }
 
+  // Ids of deleted (or no longer SSH) targets are not shown, so they are neither counted nor saved.
+  const visible = entries.filter((entry) =>
+    entry.type === "group"
+      ? groups.some((group) => group.id === entry.id)
+      : sshConnections.some((connection) => connection.id === entry.id),
+  );
+
   async function onSubmit() {
     // « Only on… » with no checkbox: the message is already shown, and submitting would create an « Everywhere »
     // command (an empty scope is everywhere), so do not submit — the dialog stays open until one is checked.
-    // Ids of deleted (or no longer SSH) targets are not shown, so they are not saved either.
-    const visible = entries.filter((entry) =>
-      entry.type === "group"
-        ? groups.some((group) => group.id === entry.id)
-        : sshConnections.some((connection) => connection.id === entry.id),
-    );
     if (scope === "some" && visible.length === 0) return;
     const payload: SnippetInput = {
       name: form.getValues("name"),
@@ -146,7 +145,7 @@ export function SnippetDialog({ open, snippet, onOpenChange }: SnippetDialogProp
                 {t("settings.snippets.scopeSome")}
               </label>
             </RadioGroup>
-            {scope === "some" && entries.length === 0 && (
+            {scope === "some" && visible.length === 0 && (
               <p className="text-sm text-muted-foreground">{t("settings.snippets.scopeEmpty")}</p>
             )}
           </div>
