@@ -28,9 +28,12 @@ export function RdpCard({ session }: { session: Session }) {
   }, []);
   const minutes = minutesSince(started.current, Date.now());
 
-  const address = connection
-    ? `${connection.username ? `${connection.username}@` : ""}${connection.host}:${connection.port}`
-    : null;
+  const address =
+    session.target.type === "quick"
+      ? `${session.target.username ? `${session.target.username}@` : ""}${session.target.host}:${session.target.port}`
+      : connection
+        ? `${connection.username ? `${connection.username}@` : ""}${connection.host}:${connection.port}`
+        : null;
   const bastion = connection
     ? jumpChainNames(connections, connection.jumpHostId ?? "").join(" → ")
     : null;

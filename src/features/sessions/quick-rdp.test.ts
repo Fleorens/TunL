@@ -28,7 +28,13 @@ describe("quick RDP", () => {
       port: 3389,
       username: "admin",
     });
-    expect(quick).toHaveBeenCalledWith(session.runId, "10.0.0.9", 3389, "admin", expect.any(Function));
+    expect(quick).toHaveBeenCalledWith(
+      session.runId,
+      "10.0.0.9",
+      3389,
+      "admin",
+      expect.any(Function),
+    );
     expect(saved).not.toHaveBeenCalled();
     expect(savedTabsOf(useSessions.getState().sessions)).toEqual([]);
   });

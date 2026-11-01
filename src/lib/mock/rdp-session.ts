@@ -9,7 +9,7 @@ import { isValidHost } from "@/features/connections/editor/validation";
 import { jumpChainNames } from "@/features/connections/jump-hosts";
 import type { Handler, MockState } from "./data";
 import { arg } from "./data";
-import { mockDetect, MOCK_RDP_CLIENT } from "./rdp";
+import { MOCK_RDP_CLIENT, mockDetect } from "./rdp";
 import { type LiveSession, notFound, scheduler, sessions, validation } from "./sessions";
 
 /** The fixed loopback port the mock tunnel listens on (the backend picks a free one). */

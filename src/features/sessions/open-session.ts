@@ -6,7 +6,7 @@ import type { SessionTarget } from "@/bindings/SessionTarget";
 import { formatQuickTarget, type QuickTarget } from "@/features/palette/quick-connect";
 import { i18n } from "@/i18n";
 import { besideTitle } from "./beside-title";
-import { type Session } from "./session-model";
+import type { Session } from "./session-model";
 import { hasControlChar } from "./shell-quote";
 import { useSessions } from "./store";
 
