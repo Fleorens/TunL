@@ -1,5 +1,5 @@
-use std::path::Path;
 use std::os::unix::fs::PermissionsExt;
+use std::path::Path;
 
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
@@ -153,7 +153,10 @@ pub fn normalize_snippet(
             &format!("too long (more than {MAX_SNIPPET_TEXT} bytes)"),
         ));
     }
-    if text.chars().any(|c| c.is_control() && c != '\n' && c != '\t') {
+    if text
+        .chars()
+        .any(|c| c.is_control() && c != '\n' && c != '\t')
+    {
         return Err(AppError::validation(
             "text",
             "must not contain a control character",
@@ -194,7 +197,10 @@ pub fn normalize_snippet(
 
 /// Convert `\r\n` and lone `\r` to `\n`, then drop all trailing white space and line breaks.
 fn normalize_text(text: &str) -> String {
-    text.replace("\r\n", "\n").replace('\r', "\n").trim_end().to_string()
+    text.replace("\r\n", "\n")
+        .replace('\r', "\n")
+        .trim_end()
+        .to_string()
 }
 
 /// Peeks the `version` field as a non-negative integer, before any typed deserialization.

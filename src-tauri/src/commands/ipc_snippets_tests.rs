@@ -24,7 +24,10 @@ fn the_snippet_commands_accept_the_arguments_sent_by_ipc_ts() {
         json!({ "id": id, "input": { "name": "Disk", "text": "df -h /", "scope": [] } }),
     );
     assert_eq!(updated["id"], id);
-    assert_eq!(ok(&webview, "snippets_list", json!({}))[0]["text"], "df -h /");
+    assert_eq!(
+        ok(&webview, "snippets_list", json!({}))[0]["text"],
+        "df -h /"
+    );
 
     ok(&webview, "snippet_delete", json!({ "id": id }));
     assert_eq!(ok(&webview, "snippets_list", json!({})), json!([]));

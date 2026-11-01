@@ -9,6 +9,7 @@ import { useRestoreTabs } from "@/features/sessions/use-restore-tabs";
 import { useSettings } from "@/features/settings/store";
 import { useApplySettings } from "@/features/settings/use-apply-settings";
 import { AppLayout } from "@/features/shell/AppLayout";
+import { useSnippets } from "@/features/snippets/store";
 import { i18n } from "@/i18n";
 
 const showGallery = import.meta.env.DEV && window.location.hash === "#gallery";
@@ -20,10 +21,11 @@ export function App() {
   // Reopen last time's tabs at startup (T60): load, save on change, and restore per the setting.
   useRestoreTabs();
 
-  // One-shot load of the two stores on first render.
+  // One-shot load of the three stores on first render.
   useEffect(() => {
     void useConnections.getState().load();
     void useSettings.getState().load();
+    void useSnippets.getState().load();
   }, []);
 
   return (

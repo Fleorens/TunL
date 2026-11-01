@@ -39,7 +39,10 @@ fn refused(input: &SnippetInput, connections: &[Uuid], groups: &[Uuid], field: &
 #[test]
 fn snippets_come_back_in_order_from_a_private_file() {
     let dir = tempfile::tempdir().unwrap();
-    assert!(load_snippets(dir.path(), 1).unwrap().is_empty(), "no file, no snippet");
+    assert!(
+        load_snippets(dir.path(), 1).unwrap().is_empty(),
+        "no file, no snippet"
+    );
 
     let group = Uuid::new_v4();
     let saved = vec![
@@ -82,7 +85,9 @@ fn an_unreadable_file_is_put_aside_and_a_newer_one_refused() {
 #[test]
 fn too_many_snippets_are_refused_and_nothing_is_written() {
     let dir = tempfile::tempdir().unwrap();
-    let many: Vec<Snippet> = (0..=MAX_SNIPPETS).map(|i| snippet(&i.to_string())).collect();
+    let many: Vec<Snippet> = (0..=MAX_SNIPPETS)
+        .map(|i| snippet(&i.to_string()))
+        .collect();
     assert_eq!(
         save_snippets(dir.path(), &many).unwrap_err().kind,
         ErrorKind::Validation
@@ -92,8 +97,12 @@ fn too_many_snippets_are_refused_and_nothing_is_written() {
 
 #[test]
 fn a_snippet_is_trimmed_and_keeps_its_lines() {
-    let clean =
-        normalize_snippet(&input("  Disk usage ", "df -h\r\ndu -sh *\rls\n\n  "), &[], &[]).unwrap();
+    let clean = normalize_snippet(
+        &input("  Disk usage ", "df -h\r\ndu -sh *\rls\n\n  "),
+        &[],
+        &[],
+    )
+    .unwrap();
     assert_eq!(clean.name, "Disk usage");
     assert_eq!(clean.text, "df -h\ndu -sh *\nls");
 
@@ -107,7 +116,12 @@ fn bad_names_texts_and_scopes_are_refused_without_echoing_the_text() {
     refused(&input(&"n".repeat(101), "ls"), &[], &[], "name");
     refused(&input("a\u{7}b", "ls"), &[], &[], "name");
     refused(&input("empty", " \n "), &[], &[], "text");
-    refused(&input("big", &"x".repeat(MAX_SNIPPET_TEXT + 1)), &[], &[], "text");
+    refused(
+        &input("big", &"x".repeat(MAX_SNIPPET_TEXT + 1)),
+        &[],
+        &[],
+        "text",
+    );
     let error = normalize_snippet(&input("esc", "ls\u{1b}[201~secret-ish"), &[], &[]).unwrap_err();
     assert!(error.message.starts_with("text:"));
     assert!(!error.message.contains("secret-ish"), "{}", error.message);

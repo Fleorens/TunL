@@ -16,12 +16,9 @@ pub async fn snippets_list(state: State<'_, AppState>) -> AppResult<Vec<Snippet>
 /// Validate and append a fresh snippet at the end of the list. The file is read, changed, and rewritten under the
 /// snippets lock, so two close creations do not overwrite one another (T61).
 #[tauri::command]
-pub async fn snippet_create(
-    state: State<'_, AppState>,
-    input: SnippetInput,
-) -> AppResult<Snippet> {
+pub async fn snippet_create(state: State<'_, AppState>, input: SnippetInput) -> AppResult<Snippet> {
     let config_dir = state.paths.config_dir.clone();
-    let (connection_ids, group_ids) = snippet_ids(&*state).await;
+    let (connection_ids, group_ids) = snippet_ids(&state).await;
     let _lock = state.snippets_lock.lock().await;
 
     let snippets = load_snippets(&config_dir, crate::clock::now_ms())?;
@@ -35,7 +32,10 @@ pub async fn snippet_create(
     let mut next = snippets;
     next.push(snippet);
     save_snippets(&config_dir, &next)?;
-    Ok(next.last().unwrap().clone())
+    let created = next
+        .last()
+        .ok_or_else(|| AppError::internal("newly created snippet missing from list"))?;
+    Ok(created.clone())
 }
 
 /// Apply validated `input` to an existing snippet, keeping its id.
@@ -46,7 +46,7 @@ pub async fn snippet_update(
     input: SnippetInput,
 ) -> AppResult<Snippet> {
     let config_dir = state.paths.config_dir.clone();
-    let (connection_ids, group_ids) = snippet_ids(&*state).await;
+    let (connection_ids, group_ids) = snippet_ids(&state).await;
     let _lock = state.snippets_lock.lock().await;
 
     let mut snippets = load_snippets(&config_dir, crate::clock::now_ms())?;
