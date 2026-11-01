@@ -192,7 +192,8 @@ test("the palette offers the tab's commands and sends one without running it", a
 
 test("the terminal menu sends a two-line command as one paste", async ({ page }) => {
   const screen = await openTerminal(page, "pi-hole");
-  await screen.click({ button: "right" });
+  // `force`: xterm's DOM renderer makes `.xterm-rows` `pointer-events: none` (see e2e/terminal.spec.ts).
+  await screen.click({ button: "right", force: true });
   const menu = page.getByRole("menu");
   await expect(menu.getByRole("menuitem", { name: "Copy" })).toBeDisabled();
   await expect(menu.getByRole("menuitem", { name: "Paste" })).toBeVisible();
@@ -270,9 +271,9 @@ test("deleting a command asks first", async ({ page }) => {
 
 ## Critères d'acceptation
 
-- [ ] `npm run review` passe, et `node scripts/contract-tests.mjs T61b --check` affiche `OK` partout.
-- [ ] `grep -rn "term.paste\|\.paste(" src/features/snippets` ne trouve rien (le collage d'xterm exécuterait les lignes).
-- [ ] Aucune nouvelle exception `project-rules: allow`.
+- [x] `npm run review` passe, et `node scripts/contract-tests.mjs T61b --check` affiche `OK` partout.
+- [x] `grep -rn "term.paste\|\.paste(" src/features/snippets` ne trouve rien (le collage d'xterm exécuterait les lignes).
+- [x] Aucune nouvelle exception `project-rules: allow`.
 - [ ] Dans les Paramètres, une ligne de commande tient sur une hauteur : nom, première ligne en police fixe tronquée,
   portée, puis les deux boutons alignés à droite (à l'écran).
 - [ ] Le dialogue « Nouvelle commande » : la zone « Commande » en police fixe, la liste « Seulement sur… » défile si

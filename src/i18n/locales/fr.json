@@ -17,7 +17,8 @@
       "rdp": "RDP",
       "availability": "Disponibilité",
       "backup": "Sauvegarde",
-      "about": "À propos"
+      "about": "À propos",
+      "snippets": "Commandes enregistrées"
     },
     "appearance": {
       "theme": "Thème",
@@ -131,6 +132,22 @@
       "configDir": "Dossier de configuration",
       "logDir": "Dossier des journaux",
       "showFolder": "Afficher"
+    },
+    "snippets": {
+      "notSecret": "Les commandes enregistrées ne sont pas chiffrées : n'y mettez jamais de mot de passe.",
+      "empty": "Aucune commande enregistrée.",
+      "new": "Nouvelle commande",
+      "edit": "Modifier {{name}}",
+      "delete": "Supprimer {{name}}",
+      "deleteConfirm": "Supprimer la commande « {{name}} » ?",
+      "name": "Nom",
+      "text": "Commande",
+      "scope": "Proposée",
+      "everywhere": "Partout",
+      "scopeSome": "Seulement sur…",
+      "scopeEmpty": "Choisissez au moins une connexion ou un groupe.",
+      "newTitle": "Nouvelle commande",
+      "editTitle": "Modifier {{name}}"
     }
   },
   "exchange": {
@@ -463,7 +480,8 @@
       "connections": "Connexions",
       "tab": "Onglet actif",
       "quickConnect": "Connexion rapide",
-      "actions": "Actions"
+      "actions": "Actions",
+      "snippets": "Commandes enregistrées"
     },
     "quickConnectTo": "{{protocol}} vers {{target}}",
     "saveAsConnection": "Enregistrer comme nouvelle connexion…",
@@ -474,7 +492,8 @@
       "toggleTheme": "Basculer le thème",
       "shortcuts": "Raccourcis clavier",
       "settings": "Paramètres"
-    }
+    },
+    "sendSnippet": "Envoyer : {{name}}"
   },
   "shortcuts": {
     "title": "Raccourcis clavier",
@@ -648,6 +667,12 @@
       "previous": "Correspondance précédente",
       "caseSensitive": "Respecter la casse",
       "regex": "Expression régulière"
+    },
+    "menu": {
+      "copy": "Copier",
+      "paste": "Coller",
+      "snippets": "Commandes enregistrées",
+      "noSnippets": "Aucune commande pour cette connexion"
     }
   },
   "sftp": {
@@ -774,5 +799,8 @@
       "description": "TunL ne trouve aucun client FreeRDP 3 sur cet ordinateur. Installez l'une de ces commandes, puis réessayez.",
       "copy": "Copier la commande pour {{distro}}"
     }
+  },
+  "snippets": {
+    "multilineRefused": "Ce shell n'accepte pas de collage sur plusieurs lignes : rien n'a été envoyé."
   }
 }

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import "@xterm/xterm/css/xterm.css";
 import { useSettings } from "@/features/settings/store";
+import { trackPasteMode } from "@/features/terminal/paste-mode";
 import type { TerminalPort } from "@/features/terminal/port";
 import { type TerminalKeyAction, zoomFontSize } from "@/features/terminal/terminal-keys";
 import { resolveTerminalTheme } from "@/features/terminal/themes";
@@ -8,6 +9,7 @@ import { useXterm } from "@/features/terminal/use-xterm";
 import { writeClipboardText } from "@/lib/clipboard";
 import { notifyError } from "@/lib/errors";
 import { useResolvedTheme } from "@/lib/theme";
+import { TerminalMenu } from "./TerminalMenu";
 import { TerminalSearch } from "./TerminalSearch";
 
 // The session reclaims focus when it opens (see the effect below). This guard decides whether the
@@ -31,10 +33,13 @@ function isExternalFieldFocus(active: Element | null, terminal: Element | null):
  */
 export function TerminalView({
   port,
+  sessionId,
   active,
   connected = false,
 }: {
   port: TerminalPort;
+  /** This terminal's tab, for the right-click "Saved commands". `undefined` for the dev gallery. */
+  sessionId?: string;
   active: boolean;
   connected?: boolean;
 }) {
@@ -59,13 +64,9 @@ export function TerminalView({
     active,
     onAction: (action: TerminalKeyAction) => {
       switch (action) {
-        case "copy": {
-          const selection = term?.getSelection() ?? "";
-          if (selection.length > 0) {
-            writeClipboardText(selection).catch(notifyError);
-          }
+        case "copy":
+          copySelection();
           break;
-        }
         case "paste":
           paste();
           break;
@@ -84,6 +85,21 @@ export function TerminalView({
       }
     },
   });
+
+  // The terminal right-click menu's Copy/Paste (T61b), doing exactly what Ctrl+Shift+C and Ctrl+Shift+V do.
+  const copySelection = () => {
+    const selection = term?.getSelection() ?? "";
+    if (selection.length > 0) void writeClipboardText(selection).catch(notifyError);
+  };
+  const hasSelection = () => (term?.getSelection()?.length ?? 0) > 0;
+  const focusTerminal = () => term?.textarea?.focus();
+
+  // Track this terminal's bracketed-paste mode (T61b): read it from the live xterm instance, so a multi-line
+  // snippet can be sent without the shell running each line. Stopped on unmount.
+  useEffect(() => {
+    if (!term) return undefined;
+    return trackPasteMode(port, () => term.modes.bracketedPasteMode);
+  }, [term, port]);
 
   // Once a prompt dialog is answered and the session opens, `connected` flips true; the dialog had
   // already returned the focus to the sidebar, so the terminal takes it again (T30b). But if the
@@ -107,7 +123,15 @@ export function TerminalView({
       className="relative isolate h-full w-full"
       style={{ background: theme?.background, padding: "8px 12px" }}
     >
-      <div ref={containerRef} className="h-full w-full" />
+      <TerminalMenu
+        sessionId={sessionId}
+        onCopy={copySelection}
+        hasSelection={hasSelection}
+        onPaste={() => paste()}
+        onFocusTerminal={focusTerminal}
+      >
+        <div ref={containerRef} className="h-full w-full" />
+      </TerminalMenu>
       {search && (
         <TerminalSearch
           search={search}

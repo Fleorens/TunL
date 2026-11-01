@@ -22,6 +22,7 @@ import { AvailabilitySection } from "@/features/settings/sections/AvailabilitySe
 import { BackupSection } from "@/features/settings/sections/BackupSection";
 import { RdpSection } from "@/features/settings/sections/RdpSection";
 import { SftpSection } from "@/features/settings/sections/SftpSection";
+import { SnippetsSection } from "@/features/settings/sections/SnippetsSection";
 import { SshSection } from "@/features/settings/sections/SshSection";
 import { TerminalSection } from "@/features/settings/sections/TerminalSection";
 import { cn } from "@/lib/utils";
@@ -30,6 +31,7 @@ import { cn } from "@/lib/utils";
 export const SETTINGS_SECTIONS = [
   "appearance",
   "terminal",
+  "snippets",
   "ssh",
   "sftp",
   "rdp",
@@ -42,6 +44,7 @@ type SectionKey = (typeof SETTINGS_SECTIONS)[number];
 const SECTION_ICONS: Record<SectionKey, LucideIcon> = {
   appearance: Palette,
   terminal: SquareTerminal,
+  snippets: SquareTerminal,
   ssh: KeyRound,
   sftp: FolderTree,
   rdp: Monitor,
@@ -53,6 +56,7 @@ const SECTION_ICONS: Record<SectionKey, LucideIcon> = {
 const SECTION_COMPONENTS: Record<SectionKey, ComponentType> = {
   appearance: AppearanceSection,
   terminal: TerminalSection,
+  snippets: SnippetsSection,
   ssh: SshSection,
   sftp: SftpSection,
   rdp: RdpSection,

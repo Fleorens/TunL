@@ -34,13 +34,18 @@ import { useSessions } from "@/features/sessions/store";
 import { useSettings } from "@/features/settings/store";
 import { SHORTCUTS, type ShortcutId } from "@/features/shell/shortcuts";
 import { type PaletteMode, useUi } from "@/features/shell/ui-store";
+import { sendSnippet } from "@/features/snippets/send-snippet";
+import { snippetsFor } from "@/features/snippets/snippet-model";
+import { useSnippets } from "@/features/snippets/store";
 import { notifyError } from "@/lib/errors";
 
 /** Unique cmdk values, so the highlighted one can be matched back to what it opened. */
 const QUICK_CONNECT = "quick-connect";
 const SAVE = "save";
 const TAB_SFTP = "tab-open-sftp";
+const SNIPPET = "snippet";
 const actionValue = (id: PaletteActionId) => `action:${id}`;
+const snippetValue = (id: string) => `${SNIPPET}:${id}`;
 
 export function CommandPalette() {
   const { t } = useTranslation();
@@ -80,6 +85,28 @@ export function CommandPalette() {
     return matchesSearch(label, search) ? label : null;
   }, [activeSession, search, t]);
 
+  // The saved commands offered on the active tab, like « Open in SFTP » (T58) but one row per command.
+  // Shown only for a connected SSH tab; the connection (a quick target has none) selects which are offered.
+  const snippetConnectionId = activeSession?.connectionId ?? null;
+  const snippetConnection = useMemo(
+    () =>
+      snippetConnectionId ? (connections.find((c) => c.id === snippetConnectionId) ?? null) : null,
+    [snippetConnectionId, connections],
+  );
+  const allSnippets = useSnippets((s) => s.snippets);
+  const offeredSnippets = useMemo(
+    () => snippetsFor(allSnippets, snippetConnection),
+    [allSnippets, snippetConnection],
+  );
+  // Filtered by the translated label, and shown only for a connected SSH tab.
+  const snippetEntries = useMemo(() => {
+    if (activeSession?.kind !== "ssh" || activeSession.status !== "connected") return [];
+    return offeredSnippets.filter((snippet) =>
+      matchesSearch(t("palette.sendSnippet", { name: snippet.name }), search),
+    );
+  }, [activeSession, offeredSnippets, t, search]);
+  const snippetIds = useMemo(() => snippetEntries.map((snippet) => snippet.id), [snippetEntries]);
+
   // The first visible item, so the highlight can reset to it whenever the list changes. An RDP target has no
   // « RDP to … » row, so its first row is « Save as a new connection… ».
   const firstValue = useMemo(() => {
@@ -89,9 +116,10 @@ export function CommandPalette() {
     }
     if (matched.length > 0) return matched[0].id;
     if (tabAction) return TAB_SFTP;
+    if (snippetIds.length > 0) return snippetValue(snippetIds[0]);
     if (quickTarget) return quickTarget.protocol === "rdp" ? SAVE : QUICK_CONNECT;
     return actionIds.length > 0 ? actionValue(actionIds[0]) : "";
-  }, [mode, quickTarget, matched, actionIds, tabAction]);
+  }, [mode, quickTarget, matched, actionIds, tabAction, snippetIds]);
 
   // Reset the search each time the palette opens: a mode switch or a reopen.
   const prevMode = useRef<PaletteMode | null>(null);
@@ -187,6 +215,25 @@ export function CommandPalette() {
                     <FolderTree className="size-4" />
                     <span className="flex-1 truncate">{tabAction}</span>
                   </CommandItem>
+                </CommandGroup>
+              )}
+
+              {snippetEntries.length > 0 && (
+                <CommandGroup heading={t("palette.groups.snippets")}>
+                  {snippetEntries.map((snippet) => (
+                    <CommandItem
+                      key={snippet.id}
+                      value={snippetValue(snippet.id)}
+                      onSelect={() => {
+                        closePalette();
+                        if (activeSession) sendSnippet(activeSession.id, snippet);
+                      }}
+                    >
+                      <span className="flex-1 truncate">
+                        {t("palette.sendSnippet", { name: snippet.name })}
+                      </span>
+                    </CommandItem>
+                  ))}
                 </CommandGroup>
               )}
 

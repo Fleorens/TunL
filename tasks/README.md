@@ -207,7 +207,7 @@ Périmètre et décisions : `docs/10-fonctions-a-venir.md`.
 | T59 | Onglets : glisser pour réordonner, menu d'onglet (dupliquer, fermer les autres) | T58 | moyen | Sonnet 5 · medium | validée |
 | T60 | Rouvrir les onglets de la dernière fois (réglage Jamais / Demander / Toujours) | T59 | faible | Sonnet 5 · medium | validée |
 | T61 | Commandes enregistrées : modèle, `snippets.json`, commandes, ipc et mock | T60 | moyen | Sonnet 5 · high | livrée |
-| T61b | Commandes enregistrées : palette, menu du terminal, Paramètres | T61 | moyen | Sonnet 5 · medium | prête |
+| T61b | Commandes enregistrées : palette, menu du terminal, Paramètres | T61 | moyen | Sonnet 5 · medium | livrée |
 | T62 | Clés SSH : générer une paire ed25519 | T61b | moyen | Opus 5 · high | prête |
 | T62b | Clés SSH : installer la clé publique sur un serveur | T62 | moyen | Opus 5 · high | prête |
 | T63 | RDP rapide sans enregistrer (reprend le contrat de T51 sur `rdp://`) | T62b | moyen | Sonnet 5 · high | prête |
