@@ -315,9 +315,9 @@ describe("panes", () => {
 
 ## Critères d'acceptation
 
-- [ ] `npm run review` passe, et `node scripts/contract-tests.mjs T64 --check` affiche `OK` partout.
-- [ ] `wc -l src/features/sessions/store.ts` : 400 lignes au plus.
-- [ ] Aucun test existant modifié ; aucune nouvelle exception `project-rules: allow`.
+- [x] `npm run review` passe, et `node scripts/contract-tests.mjs T64 --check` affiche `OK` partout.
+- [x] `wc -l src/features/sessions/store.ts` : 400 lignes au plus.
+- [x] Aucun test existant modifié ; aucune nouvelle exception `project-rules: allow`.
 
 ## À regarder par Florian
 

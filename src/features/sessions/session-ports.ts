@@ -4,6 +4,7 @@
 import { createTerminalPort, type TerminalPort } from "@/features/terminal/port";
 import { notifyError, toAppError } from "@/lib/errors";
 import { ipc, type TerminalSize } from "@/lib/ipc";
+import { findRun, mapRun } from "./runs";
 import type { Session } from "./session-model";
 import { useSessions } from "./store";
 
@@ -58,9 +59,7 @@ export function registerSessionPort(id: string): void {
     },
     resize(cols, rows) {
       const size: TerminalSize = { cols, rows };
-      useSessions.setState((state) => ({
-        sessions: state.sessions.map((s) => (s.id === id ? { ...s, size } : s)),
-      }));
+      useSessions.setState((state) => mapRun(state, id, (s) => ({ ...s, size })));
       const session = current(id);
       if (!isLive(session)) return;
       ipc.sshResize(session.runId, size).catch((error) => handlePortError(error));
@@ -100,9 +99,10 @@ export function removeSessionPort(id: string): void {
   ports.delete(id);
 }
 
-/** The session of a tab as it is now, or `null` when the tab is gone. */
+/** The session of a tab or of a pane as it is now, or `null` when it is gone (T64). */
 function current(id: string): Session | null {
-  return useSessions.getState().sessions.find((s) => s.id === id) ?? null;
+  const state = useSessions.getState();
+  return findRun(state.sessions, state.layouts, id);
 }
 
 function isLive(session: Session | null): session is Session {
