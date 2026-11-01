@@ -11,6 +11,7 @@ pub mod exchange;
 pub mod file;
 mod migrate;
 pub mod ops;
+pub mod snippets;
 pub mod tabs;
 
 pub use migrate::migrate_to_current;
@@ -21,6 +22,8 @@ mod exchange_tests;
 mod exchange_untrusted_tests;
 #[cfg(test)]
 mod ops_tests;
+#[cfg(test)]
+mod snippets_tests;
 #[cfg(test)]
 mod tabs_tests;
 

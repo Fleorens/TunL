@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use tokio::sync::RwLock;
+use tokio::sync::{Mutex, RwLock};
 
 use crate::error::{AppError, AppResult};
 use crate::model::Settings;
@@ -26,6 +26,9 @@ pub struct AppState {
     pub settings: RwLock<Settings>,
     /// Files moved aside at startup because they were unreadable (store and settings).
     pub quarantined: Vec<String>,
+    /// Serializes the read-modify-write of `snippets.json`, so two close creations do not overwrite one another
+    /// (T61). The snippets are stored directly in the file, not in this in-memory store.
+    pub snippets_lock: Mutex<()>,
     /// The keyring: write, presence test and delete a secret, never read it (S2). Shared because a
     /// command holds it across an `.await`, so it cannot be moved out of `state`.
     pub secrets: Arc<SecretStore>,
@@ -84,6 +87,7 @@ impl AppState {
             store_blocked,
             settings: RwLock::new(settings),
             quarantined,
+            snippets_lock: Mutex::new(()),
             secrets: Arc::new(secrets),
             prompts: Arc::new(PromptBroker::new()),
             known_hosts: Arc::new(KnownHosts::for_app(&paths.config_dir)),
@@ -105,6 +109,7 @@ impl AppState {
             store_blocked: Some(error),
             settings: RwLock::new(Settings::default()),
             quarantined: Vec::new(),
+            snippets_lock: Mutex::new(()),
             secrets: Arc::new(secrets),
             prompts: Arc::new(PromptBroker::new()),
             known_hosts: Arc::new(KnownHosts::for_app(&paths.config_dir)),
