@@ -443,10 +443,10 @@ test("the editor generates a key and fills its path", async ({ page }) => {
 
 ## Critères d'acceptation
 
-- [ ] `npm run review` passe, et `node scripts/contract-tests.mjs T62 --check` affiche `OK` partout.
-- [ ] `git diff main --stat -- src-tauri/Cargo.lock` : aucune crate ajoutée (seule la liste de dépendances de `tunl`).
-- [ ] `grep -rn "private_key\|privateKey" src/bindings/SshKeyFile.ts` ne trouve rien (aucune donnée privée exposée).
-- [ ] Aucune nouvelle exception `project-rules: allow`.
+- [x] `npm run review` passe, et `node scripts/contract-tests.mjs T62 --check` affiche `OK` partout.
+- [x] `git diff main --stat -- src-tauri/Cargo.lock` : aucune crate ajoutée (seule la liste de dépendances de `tunl`).
+- [x] `grep -rn "private_key\|privateKey" src/bindings/SshKeyFile.ts` ne trouve rien (aucune donnée privée exposée).
+- [x] Aucune nouvelle exception `project-rules: allow`.
 - [ ] Paramètres → SSH : chaque clé tient sur deux lignes au plus, l'empreinte en police fixe, le bouton de copie
   aligné à droite (à l'écran).
 - [ ] Le dialogue de génération ouvert depuis l'éditeur passe au-dessus de la feuille, sans la fermer (à l'écran).

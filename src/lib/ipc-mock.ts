@@ -7,6 +7,7 @@ import { editHandlers, resetMockEdits } from "./mock/edit";
 import { exchangeHandlers } from "./mock/exchange";
 import { groupHandlers } from "./mock/groups";
 import { importHandlers } from "./mock/import";
+import { keyHandlers, resetMockKeys } from "./mock/keys";
 import { probeHandlers } from "./mock/probe";
 import { promptHandlers, resetMockPrompts } from "./mock/prompts";
 import { rdpHandlers } from "./mock/rdp";
@@ -58,6 +59,7 @@ const HANDLERS: Record<string, Handler> = {
   ...editHandlers,
   ...groupHandlers,
   ...importHandlers,
+  ...keyHandlers,
   ...probeHandlers,
   ...promptHandlers,
   ...rdpHandlers,
@@ -94,6 +96,7 @@ export function resetMockBackend(): void {
   resetMockTabs();
   resetMockTransfers();
   resetMockEdits();
+  resetMockKeys();
   resetMockPrompts();
   resetMockWindow();
 }

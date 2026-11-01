@@ -180,6 +180,8 @@ pub fn invoke_handler<R: tauri::Runtime>()
         commands::secrets::secret_set,
         commands::secrets::secret_has,
         commands::secrets::secret_delete,
+        commands::keys::ssh_keys_list,
+        commands::keys::ssh_key_generate,
         commands::rdp::rdp_detect,
         commands::rdp::rdp_open,
         commands::wol::wol_wake,

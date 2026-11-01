@@ -83,6 +83,12 @@
       "seconds_other": "{{count}} secondes",
       "knownHosts": "Serveurs connus",
       "knownHostsHelp": "Les serveurs dont TunL fait confiance à la clé. Ceux de ~/.ssh/known_hosts ne sont pas listés : TunL ne modifie jamais ce fichier.",
+      "keys": "Clés SSH",
+      "keysHelp": "Paires de clés trouvées dans ~/.ssh.",
+      "noKeys": "Aucune clé dans ~/.ssh.",
+      "publicOnly": "clé publique seule",
+      "copyPublic": "Copier la clé publique de {{name}}",
+      "generate": "Générer une clé…",
       "noKnownHosts": "Aucun serveur pour l'instant. TunL demande de vérifier la clé d'un serveur à la première connexion.",
       "forget": "Oublier {{host}}",
       "forgetTitle": "Oublier la clé de {{host}} ?",
@@ -632,7 +638,8 @@
       "password": "Mot de passe",
       "key": "Clé privée",
       "agent": "Agent SSH",
-      "agentHint": "Utilise les clés chargées dans votre agent SSH."
+      "agentHint": "Utilise les clés chargées dans votre agent SSH.",
+      "generateKey": "Générer…"
     },
     "secret": {
       "passwordLabel": "Mot de passe (facultatif)",
@@ -802,5 +809,21 @@
   },
   "snippets": {
     "multilineRefused": "Ce shell n'accepte pas de collage sur plusieurs lignes : rien n'a été envoyé."
+  },
+  "keys": {
+    "generate": {
+      "title": "Générer une clé SSH",
+      "name": "Nom du fichier",
+      "nameInvalid": "Lettres, chiffres, point, tiret et tiret bas seulement.",
+      "nameTaken": "Un fichier de ce nom existe déjà dans ~/.ssh.",
+      "pathHint": "~/.ssh/{{name}}",
+      "comment": "Commentaire",
+      "passphrase": "Phrase de passe",
+      "confirm": "Confirmer la phrase de passe",
+      "mismatch": "Les deux phrases de passe diffèrent.",
+      "noPassphrase": "Sans phrase de passe, quiconque lit le fichier peut utiliser la clé.",
+      "submit": "Générer"
+    },
+    "generated": "Clé créée : {{path}}"
   }
 }

@@ -21,6 +21,7 @@ import type { SessionTarget } from "@/bindings/SessionTarget";
 import type { Settings } from "@/bindings/Settings";
 import type { Snippet } from "@/bindings/Snippet";
 import type { SnippetInput } from "@/bindings/SnippetInput";
+import type { SshKeyFile } from "@/bindings/SshKeyFile";
 import type { StoreSnapshot } from "@/bindings/StoreSnapshot";
 import type { TitleBarMode } from "@/bindings/TitleBarMode";
 import type { TransferEvent } from "@/bindings/TransferEvent";
@@ -146,6 +147,11 @@ export const ipc = {
     call<boolean>("secret_has", { connectionId, kind }),
   secretDelete: (connectionId: string, kind: SecretKind) =>
     call<void>("secret_delete", { connectionId, kind }),
+
+  // SSH keys (T62): the keys of ~/.ssh, and a new ed25519 pair.
+  sshKeysList: () => call<SshKeyFile[]>("ssh_keys_list"),
+  sshKeyGenerate: (name: string, comment: string, passphrase: string | null) =>
+    call<SshKeyFile>("ssh_key_generate", { name, comment, passphrase }),
 
   // Sessions (T19): open a shell, write to it, resize it, close it. The events and bytes come back
   // through the two `Channel`s built by `sessionChannels`.

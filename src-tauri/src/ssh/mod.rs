@@ -6,6 +6,7 @@ pub mod connect;
 pub mod error;
 pub mod forward;
 pub mod handler;
+pub mod keygen;
 pub mod known_hosts;
 pub mod known_hosts_file;
 pub mod link;
@@ -22,6 +23,8 @@ mod connect_tests;
 mod error_tests;
 #[cfg(test)]
 mod handshake_timeout_tests;
+#[cfg(test)]
+mod keygen_tests;
 #[cfg(test)]
 mod known_hosts_format_tests;
 #[cfg(test)]

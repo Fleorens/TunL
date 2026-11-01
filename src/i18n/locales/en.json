@@ -83,6 +83,12 @@
       "seconds_other": "{{count}} seconds",
       "knownHosts": "Known hosts",
       "knownHostsHelp": "Servers whose key TunL trusts. Hosts from ~/.ssh/known_hosts are not listed: TunL never changes that file.",
+      "keys": "SSH keys",
+      "keysHelp": "Key pairs found in ~/.ssh.",
+      "noKeys": "No key in ~/.ssh yet.",
+      "publicOnly": "public key only",
+      "copyPublic": "Copy the public key of {{name}}",
+      "generate": "Generate a key…",
       "noKnownHosts": "No server yet. TunL asks to check a server's key the first time it connects.",
       "forget": "Forget {{host}}",
       "forgetTitle": "Forget the key of {{host}}?",
@@ -630,7 +636,8 @@
       "password": "Password",
       "key": "Private key",
       "agent": "SSH agent",
-      "agentHint": "Uses the keys loaded in your SSH agent."
+      "agentHint": "Uses the keys loaded in your SSH agent.",
+      "generateKey": "Generate…"
     },
     "secret": {
       "passwordLabel": "Password (optional)",
@@ -800,5 +807,21 @@
   },
   "snippets": {
     "multilineRefused": "This shell does not accept a multi-line paste: nothing was sent."
+  },
+  "keys": {
+    "generate": {
+      "title": "Generate an SSH key",
+      "name": "File name",
+      "nameInvalid": "Letters, digits, dot, dash and underscore only.",
+      "nameTaken": "A file with this name already exists in ~/.ssh.",
+      "pathHint": "~/.ssh/{{name}}",
+      "comment": "Comment",
+      "passphrase": "Passphrase",
+      "confirm": "Confirm the passphrase",
+      "mismatch": "The two passphrases differ.",
+      "noPassphrase": "Without a passphrase, anyone who can read the file can use the key.",
+      "submit": "Generate"
+    },
+    "generated": "Key created: {{path}}"
   }
 }

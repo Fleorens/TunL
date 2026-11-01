@@ -38,6 +38,7 @@ log = "0.4"
 oo7 = "0.6"
 russh = "0.63"
 russh-sftp = "3.0"
+rand = { version = "0.10", default-features = false, features = ["thread_rng"] }
 hmac = "0.13"
 sha1 = "0.11"
 zeroize = { version = "1.9", features = ["serde"] }

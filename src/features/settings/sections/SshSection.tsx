@@ -1,6 +1,7 @@
 // The Settings tab — SSH: the connection defaults (timeout, keepalive) and the known hosts TunL trusts (T31b).
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
+import { SshKeysList } from "@/features/keys/SshKeysList";
 import { SettingGroup, SettingSelect } from "@/features/settings/SettingRow";
 import { saveSettings } from "@/features/settings/save-settings";
 import { KnownHostsList } from "@/features/settings/sections/KnownHostsList";
@@ -54,6 +55,7 @@ export function SshSection() {
           }
         />
       </SettingGroup>
+      <SshKeysList />
       <KnownHostsList />
     </div>
   );
