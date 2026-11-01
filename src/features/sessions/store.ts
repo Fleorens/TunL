@@ -344,6 +344,17 @@ function openBackend(
   onOutput: (bytes: Uint8Array) => void,
 ): Promise<unknown> {
   if (session.kind === "rdp") {
+    // A quick target (an `rdp://` address) opens through `rdp_open_quick`; a saved connection through
+    // `rdp_open` (unchanged). "Relaunch" calls the right command again, through this same branch.
+    if (session.target.type === "quick") {
+      return ipc.rdpOpenQuick(
+        runId,
+        session.target.host,
+        session.target.port,
+        session.target.username,
+        onEvent,
+      );
+    }
     if (!session.connectionId) {
       return Promise.reject(new Error("an RDP tab needs a saved connection"));
     }

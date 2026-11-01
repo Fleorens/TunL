@@ -267,6 +267,22 @@ export const ipc = {
       onEvent: isMockBackend ? onEvent : new Channel<SessionEvent>(onEvent),
     }),
 
+  // RDP (T63): open a tab on an address typed on the fly (no saved connection, no password).
+  rdpOpenQuick: (
+    sessionId: string,
+    host: string,
+    port: number,
+    username: string | null,
+    onEvent: (event: SessionEvent) => void,
+  ) =>
+    call<void>("rdp_open_quick", {
+      sessionId,
+      host,
+      port,
+      username,
+      onEvent: isMockBackend ? onEvent : new Channel<SessionEvent>(onEvent),
+    }),
+
   // Wake-on-LAN (T29): send a connection's magic packet, no wait.
   wolWake: (id: string) => call<void>("wol_wake", { id }),
 
