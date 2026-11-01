@@ -275,6 +275,7 @@ async function feed(session: LiveSession, input: string): Promise<void> {
       } else if (ch === "\u0003") {
         await s.output("^C\r\n");
         session.line = "";
+        session.pasting = false;
         await s.output(session.prompt);
       } else {
         session.line += ch;

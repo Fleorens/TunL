@@ -105,7 +105,7 @@ export function CommandPalette() {
       matchesSearch(t("palette.sendSnippet", { name: snippet.name }), search),
     );
   }, [activeSession, offeredSnippets, t, search]);
-  const snippetIds = snippetEntries.map((snippet) => snippet.id);
+  const snippetIds = useMemo(() => snippetEntries.map((snippet) => snippet.id), [snippetEntries]);
 
   // The first visible item, so the highlight can reset to it whenever the list changes. An RDP target has no
   // « RDP to … » row, so its first row is « Save as a new connection… ».

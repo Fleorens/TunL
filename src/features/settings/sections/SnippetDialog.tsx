@@ -146,7 +146,7 @@ export function SnippetDialog({ open, snippet, onOpenChange }: SnippetDialogProp
               </label>
             </RadioGroup>
             {scope === "some" && visible.length === 0 && (
-              <p className="text-sm text-muted-foreground">{t("settings.snippets.scopeEmpty")}</p>
+              <FieldError message={t("settings.snippets.scopeEmpty")} />
             )}
           </div>
 

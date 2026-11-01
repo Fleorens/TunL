@@ -2,7 +2,7 @@
 // each with an « Edit » and a « Delete » (after a confirmation). A « New command » opens the create dialog.
 
 import { Pencil, Trash2 } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { Connection } from "@/bindings/Connection";
 import type { Group } from "@/bindings/Group";
@@ -133,18 +133,10 @@ function SnippetRow({
 /** The saved commands card: the note, the list (or the empty state), and the « New command » button. */
 export function SnippetsSection() {
   const { t } = useTranslation();
-  const { snippets, load, remove } = useSnippets();
+  const { snippets, remove } = useSnippets();
   const { connections, groups } = useConnections();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<Snippet | null>(null);
-
-  const reload = useCallback(() => {
-    void load();
-  }, [load]);
-
-  useEffect(() => {
-    reload();
-  }, [reload]);
 
   // Opens the dialog for a new command (null snippet) or an edit. The snippet is kept while the dialog closes, so
   // its title and fields do not switch to « New command » during the closing animation.
