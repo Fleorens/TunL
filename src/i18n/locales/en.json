@@ -282,7 +282,9 @@
     "close": "Close tab",
     "duplicate": "Duplicate",
     "closeOthers": "Close other tabs",
-    "closeRight": "Close tabs to the right"
+    "closeRight": "Close tabs to the right",
+    "splitRight": "Split right",
+    "splitDown": "Split down"
   },
   "sessions": {
     "connecting": "Connecting to {{name}}…",
@@ -523,7 +525,11 @@
       "sidebar.toggle": "Toggle sidebar",
       "sidebar.filter": "Filter connections",
       "settings.open": "Settings",
-      "help.shortcuts": "Keyboard shortcuts"
+      "help.shortcuts": "Keyboard shortcuts",
+      "pane.splitRight": "Split right",
+      "pane.splitDown": "Split down",
+      "pane.next": "Next pane",
+      "pane.previous": "Previous pane"
     },
     "terminal": {
       "title": "Terminal",
@@ -835,5 +841,8 @@
       "useKey": "Use this key for {{name}}",
       "switched": "{{name}} now signs in with {{path}}."
     }
+  },
+  "panes": {
+    "label": "Pane {{index}} of {{count}}"
   }
 }

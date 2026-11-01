@@ -13,7 +13,11 @@ export type ShortcutId =
   | "sidebar.toggle"
   | "sidebar.filter"
   | "settings.open"
-  | "help.shortcuts";
+  | "help.shortcuts"
+  | "pane.splitRight"
+  | "pane.splitDown"
+  | "pane.next"
+  | "pane.previous";
 
 interface KeyCombo {
   /** Compared case-insensitively with KeyboardEvent.key (layout-aware). */
@@ -107,6 +111,32 @@ export const SHORTCUTS: readonly ShortcutDefinition[] = [
   },
   { id: "settings.open", combos: [{ key: ",", ctrl: true }], display: ["Ctrl", ","] },
   { id: "help.shortcuts", combos: [{ key: "F1" }], display: ["F1"] },
+  {
+    id: "pane.splitRight",
+    combos: [{ key: "d", ctrl: true, shift: true }],
+    display: ["Ctrl", "⇧", "D"],
+  },
+  {
+    id: "pane.splitDown",
+    combos: [{ key: "s", ctrl: true, shift: true }],
+    display: ["Ctrl", "⇧", "S"],
+  },
+  {
+    id: "pane.next",
+    combos: [
+      { key: "ArrowRight", ctrl: true, alt: true },
+      { key: "ArrowDown", ctrl: true, alt: true },
+    ],
+    display: ["Ctrl", "Alt", "→"],
+  },
+  {
+    id: "pane.previous",
+    combos: [
+      { key: "ArrowLeft", ctrl: true, alt: true },
+      { key: "ArrowUp", ctrl: true, alt: true },
+    ],
+    display: ["Ctrl", "Alt", "←"],
+  },
 ];
 
 export type KeyInfo = Pick<

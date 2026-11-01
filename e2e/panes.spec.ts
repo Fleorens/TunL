@@ -48,7 +48,9 @@ test("Ctrl+Shift+D and Ctrl+Shift+S split the tab, each pane its own shell", asy
   await expectSaneUi(page);
 });
 
-test("keys go to the focused pane; Ctrl+Alt+arrows and a click move the focus", async ({ page }) => {
+test("keys go to the focused pane; Ctrl+Alt+arrows and a click move the focus", async ({
+  page,
+}) => {
   const tab = await openNas(page);
   await page.keyboard.press("Control+Shift+D");
   await expect(screen(tab, 2, 2)).toContainText("Welcome to nas");

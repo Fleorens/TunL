@@ -9,6 +9,7 @@ import { ShortcutsDialog } from "@/features/palette/ShortcutsDialog";
 import { PromptHost } from "@/features/prompts/PromptHost";
 import { useReachabilityPolling } from "@/features/reachability/use-reachability-polling";
 import { CloseSessionDialog } from "@/features/sessions/CloseSessionDialog";
+import type { SplitDirection } from "@/features/sessions/pane-model";
 import { SessionView } from "@/features/sessions/SessionView";
 import { useSessions } from "@/features/sessions/store";
 import { SETTINGS_TAB } from "@/features/sessions/tabs";
@@ -21,6 +22,12 @@ import { useUi } from "@/features/shell/ui-store";
 import { type ShortcutHandlers, useGlobalShortcuts } from "@/features/shell/use-global-shortcuts";
 import { useWindowChrome } from "@/features/shell/use-window-chrome";
 import { cn } from "@/lib/utils";
+
+/** Split the active tab (the store refuses anything but an SSH tab). */
+function splitActive(direction: SplitDirection): void {
+  const current = useSessions.getState().activeId;
+  if (current) useSessions.getState().splitPane(current, direction);
+}
 
 export function AppLayout() {
   const panelRef = usePanelRef();
@@ -72,6 +79,10 @@ export function AppLayout() {
       const tabs = useSessions.getState().sessions;
       if (tabs.length > 0) useSessions.getState().activateIndex(tabs.length - 1);
     },
+    "pane.splitRight": () => splitActive("right"),
+    "pane.splitDown": () => splitActive("down"),
+    "pane.next": () => useSessions.getState().focusNextPane(1),
+    "pane.previous": () => useSessions.getState().focusNextPane(-1),
   };
   useGlobalShortcuts(handlers);
   useReachabilityPolling();

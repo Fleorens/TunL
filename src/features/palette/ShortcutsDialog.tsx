@@ -32,6 +32,10 @@ const LABELS: Record<ShortcutId, Key> = {
   "sidebar.filter": "shortcuts.labels.sidebar.filter",
   "settings.open": "shortcuts.labels.settings.open",
   "help.shortcuts": "shortcuts.labels.help.shortcuts",
+  "pane.splitRight": "shortcuts.labels.pane.splitRight",
+  "pane.splitDown": "shortcuts.labels.pane.splitDown",
+  "pane.next": "shortcuts.labels.pane.next",
+  "pane.previous": "shortcuts.labels.pane.previous",
 };
 
 export function ShortcutsDialog() {

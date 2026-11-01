@@ -256,8 +256,8 @@ test("F1 and the tab menu offer the splits", async ({ page }) => {
 ## Critères d'acceptation
 
 - [ ] `npm run review` passe, et `node scripts/contract-tests.mjs T64b --check` affiche `OK` partout.
-- [ ] `wc -l src/features/sessions/SessionView.tsx` : 300 lignes au plus.
-- [ ] Aucune nouvelle exception `project-rules: allow`.
+- [x] `wc -l src/features/sessions/SessionView.tsx` : 300 lignes au plus.
+- [x] Aucune nouvelle exception `project-rules: allow`.
 - [ ] Le liseré du volet actif est fin et ne décale pas le texte du terminal ; aucun liseré avec un seul volet (à
   l'écran).
 - [ ] La poignée entre deux volets se voit sans gêner (même rendu que celle de la barre latérale), en thème sombre et

@@ -283,7 +283,9 @@
     "close": "Fermer l'onglet",
     "duplicate": "Dupliquer",
     "closeOthers": "Fermer les autres onglets",
-    "closeRight": "Fermer les onglets à droite"
+    "closeRight": "Fermer les onglets à droite",
+    "splitRight": "Partager à droite",
+    "splitDown": "Partager en bas"
   },
   "sessions": {
     "connecting": "Connexion à {{name}}…",
@@ -525,7 +527,11 @@
       "sidebar.toggle": "Basculer la barre latérale",
       "sidebar.filter": "Filtrer les connexions",
       "settings.open": "Paramètres",
-      "help.shortcuts": "Raccourcis clavier"
+      "help.shortcuts": "Raccourcis clavier",
+      "pane.splitRight": "Partager à droite",
+      "pane.splitDown": "Partager en bas",
+      "pane.next": "Volet suivant",
+      "pane.previous": "Volet précédent"
     },
     "terminal": {
       "title": "Terminal",
@@ -837,5 +843,8 @@
       "useKey": "Utiliser cette clé pour {{name}}",
       "switched": "{{name}} se connecte maintenant avec {{path}}."
     }
+  },
+  "panes": {
+    "label": "Volet {{index}} sur {{count}}"
   }
 }
