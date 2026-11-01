@@ -19,7 +19,6 @@ le modèle a réellement livré. Une fiche qui cite des signatures de code pas e
 - Lot 9 : **prêt** (T61 → T64c, M10 : commandes enregistrées, clés SSH, RDP rapide, volets), écrit le 2026-11-01.
   Ordre conseillé : celui du tableau M10 (chaque fiche dépend de la précédente). Décisions prises à l'écriture :
   `docs/10-fonctions-a-venir.md` § « Décisions prises à l'écriture du lot 9 ».
-- Jour, utilisable : une adresse `rdp://` (ou le champ « connexion rapide » de l'accueil) ouvre un onglet RDP direct, sans enregistrer une connexion (T63).
 - À partir de T17b, `npm run review` démarre aussi les conteneurs SSH de test (podman, `npm run test:ssh`).
 - En attente de Florian, dans la vraie app (`npm run tauri dev`) :
   - T10 et T11 : créer, modifier et supprimer une connexion, avec un bastion (voir « À regarder » des deux fiches) ;

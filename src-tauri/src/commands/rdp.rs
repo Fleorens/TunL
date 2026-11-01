@@ -184,6 +184,8 @@ pub async fn rdp_open_quick(
     )
     .await?;
 
+    // FreeRDP gets the user as validated and trimmed by `resolve_quick_rdp`, not the raw argument.
+    let username = target.username.clone();
     // Everything the spawned task needs, cloned out of `state` before the command returns.
     let ctx = state.ssh_context();
 

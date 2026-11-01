@@ -100,15 +100,16 @@ pub fn resolve_quick_rdp(
     };
     let input = normalize_connection_input(&input, None, &store.groups, &store.connections)?;
 
-    let name = match input.username.as_deref() {
-        Some(user) if !user.is_empty() => format!("{user}@{}", input.host),
-        _ => {
-            if input.port == 3389 {
-                input.host.clone()
-            } else {
-                format!("{}:{}", input.host, input.port)
-            }
-        }
+    let user = match input.username.as_deref() {
+        Some(user) if !user.is_empty() => format!("{user}@"),
+        _ => String::new(),
+    };
+    let name = if input.port == 3389 {
+        format!("{user}{}", input.host)
+    } else if input.host.contains(':') {
+        format!("{user}[{}]:{}", input.host, input.port)
+    } else {
+        format!("{user}{}:{}", input.host, input.port)
     };
 
     Ok(RdpTarget {

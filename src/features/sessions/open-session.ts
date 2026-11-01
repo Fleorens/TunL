@@ -6,7 +6,7 @@ import type { SessionTarget } from "@/bindings/SessionTarget";
 import { formatQuickTarget, type QuickTarget } from "@/features/palette/quick-connect";
 import { i18n } from "@/i18n";
 import { besideTitle } from "./beside-title";
-import type { Session } from "./session-model";
+import { quickTitle, type Session } from "./session-model";
 import { hasControlChar } from "./shell-quote";
 import { useSessions } from "./store";
 
@@ -25,15 +25,15 @@ export function openSession(connection: Connection, kind?: "terminal" | "sftp"):
 
 /**
  * Opening an address typed on the fly: a real tab titled like the command line it came from. Both protocols
- * come here: an RDP address opens an RDP tab, an SSH address opens a shell (the label uses `formatQuickTarget`,
- * which knows both default ports).
+ * come here: an RDP address opens an RDP tab, an SSH address opens a shell. An RDP tab is titled by
+ * `formatQuickTarget` (default port 3389), an SSH tab by `quickTitle` as before.
  */
 export function openQuickSession(target: QuickTarget): void {
   useSessions
     .getState()
     .open(
       { type: "quick", host: target.host, port: target.port, username: target.username },
-      formatQuickTarget(target),
+      target.protocol === "rdp" ? formatQuickTarget(target) : quickTitle(target),
       target.protocol === "rdp" ? "rdp" : "ssh",
     );
 }

@@ -375,7 +375,7 @@ test("the favorite item of the connection menu is a plain action", async ({ page
 
 ## Critères d'acceptation
 
-- [x] `npm run review` passe (le seul échec e2e est `review-lot6`, préexistant, hors T63), et `node scripts/contract-tests.mjs T63 --check` affiche `OK` partout.
+- [ ] `npm run review` passe, et `node scripts/contract-tests.mjs T63 --check` affiche `OK` partout.
 - [x] `grep -c "rdp_open_quick" src-tauri/src/lib.rs` compte 1.
 - [x] Aucune nouvelle exception `project-rules: allow`.
 - [ ] La carte d'un onglet RDP rapide : titre et adresse sur deux lignes, sans bouton « Modifier la connexion » (à

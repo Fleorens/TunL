@@ -34,6 +34,9 @@ mod ipc_probe_tests;
 mod ipc_rdp_tests;
 
 #[cfg(test)]
+mod ipc_rdp_quick_tests;
+
+#[cfg(test)]
 mod ipc_sftp_tests;
 
 #[cfg(test)]
