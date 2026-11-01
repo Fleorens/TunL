@@ -29,7 +29,7 @@ function KeyRow({
 }) {
   const { t } = useTranslation();
   return (
-    <li className="flex items-center gap-3 py-1">
+    <li className="flex items-center gap-3 py-0">
       <div className="grid min-w-0 flex-1 gap-0.5">
         <span className="truncate font-mono text-sm">{name}</span>
         <span className="truncate font-mono text-xs text-muted-foreground">
