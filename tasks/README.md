@@ -213,7 +213,7 @@ Périmètre et décisions : `docs/10-fonctions-a-venir.md`.
 | T63 | RDP rapide sans enregistrer (reprend le contrat de T51 sur `rdp://`) | T62b | moyen | Sonnet 5 · high | livrée |
 | T64 | Terminal en volets : modèle et store | T63 | moyen | Opus 5 · high | livrée |
 | T64b | Terminal en volets : rendu, redimensionnement, focus, raccourcis | T64 | **élevé** | Opus 5 · high | livrée |
-| T64c | Terminal en volets : fermer et reconnecter un volet (store) | T64b | moyen | Opus 5 · high | prête |
+| T64c | Terminal en volets : fermer et reconnecter un volet (store) | T64b | moyen | Opus 5 · high | livrée |
 | T64d | Terminal en volets : fermeture et reconnexion à l'écran, barre d'état | T64c | moyen | Opus 5 · high | prête |
 
 ## Chemin critique
