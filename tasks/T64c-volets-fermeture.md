@@ -204,9 +204,9 @@ describe("reconnecting a pane", () => {
 ## Critères d'acceptation
 
 - [ ] `npm run review` passe, et `node scripts/contract-tests.mjs T64c --check` affiche `OK` partout.
-- [ ] `wc -l src/features/sessions/store.ts` : 400 lignes au plus.
-- [ ] Aucune nouvelle exception `project-rules: allow`.
-- [ ] Aucun fichier `.tsx` modifié.
+- [x] `wc -l src/features/sessions/store.ts` : 400 lignes au plus.
+- [x] Aucune nouvelle exception `project-rules: allow`.
+- [x] Aucun fichier `.tsx` modifié.
 
 ## À regarder par Florian
 

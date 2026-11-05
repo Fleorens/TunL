@@ -34,6 +34,11 @@ export function start(id: string, runId: string): void {
         layouts,
         // A pending close confirmation no longer applies once the session is not connected: drop its id.
         closing: dropClosing(state.closing, id, next.status),
+        // The same for a pane waiting for its own close confirmation.
+        closingPane:
+          state.closingPane?.paneId === id && next.status !== "connected"
+            ? null
+            : state.closingPane,
       };
     });
     // When the attempt ends (error or closed), drop this run's pending questions: an answer typed

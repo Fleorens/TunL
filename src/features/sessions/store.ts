@@ -2,11 +2,9 @@
 // The live xterm ports live in `session-ports.ts`, never here, so this state stays immutable and clone-able.
 import { create } from "zustand";
 import type { SessionTarget } from "@/bindings/SessionTarget";
-import { usePrompts } from "@/features/prompts/store";
 import { useSettings } from "@/features/settings/store";
-import { notifyError } from "@/lib/errors";
-import { ipc } from "@/lib/ipc";
 import { besideTitle } from "./beside-title";
+import * as paneActions from "./pane-actions";
 import {
   MAX_PANES,
   nextPane,
@@ -16,13 +14,7 @@ import {
   splitPane,
   type TabLayout,
 } from "./pane-model";
-import {
-  newSession,
-  restartSession,
-  type Session,
-  type SessionKind,
-  uniqueTitle,
-} from "./session-model";
+import { newSession, type Session, type SessionKind, uniqueTitle } from "./session-model";
 import { registerSessionPort, removeSessionPort } from "./session-ports";
 import { start } from "./session-run";
 import { hasControlChar } from "./shell-quote";
@@ -33,6 +25,8 @@ interface SessionsState {
   activeId: string | null;
   /** The session tab ids waiting for the close confirmation, or null. */
   closing: readonly string[] | null;
+  /** The pane being confirmed for closing, or null. */
+  closingPane: { tabId: string; paneId: string } | null;
   /** The split tabs, by tab id. A tab absent here has one pane: itself. */
   layouts: Record<string, TabLayout>;
   /** The Settings tab is open (a virtual tab, never a session id). */
@@ -80,7 +74,14 @@ interface SessionsState {
   focusPane: (tabId: string, paneId: string) => void;
   /** Move the focus to the next or previous pane of the active tab, wrapping. One pane: nothing. */
   focusNextPane: (delta: 1 | -1) => void;
-  /** A new attempt on the same tab, with a fresh backend run. */
+  /** Close one pane of a tab now (its prompts dropped, its run closed, its port removed). The tab's own pane can be
+   *  closed too: the tab stays in `sessions` with its other panes. The last pane closes the whole tab. */
+  closePane: (tabId: string, paneId: string) => void;
+  /** Close one pane, after a confirmation when it is connected and confirmation is on (`closingPane`). */
+  requestClosePane: (tabId: string, paneId: string) => void;
+  confirmClosePane: () => void;
+  cancelClosePane: () => void;
+  /** A new attempt on a tab or one of its panes, with a fresh backend run; the pane takes the focus. */
   reconnect: (id: string) => void;
 }
 
@@ -88,6 +89,7 @@ export const useSessions = create<SessionsState>()((set, get) => ({
   sessions: [],
   activeId: null,
   closing: null,
+  closingPane: null,
   layouts: {},
   settingsOpen: false,
   startDirs: {},
@@ -203,9 +205,9 @@ export const useSessions = create<SessionsState>()((set, get) => ({
         get().closeSettings();
         continue;
       }
-      const session = get().sessions.find((s) => s.id === id);
-      if (!session) continue;
-      if (session.status === "connected") {
+      if (!get().sessions.some((s) => s.id === id)) continue;
+      // A split tab counts as connected when one pane of its tree is.
+      if (paneActions.isTabConnected(get().sessions, get().layouts, id)) {
         connected.push(id);
       } else {
         get().close(id);
@@ -249,18 +251,14 @@ export const useSessions = create<SessionsState>()((set, get) => ({
   close(id) {
     const session = get().sessions.find((s) => s.id === id);
     const layout = get().layouts[id];
-    // A split tab closes every pane too: its own session, then each pane's, with its own run and port.
-    const panes = layout?.panes ?? [];
-    const runs = [session?.runId, ...panes.map((pane) => pane.runId)].filter(
-      (runId): runId is string => runId !== undefined,
-    );
-    const panesToClose = [id, ...panes.map((pane) => pane.id)];
-    for (const runId of runs) {
-      // Dropping a session's prompt removes its dialogue from the queue (the backend cancels its wait).
-      usePrompts.getState().dropSession(runId);
-      ipc.sessionClose(runId).catch(notifyError);
+    // A split tab closes every pane of its tree, each with its own run and port. The tab's own run is closed only
+    // while its pane is still in the tree (a pane closed before is not closed twice).
+    const panesToClose = paneActions.tabPaneIds(get().layouts, id);
+    for (const paneId of panesToClose) {
+      const run = paneId === id ? session : layout?.panes.find((pane) => pane.id === paneId);
+      if (run) paneActions.closeRun(run.runId);
+      removeSessionPort(paneId);
     }
-    for (const paneId of panesToClose) removeSessionPort(paneId);
     set((state) => {
       const remaining = state.sessions.filter((s) => s.id !== id);
       const startDirs = Object.fromEntries(
@@ -346,14 +344,26 @@ export const useSessions = create<SessionsState>()((set, get) => ({
     }));
   },
 
+  closePane(tabId, paneId) {
+    paneActions.closePane(tabId, paneId);
+  },
+
+  requestClosePane(tabId, paneId) {
+    const confirm = useSettings.getState().settings?.ui.confirmCloseActiveSession === true;
+    paneActions.requestClosePane(tabId, paneId, confirm);
+  },
+
+  confirmClosePane() {
+    const pending = get().closingPane;
+    set({ closingPane: null });
+    if (pending) get().closePane(pending.tabId, pending.paneId);
+  },
+
+  cancelClosePane() {
+    set({ closingPane: null });
+  },
+
   reconnect(id) {
-    const session = get().sessions.find((s) => s.id === id);
-    if (!session) return;
-    const runId = crypto.randomUUID();
-    set((state) => ({
-      sessions: state.sessions.map((s) => (s.id === id ? restartSession(s, runId) : s)),
-      activeId: id,
-    }));
-    start(id, runId);
+    paneActions.reconnect(id);
   },
 }));
