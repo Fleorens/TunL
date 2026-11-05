@@ -16,7 +16,7 @@ le modèle a réellement livré. Une fiche qui cite des signatures de code pas e
 - Lot 8 : **validé** (T54 → T60, M10 : SFTP et onglets). Revue du 2026-10-31 : T59 relancée (job #78) puis
   complétée (titre d'un doublon, garde du dialogue de fermeture, `tabsRightOf`), critères visuels vérifiés sur
   captures du mock.
-- Lot 9 : **prêt** (T61 → T64c, M10 : commandes enregistrées, clés SSH, RDP rapide, volets), écrit le 2026-11-01.
+- Lot 9 : **prêt** (T61 → T64d, M10 : commandes enregistrées, clés SSH, RDP rapide, volets), écrit le 2026-11-01.
   Ordre conseillé : celui du tableau M10 (chaque fiche dépend de la précédente). Décisions prises à l'écriture :
   `docs/10-fonctions-a-venir.md` § « Décisions prises à l'écriture du lot 9 ».
 - À partir de T17b, `npm run review` démarre aussi les conteneurs SSH de test (podman, `npm run test:ssh`).
@@ -213,7 +213,8 @@ Périmètre et décisions : `docs/10-fonctions-a-venir.md`.
 | T63 | RDP rapide sans enregistrer (reprend le contrat de T51 sur `rdp://`) | T62b | moyen | Sonnet 5 · high | livrée |
 | T64 | Terminal en volets : modèle et store | T63 | moyen | Opus 5 · high | livrée |
 | T64b | Terminal en volets : rendu, redimensionnement, focus, raccourcis | T64 | **élevé** | Opus 5 · high | livrée |
-| T64c | Terminal en volets : fermeture, reconnexion par volet, barre d'état | T64b | moyen | Opus 5 · high | prête |
+| T64c | Terminal en volets : fermer et reconnecter un volet (store) | T64b | moyen | Opus 5 · high | prête |
+| T64d | Terminal en volets : fermeture et reconnexion à l'écran, barre d'état | T64c | moyen | Opus 5 · high | prête |
 
 ## Chemin critique
 
@@ -239,4 +240,4 @@ local qui écrit le code (voir `AGENTS.md`).
 | 6 | T31 → T40 (+ T28c, T30b) | **validé** à la revue du 2026-10-22, T40 le 2026-10-25 |
 | 7 | T43 → T53 | **validé** à la revue du 2026-10-30 (écrit le 2026-10-27, `docs/09-revue-globale.md`) |
 | 8 | T54 → T60 (+ T57b) | **validé** à la revue du 2026-10-31 (écrit le 2026-10-30) |
-| 9 | T61 → T64 (+ T61b, T62b, T64b, T64c) | écrit le 2026-11-01, à la revue du lot 8 |
+| 9 | T61 → T64 (+ T61b, T62b, T64b, T64c, T64d) | écrit le 2026-11-01, à la revue du lot 8 |

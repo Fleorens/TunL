@@ -78,7 +78,7 @@ les onglets, le terminal et la palette, et une fiche qui cite du code pas encore
 - Nouvelle commande backend pour une cible rapide RDP. T63 **reprend le contrat** de T51 sur `rdp://` (Entrée ouvre
   l'onglet ; « Enregistrer comme nouvelle connexion… » reste proposé).
 
-### Terminal en volets (T64 modèle, T64b rendu et focus, T64c fermeture et reconnexion)
+### Terminal en volets (T64 modèle, T64b rendu et focus, T64c fermeture et reconnexion dans le store, T64d à l'écran)
 - Un onglet SSH peut se partager en volets (vertical / horizontal, arbre de découpes) ; chaque volet est une session
   à part entière (sa tentative, son contrôle de flux de T50).
 - Raccourcis : partager, fermer le volet, passer au volet suivant ; poignées de redimensionnement
