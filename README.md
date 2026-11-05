@@ -88,6 +88,7 @@ What TunL relies on, beside the package's own dependencies (WebKitGTK 4.1):
 | Open a terminal tab in SFTP (tab menu or palette), and a terminal in the SFTP folder shown (T58) | |
 | Tabs: drag to reorder, Ctrl+Shift+PgUp/PgDn, duplicate, close others / to the right with one confirmation (T59) | |
 | Split a terminal tab into panes, side by side (Ctrl+Shift+D) or stacked (Ctrl+Shift+S), resizable, focus moved by click or Ctrl+Alt+arrows, also from the tab menu (T64b) | |
+| Close one pane (Ctrl+Shift+W or the pane's Cancel / End card), reconnect it, or close the whole tab; the tab dot and the status bar follow the active pane (T64d) | |
 | Reopen last time's tabs at startup: offered on the home screen, or always, or never (Settings › Appearance) (T60) | |
 | Saved commands: send a saved snippet from the palette or the terminal's right-click menu as one paste (never run on its own), and create/delete them in Settings › Saved commands (T61b) | |
 | RDP tab: FreeRDP in its own window, session card with duration, translated end reason, filtered log, relaunch, install help when the client is missing (T28b) | |

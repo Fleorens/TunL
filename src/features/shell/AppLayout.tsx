@@ -9,7 +9,7 @@ import { ShortcutsDialog } from "@/features/palette/ShortcutsDialog";
 import { PromptHost } from "@/features/prompts/PromptHost";
 import { useReachabilityPolling } from "@/features/reachability/use-reachability-polling";
 import { CloseSessionDialog } from "@/features/sessions/CloseSessionDialog";
-import type { SplitDirection } from "@/features/sessions/pane-model";
+import { paneIds, type SplitDirection } from "@/features/sessions/pane-model";
 import { SessionView } from "@/features/sessions/SessionView";
 import { useSessions } from "@/features/sessions/store";
 import { SETTINGS_TAB } from "@/features/sessions/tabs";
@@ -64,8 +64,16 @@ export function AppLayout() {
     "tab.moveLeft": () => useSessions.getState().moveActive(-1),
     "tab.moveRight": () => useSessions.getState().moveActive(1),
     "tab.close": () => {
-      const current = useSessions.getState().activeId;
-      if (current) useSessions.getState().requestClose(current);
+      const state = useSessions.getState();
+      const current = state.activeId;
+      if (!current) return;
+      // A split tab closes its focused pane; a single-pane tab closes the whole tab, as before.
+      const layout = state.layouts[current];
+      if (layout && paneIds(layout.tree).length >= 2) {
+        state.requestClosePane(current, layout.activePane);
+      } else {
+        state.requestClose(current);
+      }
     },
     "tab.goTo1": () => useSessions.getState().activateIndex(0),
     "tab.goTo2": () => useSessions.getState().activateIndex(1),

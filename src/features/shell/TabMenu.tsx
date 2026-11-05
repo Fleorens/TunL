@@ -64,10 +64,12 @@ export function TabMenu({ session, children, lastSession }: TabMenuProps) {
           <ListX className="size-3.5" />
           {t("tabMenu.closeOthers")}
         </ContextMenuItem>
-        <ContextMenuItem onClick={() => closeRight(session.id)} disabled={lastSession}>
-          <ArrowRightToLine className="size-3.5" />
-          {t("tabMenu.closeRight")}
-        </ContextMenuItem>
+        {!lastSession && (
+          <ContextMenuItem onClick={() => closeRight(session.id)}>
+            <ArrowRightToLine className="size-3.5" />
+            {t("tabMenu.closeRight")}
+          </ContextMenuItem>
+        )}
       </ContextMenuContent>
     </ContextMenu>
   );

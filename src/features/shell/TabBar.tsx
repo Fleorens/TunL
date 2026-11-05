@@ -7,7 +7,8 @@ import type { ComponentProps, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { IconButton } from "@/components/IconButton";
 import { ProtocolIcon } from "@/components/ProtocolIcon";
-import { StatusDot } from "@/components/StatusDot";
+import { type Status, StatusDot } from "@/components/StatusDot";
+import { findRun } from "@/features/sessions/runs";
 import type { Session } from "@/features/sessions/session-model";
 import { tabStatus } from "@/features/sessions/session-model";
 import { useSessions } from "@/features/sessions/store";
@@ -90,10 +91,9 @@ function TabFrame({
   );
 }
 
-/** The content of a session tab: its status dot and protocol icon, then its title. */
-function SessionTab({ session }: { session: Session }) {
+/** The content of a session tab: its status dot and protocol icon, then its title. The dot follows the active pane of a split tab. */
+function SessionTab({ session, status }: { session: Session; status: Status }) {
   const { t } = useTranslation();
-  const status = tabStatus(session.status);
   return (
     <>
       <StatusDot status={status} label={t(`status.${status}`)} />
@@ -119,6 +119,7 @@ function moveBetweenTabs(event: React.KeyboardEvent<HTMLElement>): void {
 export function TabBar() {
   const { t } = useTranslation();
   const sessions = useSessions((s) => s.sessions);
+  const layouts = useSessions((s) => s.layouts);
   const activeId = useSessions((s) => s.activeId);
   const settingsOpen = useSessions((s) => s.settingsOpen);
   const activate = useSessions((s) => s.activate);
@@ -138,21 +139,27 @@ export function TabBar() {
       onKeyDown={moveBetweenTabs}
       className="flex h-10 shrink-0 items-end gap-0.5 overflow-x-auto bg-sidebar px-2 select-none"
     >
-      {sessions.map((session) => (
-        <Reorder.Item key={session.id} value={session.id} as="div">
-          <TabMenu session={session} lastSession={session.id === lastSessionId}>
-            <TabFrame
-              id={session.id}
-              title={session.title}
-              active={session.id === activeId}
-              activate={activate}
-              close={requestClose}
-            >
-              <SessionTab session={session} />
-            </TabFrame>
-          </TabMenu>
-        </Reorder.Item>
-      ))}
+      {sessions.map((session) => {
+        // The dot follows the active pane of a split tab, else the tab's own status.
+        const layout = layouts[session.id];
+        const pane = layout ? findRun(sessions, layouts, layout.activePane) : null;
+        const status = tabStatus(pane?.status ?? session.status);
+        return (
+          <Reorder.Item key={session.id} value={session.id} as="div">
+            <TabMenu session={session} lastSession={session.id === lastSessionId}>
+              <TabFrame
+                id={session.id}
+                title={session.title}
+                active={session.id === activeId}
+                activate={activate}
+                close={requestClose}
+              >
+                <SessionTab session={session} status={status} />
+              </TabFrame>
+            </TabMenu>
+          </Reorder.Item>
+        );
+      })}
       {settingsOpen && (
         <TabFrame
           id={SETTINGS_TAB}
