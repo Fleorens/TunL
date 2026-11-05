@@ -157,9 +157,9 @@ test("closing a split tab from its menu asks once, for all its panes", async ({ 
 
 ## Critères d'acceptation
 
-- [ ] `npm run review` passe, et `node scripts/contract-tests.mjs T64d --check` affiche `OK` partout.
-- [ ] Aucune nouvelle exception `project-rules: allow`.
-- [ ] Aucun changement dans `store.ts` ni `pane-actions.ts`.
+- [x] `npm run review` passe, et `node scripts/contract-tests.mjs T64d --check` affiche `OK` partout.
+- [x] Aucune nouvelle exception `project-rules: allow`.
+- [x] Aucun changement dans `store.ts` ni `pane-actions.ts`.
 - [ ] Le bandeau « Session terminée » d'un volet tient dans la largeur du volet, bouton compris, même pour un volet
   étroit (à l'écran).
 

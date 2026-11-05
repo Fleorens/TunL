@@ -8,6 +8,7 @@ import { jumpChainNames } from "@/features/connections/jump-hosts";
 import { useConnections } from "@/features/connections/store";
 import { latencyOf } from "@/features/reachability/reachability-model";
 import { useReachability } from "@/features/reachability/store";
+import { findRun } from "@/features/sessions/runs";
 import type { Session } from "@/features/sessions/session-model";
 import { useSessions } from "@/features/sessions/store";
 import { notifyError } from "@/lib/errors";
@@ -16,6 +17,7 @@ import { ipc, isMockBackend } from "@/lib/ipc";
 export function StatusBar() {
   const { t } = useTranslation();
   const sessions = useSessions((state) => state.sessions);
+  const layouts = useSessions((state) => state.layouts);
   const activeId = useSessions((state) => state.activeId);
   const connections = useConnections((state) => state.connections);
   const results = useReachability((state) => state.results);
@@ -24,16 +26,32 @@ export function StatusBar() {
     () => sessions.find((session) => session.id === activeId) ?? null,
     [sessions, activeId],
   );
+  // For a split tab the status bar describes the active pane; else the tab.
+  const activePane = useMemo(
+    () =>
+      active && layouts[active.id]
+        ? findRun(sessions, layouts, layouts[active.id].activePane)
+        : null,
+    [active, layouts, sessions],
+  );
+  const view = activePane ?? active;
+  // A split tab counts every connected pane: the tab's own session plus each pane of its layout.
   const activeCount = useMemo(
-    () => sessions.filter((session) => session.status === "connected").length,
-    [sessions],
+    () =>
+      sessions.filter((session) => session.status === "connected").length +
+      Object.values(layouts).reduce(
+        (count, layout) =>
+          count + layout.panes.filter((pane) => pane.status === "connected").length,
+        0,
+      ),
+    [sessions, layouts],
   );
 
-  const address = active ? sessionAddress(active, connections) : null;
-  const bastion = active ? bastionChain(active, connections) : null;
-  const size = active?.size ?? null;
+  const address = view ? sessionAddress(view, connections) : null;
+  const bastion = view ? bastionChain(view, connections) : null;
+  const size = view?.size ?? null;
   const latency = latencyOf(
-    active?.target.type === "saved" ? results[active.target.connectionId] : undefined,
+    view?.target.type === "saved" ? results[view.target.connectionId] : undefined,
   );
 
   const [version, setVersion] = useState<string | null>(null);

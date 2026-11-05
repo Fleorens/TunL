@@ -2,7 +2,7 @@
 // its status (connecting, error, ended). A tab that is not split has one pane: itself.
 import { Check, Loader2, ShieldAlert, Unplug, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { ErrorKind } from "@/bindings/ErrorKind";
 import { Button } from "@/components/ui/button";
@@ -14,6 +14,8 @@ import { SftpExplorer } from "@/features/sftp/SftpExplorer";
 import { useUi } from "@/features/shell/ui-store";
 import { TerminalView } from "@/features/terminal/TerminalView";
 import { describeError } from "@/lib/errors";
+import { paneIds } from "./pane-model";
+import { tabOfRun } from "./runs";
 import { type Session, type SessionStepView, stepKey } from "./session-model";
 import { getSessionPort } from "./session-ports";
 import { useSessions } from "./store";
@@ -63,6 +65,26 @@ export function PaneBody({
   const editable = useConnections((state) =>
     state.connections.some((c) => c.id === session.connectionId),
   );
+  // Is this pane one of several in its tab? A split tab closes its pane; a single-pane tab keeps the old flow.
+  const layouts = useSessions((state) => state.layouts);
+  const sessions = useSessions((state) => state.sessions);
+  const tabId = useMemo(
+    () => tabOfRun(sessions, layouts, session.id),
+    [sessions, layouts, session.id],
+  );
+  const split = useMemo(() => {
+    const layout = tabId ? layouts[tabId] : undefined;
+    return !!layout && paneIds(layout.tree).length >= 2;
+  }, [tabId, layouts]);
+
+  // Close the pane (with a confirmation when it is connected), or the whole tab for a single-pane tab.
+  const close = (): void => {
+    const state = useSessions.getState();
+    if (split && tabId) state.requestClosePane(tabId, session.id);
+    else state.requestClose(session.id);
+  };
+  // A new attempt on this pane or tab, with a fresh backend run.
+  const reconnect = (): void => useSessions.getState().reconnect(session.id);
   // An SSH pane renders its terminal only once it has a port; an SFTP tab has none and renders the
   // explorer only when connected (the home is not ready before then, under the overlays and banner).
   if (session.kind === "ssh" && !port) return null;
@@ -87,46 +109,30 @@ export function PaneBody({
         ) : null}
         <AnimatePresence>
           {session.status === "connecting" && (
-            <ConnectingOverlay key="connecting" session={session} onClose={cancel(session.id)} />
+            <ConnectingOverlay key="connecting" session={session} onClose={close} />
           )}
           {session.status === "error" &&
             (session.error?.kind === "rdpClientMissing" ? (
-              <RdpMissingCard
-                key="missing"
-                onRetry={reconnect(session.id)}
-                onClose={cancel(session.id)}
-              />
+              <RdpMissingCard key="missing" onRetry={reconnect} onClose={close} />
             ) : (
               <SessionErrorCard
                 key="error"
                 session={session}
-                onRetry={reconnect(session.id)}
+                onRetry={reconnect}
                 onEdit={editable ? edit(session.connectionId) : null}
-                onClose={cancel(session.id)}
+                onClose={close}
               />
             ))}
         </AnimatePresence>
       </div>
       {session.kind !== "rdp" && session.status === "closed" && (
-        <ClosedBanner
-          code={session.exitStatus}
-          onReconnect={() => useSessions.getState().reconnect(session.id)}
-        />
+        <ClosedBanner code={session.exitStatus} onReconnect={reconnect} />
       )}
     </div>
   );
 }
 
-/** The Cancel of the connecting card goes through the same close flow as the tab's close button. */
-function cancel(id: string): () => void {
-  return () => useSessions.getState().requestClose(id);
-}
-
-/** A new attempt on the same tab, with a fresh backend run. */
-function reconnect(id: string): () => void {
-  return () => useSessions.getState().reconnect(id);
-}
-
+/** Edit the saved connection this pane is on, while it still exists. */
 function edit(connectionId: string | null): (() => void) | null {
   if (!connectionId) return null;
   return () => useUi.getState().openEditor({ mode: "edit", id: connectionId });
@@ -270,7 +276,7 @@ function ClosedBanner({ code, onReconnect }: { code: number | null; onReconnect:
   const { t } = useTranslation();
   return (
     <div className="flex shrink-0 items-center justify-between gap-3 border-t bg-card px-3 py-1.5 text-xs">
-      <span className="text-muted-foreground">
+      <span className="min-w-0 truncate text-muted-foreground">
         {code === null ? t("sessions.closed.withoutCode") : t("sessions.closed.withCode", { code })}
       </span>
       <Button variant="outline" size="xs" onClick={onReconnect}>

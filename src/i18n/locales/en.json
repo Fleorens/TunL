@@ -321,6 +321,8 @@
       "title": "Close {{name}}?",
       "description": "The session is still open: closing the tab ends it.",
       "confirm": "Close",
+      "titlePane": "Close this pane of {{name}}?",
+      "descriptionPane": "Its session is still open: closing the pane ends it.",
       "titleMany": "Close {{count}} connected tabs?",
       "descriptionMany": "Their sessions are still open: closing the tabs ends them."
     }

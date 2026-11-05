@@ -322,6 +322,8 @@
       "title": "Fermer {{name}} ?",
       "description": "La session est encore ouverte : fermer l'onglet la termine.",
       "confirm": "Fermer",
+      "titlePane": "Fermer ce volet de {{name}} ?",
+      "descriptionPane": "Sa session est encore ouverte : fermer le volet la termine.",
       "titleMany": "Fermer {{count}} onglets connectés ?",
       "descriptionMany": "Leurs sessions sont encore ouvertes : fermer les onglets les termine."
     }
