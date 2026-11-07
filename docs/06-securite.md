@@ -1,7 +1,7 @@
 # 06 — Security
 
 TunL handles passwords, private keys and access to servers. A flaw here costs its users dear. These rules are
-**blocking** : a task sheet that violates one is not livrée.
+**blocking**: a task sheet that violates one is not `livrée`.
 
 ## 1. What we protect, from whom
 
@@ -25,7 +25,7 @@ itself at connection time. The only path of a secret: input in the UI → Rust �
 **S3 — Secrets in memory :** type `zeroize::Zeroizing<String>`, as short a lifetime as possible.
 No `Debug` or `Display` that shows them: use a wrapper type whose `Debug` prints `***`.
 
-**S4 — No secret in a process argument.** FreeRDP receives everything via `/args-from:stdin`. This is verifiable :
+**S4 — No secret in a process argument.** FreeRDP receives everything via `/args-from:stdin`. This is verifiable:
 during an RDP session, `cat /proc/<pid>/cmdline` must show only `/args-from:stdin`.
 
 **S5 — Nothing injectable in the FreeRDP arguments.** Any field that ends up in an argument line (host,
@@ -35,7 +35,7 @@ See `05-modele-donnees.md` §6.
 
 **S6 — Host keys.**
 - Unknown key → prompt with the SHA256 fingerprint, **refusal by default** (Cancel, timeout, tab closed).
-- Key different from the known one → **refusal**, with no option « continuer quand même ».
+- Key different from the known one → **refusal**, with no option “continuer quand même”.
   A key of a **different type** than the one registered for the host counts as different; a key marked `@revoked`
   in either of the two `known_hosts` is refused without question.
 - Deleting an old key requires a confirmation where you type the host name.
@@ -51,7 +51,7 @@ terminal bytes, clipboard content, FreeRDP arguments, file contents.
 `known_hosts`, `.bak`, `.tmp`) in `0600`, set at creation.
 
 **S10 — Terminal.**
-- No `clipboard` addon for xterm (OSC 52) : a server cannot write to the clipboard.
+- No `clipboard` addon for xterm (OSC 52): a server cannot write to the clipboard.
 - Links open only with `Ctrl+click`, only in `http` and `https`, via the `opener` plugin.
 - Bounded write batch size, so a huge output does not freeze the UI.
 
@@ -106,12 +106,12 @@ In development (`devCsp`), no CSP, because the Vite server injects inline script
 
 ## 4. Not applicable to TunL (and why)
 
-Florian's generic checklist mentions points that do not concern a serverless desktop app :
+Florian's generic checklist mentions points that do not concern a serverless desktop app:
 
-- **SQL injection** : no SQL database (D06).
-- **CSRF** : no HTTP server nor cookies. The Tauri IPC is reachable only from the app's WebView, which does
+- **SQL injection**: no SQL database (D06).
+- **CSRF**: no HTTP server nor cookies. The Tauri IPC is reachable only from the app's WebView, which does
   not load any remote content.
-- **Endpoint rate limiting** : no exposed network endpoint. The equivalent is bounding the work we
+- **Endpoint rate limiting**: no exposed network endpoint. The equivalent is bounding the work we
   set ourselves: probe concurrency (S15), terminal batch size (S10), one prompt at a time per session.
 
 ## 5. End-of-task-sheet checklist (the agent works through it)
