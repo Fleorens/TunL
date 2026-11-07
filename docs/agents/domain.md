@@ -1,42 +1,42 @@
-# Documentation du domaine
+# Domain documentation
 
-Comment les skills d'ingénierie lisent la documentation de TunL avant d'explorer le code. Dépôt à contexte unique.
+How the engineering skills read TunL's documentation before exploring the code. Single-context repository.
 
-## Avant d'explorer, lire
+## Before exploring, read
 
-- **`CONTEXT.md`** à la racine, s'il existe (glossaire du domaine).
-- **`docs/02-decisions.md`** : les décisions d'architecture (D01, D02…). Elles tiennent lieu d'ADR. Lire celles qui
-  touchent la zone de travail.
-- La **section** utile du document concerné (`docs/01-architecture.md`, `docs/05-modele-donnees.md`,
-  `docs/06-securite.md`…), d'après la carte des documents d'`AGENTS.md`. Jamais un document entier.
+- **`CONTEXT.md`** at the root, if it exists (the domain glossary).
+- **`docs/02-decisions.md`** : the architecture decisions (D01, D02…). They serve as ADRs. Read those that touch the
+  work zone.
+- The **section** useful of the document in question (`docs/01-architecture.md`, `docs/05-modele-donnees.md`,
+  `docs/06-securite.md`…), according to the map of documents in `AGENTS.md`. Never a whole document.
 
-Si `CONTEXT.md` n'existe pas, **continuer sans le signaler** ; ne pas proposer de le créer d'avance. Le skill
-`/domain-modeling` le crée au moment où un terme est réellement tranché.
+If `CONTEXT.md` does not exist, **continue without reporting it** ; do not suggest creating it in advance. The skill
+`/domain-modeling` creates it when a term is actually decided.
 
 ## Structure
 
 ```
 /
-├── CONTEXT.md              ← glossaire (créé au besoin)
+├── CONTEXT.md              ← glossary (created as needed)
 ├── docs/
-│   ├── 02-decisions.md     ← décisions D01…Dnn (pas de docs/adr/)
+│   ├── 02-decisions.md     ← decisions D01…Dnn (no docs/adr/)
 │   └── 0x-*.md
 └── src/, src-tauri/
 ```
 
-Une nouvelle décision s'ajoute à `docs/02-decisions.md` sous un titre `## Dnn — <titre>`, avec le numéro suivant.
-On ne crée pas de dossier `docs/adr/`.
+A new decision is added to `docs/02-decisions.md` under a heading `## Dnn — <title>`, with the next number.
+Do not create a `docs/adr/` folder.
 
-## Utiliser le vocabulaire du glossaire
+## Use the glossary's terms
 
-Quand une sortie nomme un concept du domaine (titre de fiche, proposition de refactorisation, hypothèse, nom de
-test), employer le terme défini dans `CONTEXT.md`, sans dériver vers un synonyme qu'il écarte.
+When an output names a domain concept (task sheet title, refactor proposal, hypothesis, test name), use the term
+defined in `CONTEXT.md`, without drifting to a synonym it rules out.
 
-Si le concept manque au glossaire : soit on invente un langage que le projet n'emploie pas (à reconsidérer), soit il
-y a un vrai manque (à noter pour `/domain-modeling`).
+If the concept is missing from the glossary: either invent a language the project does not use (to reconsider), or
+there is a real gap (to note for `/domain-modeling`).
 
-## Signaler les conflits avec une décision
+## Report conflicts with a decision
 
-Si une sortie contredit une décision de `docs/02-decisions.md`, le dire explicitement plutôt que passer outre :
+If an output contradicts a decision from `docs/02-decisions.md`, say so explicitly rather than overriding it:
 
-> _Contredit D06 (fichiers JSON plutôt que SQLite), mais à rouvrir parce que…_
+> _Contradicts D06 (JSON files rather than SQLite), but to reopen because…_
