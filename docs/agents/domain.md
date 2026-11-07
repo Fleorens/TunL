@@ -5,12 +5,12 @@ How the engineering skills read TunL's documentation before exploring the code. 
 ## Before exploring, read
 
 - **`CONTEXT.md`** at the root, if it exists (the domain glossary).
-- **`docs/02-decisions.md`** : the architecture decisions (D01, D02…). They serve as ADRs. Read those that touch the
+- **`docs/02-decisions.md`**: the architecture decisions (D01, D02…). They serve as ADRs. Read those that touch the
   work zone.
 - The **section** useful of the document in question (`docs/01-architecture.md`, `docs/05-modele-donnees.md`,
   `docs/06-securite.md`…), according to the map of documents in `AGENTS.md`. Never a whole document.
 
-If `CONTEXT.md` does not exist, **continue without reporting it** ; do not suggest creating it in advance. The skill
+If `CONTEXT.md` does not exist, **continue without reporting it**; do not suggest creating it in advance. The skill
 `/domain-modeling` creates it when a term is actually decided.
 
 ## Structure
