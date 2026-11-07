@@ -1,104 +1,101 @@
-# Fonctions à venir — lots 8 et 9 (cadrage du 2026-10-27)
+# Functions to come — batches 8 and 9 (scoping of 2026-10-27)
 
-Fonctions retenues par Florian après la revue globale (`docs/09-revue-globale.md`). Ce document fixe le périmètre et
-les décisions de chacune. Les fiches détaillées s'écrivent **à la revue du lot précédent** : le lot 7 modifie le SFTP,
-les onglets, le terminal et la palette, et une fiche qui cite du code pas encore écrit finirait par mentir.
+Functions retained by Florian after the global review (`docs/09-revue-globale.md`). This document fixes the scope and
+the decisions of each. The detailed sheets are written **at the review of the previous batch**: batch 7 modifies SFTP,
+the tabs, the terminal and the palette, and a sheet that cites code not yet written would eventually lie.
 
-Écartées pour l'instant : redirections de ports, transfert d'agent.
+Deferred for now: port redirections, agent transfer.
 
-## Lot 8 — SFTP et onglets (écrit à la revue du lot 7)
+## Batch 8 — SFTP and tabs (written at the review of batch 7)
 
-### SFTP : sélection multiple (T54)
-- Ctrl+clic, Maj+clic, Ctrl+A dans le tableau ; la sélection survit au tri, pas à la navigation.
-- Télécharger et supprimer en lot. La suppression compte d'abord **tout** ce qui part (S11), un seul dialogue.
-- Renommer et Droits restent des actions sur une seule entrée.
+### SFTP: multiple selection (T54)
+- Ctrl+click, Shift+click, Ctrl+A in the table; the selection survives sorting, not navigation.
+- Download and delete in batch. Deletion counts **all** that goes first (S11), one dialog.
+- Rename and Permissions stay actions on a single entry.
 
-### SFTP : dossiers récursifs (T55 téléchargement, T56 envoi)
-- Un dossier se transfère avec son contenu ; les liens symboliques ne sont **jamais** suivis (S11), ils sont
-  ignorés et comptés dans un avertissement.
-- Un transfert de dossier est **une** ligne du panneau : progression cumulée, nombre de fichiers, une annulation qui
-  arrête tout et retire les `.part`.
-- Nom déjà pris : ` (1)` sur le dossier de tête, comme pour un fichier.
-- T56 : la commande `sftp_upload` envoie un dossier par `upload_dir` ; `upload` reste réservé aux fichiers et refuse
-  toujours un dossier, si bien que le test de T47 reste vrai (choix fait à l'écriture des fiches, 2026-10-30).
+### SFTP: recursive folders (T55 download, T56 upload)
+- A folder is transferred with its contents; symbolic links are **never** followed (S11), they are
+  ignored and counted in a warning.
+- A folder transfer is **one** line of the pane: cumulative progress, number of files, one cancellation that
+  stops everything and removes the `.part`.
+- Name already taken: ` (1)` on the top folder, same as for a file.
+- T56: the `sftp_upload` command sends a folder via `upload_dir`; `upload` stays reserved for files and always
+  refuses a folder, so the test of T47 stays true (choice made when writing the sheets, 2026-10-30).
 
-### SFTP : éditer un fichier distant (T57 moteur, T57b interface)
-- « Modifier » télécharge le fichier dans un dossier privé (`$XDG_RUNTIME_DIR/tunl/edit/…`, 0700, effacé à la
-  fermeture de l'onglet et au démarrage), puis l'ouvre avec l'application par défaut (plugin `opener`).
-- À chaque enregistrement local, le fichier est renvoyé, **réécrit en place** (décision D17 de `docs/02` : pas de
-  `.part`, qui ferait perdre droits et propriétaire). Si le fichier distant a changé entre-temps (taille ou date), on
-  ne l'écrase pas : on demande.
-- Fichiers de plus de 10 Mio : avertissement avant l'ouverture.
-- À relire avec `docs/06-securite.md` : contenu jamais journalisé, dossier privé, rien hors du dossier d'édition.
+### SFTP: edit a remote file (T57 engine, T57b interface)
+- « Modify » downloads the file into a private folder (`$XDG_RUNTIME_DIR/tunl/edit/…`, 0700, cleared on closing
+  the tab and on startup), then opens it with the default application (plugin `opener`).
+- On every local save, the file is sent back, **rewritten in place** (decision D17 of `docs/02`: no `.part`,
+  which would lose rights and owner). If the remote file changed in the meantime (size or date), we do not
+  overwrite it: we ask.
+- Files over 10 MiB: warning before opening.
+- To re-read with `docs/06-securite.md`: content never logged, private folder, nothing outside the edit folder.
 
-### SSH ↔ SFTP en un clic (T58)
-- Depuis un onglet SSH : « Ouvrir en SFTP » (menu d'onglet, palette) ouvre un onglet SFTP sur la même connexion.
-- Depuis un onglet SFTP : « Ouvrir un terminal ici » ouvre un onglet SSH qui fait `cd` dans le dossier affiché
-  (chemin échappé pour le shell).
-- Nouvelle connexion à chaque fois (pas de multiplexage sur le lien existant) : plus simple, et chaque onglet reste
-  indépendant.
+### SSH ↔ SFTP in one click (T58)
+- From an SSH tab: « Open in SFTP » (tab menu, palette) opens an SFTP tab on the same connection.
+- From an SFTP tab: « Open a terminal here » opens an SSH tab that does `cd` in the displayed folder (escaped
+  path for the shell).
+- A new connection every time (no multiplexing on the existing link): simpler, and each tab stays independent.
 
-### Onglets réordonnables (T59)
-- Glisser-déposer dans la barre d'onglets, et Ctrl+Maj+PgPréc / PgSuiv pour déplacer l'onglet actif.
-- Menu d'onglet : Dupliquer (nouvelle session sur la même cible), Fermer les autres, Fermer à droite, Ouvrir en SFTP
-  (T58). Fermer plusieurs onglets connectés demande **une** confirmation.
+### Reorderable tabs (T59)
+- Drag-and-drop in the tab bar, and Ctrl+Shift+PgUp / PgDn to move the active tab.
+- Tab menu: Duplicate (new session on the same target), Close others, Close to the right, Open in SFTP (T58).
+  Closing several connected tabs requires **one** confirmation.
 
-### Rouvrir les onglets de la dernière fois (T60)
-- À la fermeture, TunL retient la liste des onglets (connexion enregistrée et type ; jamais une connexion rapide,
-  jamais un secret).
-- Au démarrage, l'accueil propose « Rouvrir 3 onglets ». Réglage : Jamais / Demander (défaut) / Toujours.
-- Une connexion supprimée depuis est ignorée sans erreur.
+### Reopen the tabs from last time (T60)
+- On close, TunL keeps the list of tabs (saved connection and type; never a quick connection, never a secret).
+- On startup, the home screen proposes « Reopen 3 tabs ». Setting: Never / Ask (default) / Always.
+- A connection deleted from here is ignored without error.
 
-### Laissé de côté à l'écriture du lot 8
+### Set aside when writing batch 8
 
-- **Liste SFTP et liens symboliques** (relevé à la revue du lot 7, supposé, non mesuré) : depuis T48, `ops::list` fait
-  un `metadata` par lien, l'un après l'autre. Un dossier plein de liens (`/usr/lib64`) à forte latence peut mettre
-  plusieurs secondes à s'afficher. Paralléliser ces appels demande `futures-util` (déjà dans `Cargo.lock`) ou une
-  `Arc<SftpSession>` dans `list` : décision de Florian attendue avant d'en faire une fiche.
+- **SFTP list and symbolic links** (noted at the review of batch 7, assumed, not measured): since T48, `ops::list`
+  does a `metadata` per link, one after the other. A folder full of links (`/usr/lib64`) at high latency can take
+  several seconds to display. Parallelizing these calls needs `futures-util` (already in `Cargo.lock`) or an
+  `Arc<SftpSession>` in `list`: Florian's decision awaited before making it a sheet.
 
-## Lot 9 — SSH, RDP, volets (écrit à la revue du lot 8)
+## Batch 9 — SSH, RDP, panes (written at the review of batch 8)
 
-### Commandes enregistrées (T61 modèle et stockage, T61b interface)
-- Fichier à part `snippets.json` (0600, écriture atomique comme le store), pour ne pas changer la version de
+### Saved commands (T61 model and storage, T61b interface)
+- Separate file `snippets.json` (0600, atomic write like the store), to not change the version of
   `connections.json`.
-- Une commande : nom, texte (multiligne), connexions ou groupes où elle est proposée (toutes par défaut).
-- Envoi depuis la palette (« Envoyer : … ») ou le menu du terminal, avec collage entre crochets (bracketed paste) :
-  rien ne s'exécute sans Entrée. Gestion dans les Paramètres.
-- Une commande n'est pas un secret : la documentation et l'interface le disent (ne pas y mettre de mot de passe).
+- A command: name, text (multi-line), connections or groups where it is proposed (all by default).
+- Sent from the palette (« Send: … ») or the terminal menu, with bracketed paste: nothing runs without Enter.
+  Management in Settings.
+- A command is not a secret: the documentation and the interface say so (do not put a password in it).
 
-### Clés SSH (T62 génération, T62b installation sur un serveur)
-- Générer une paire ed25519 dans `~/.ssh/` (0600 / 0644), avec phrase de passe facultative, sans jamais écraser un
-  fichier existant. Depuis Paramètres → SSH et depuis l'onglet Authentification de l'éditeur.
-- Installer la clé publique sur un serveur (comme `ssh-copy-id`) : ajout à `~/.ssh/authorized_keys` par SFTP, création
-  du dossier en 0700 et du fichier en 0600, sans doublon. Puis proposer de passer la connexion en « Clé privée ».
+### SSH keys (T62 generation, T62b installation on a server)
+- Generate an ed25519 key pair in `~/.ssh/` (0600 / 0644), with optional passphrase, without ever overwriting an
+  existing file. From Settings → SSH and from the Authentication tab of the editor.
+- Install the public key on a server (like `ssh-copy-id`): add to `~/.ssh/authorized_keys` via SFTP, create the
+  folder in 0700 and the file in 0600, without duplication. Then offer to switch the connection to « Private key ».
 
-### RDP rapide (T63)
-- `rdp://hôte[:port]` ouvre directement un onglet RDP : connexion directe seulement (pas de bastion), aucun mot de
-  passe enregistré (FreeRDP le demande), réglages RDP par défaut des Paramètres.
-- Nouvelle commande backend pour une cible rapide RDP. T63 **reprend le contrat** de T51 sur `rdp://` (Entrée ouvre
-  l'onglet ; « Enregistrer comme nouvelle connexion… » reste proposé).
+### Quick RDP (T63)
+- `rdp://host[:port]` opens an RDP tab directly: direct connection only (no bastion), no stored password (FreeRDP
+  asks for it), the default RDP settings of Settings.
+- New backend command for a quick RDP target. T63 **takes over the contract** of T51 on `rdp://` (Enter opens the
+  tab; « Save as new connection… » stays proposed).
 
-### Terminal en volets (T64 modèle, T64b rendu et focus, T64c fermeture et reconnexion dans le store, T64d à l'écran)
-- Un onglet SSH peut se partager en volets (vertical / horizontal, arbre de découpes) ; chaque volet est une session
-  à part entière (sa tentative, son contrôle de flux de T50).
-- Raccourcis : partager, fermer le volet, passer au volet suivant ; poignées de redimensionnement
-  (`react-resizable-panels`, déjà là).
-- La barre d'état décrit le volet actif. Fermer le dernier volet ferme l'onglet.
+### Terminal in panes (T64 model, T64b render and focus, T64c close and reconnect in the store, T64d on screen)
+- An SSH tab can be split into panes (vertical / horizontal, tree of splits); each pane is a full session in its
+  own right (its attempt, its flow control of T50).
+- Shortcuts: split, close the pane, move to the next pane; resize handles (`react-resizable-panels`, already there).
+- The status bar describes the active pane. Closing the last pane closes the tab.
 
-### Décisions prises à l'écriture du lot 9 (2026-11-01)
+### Decisions taken when writing batch 9 (2026-11-01)
 
-- **Commandes enregistrées** : `snippets.json` illisible → mis en quarantaine comme `connections.json` (jamais
-  remplacé en silence par une liste vide). Plusieurs lignes ne partent qu'en collage entre crochets ; si le shell n'a
-  pas demandé ce mode (`dash`, vieux `bash`), rien n'est envoyé et un toast le dit. Aucun Entrée final, jamais. Le
-  terminal gagne un menu au clic droit (Copier, Coller, Commandes enregistrées).
-- **Clés SSH** : `rand 0.10` devient une dépendance directe de `tunl`, avec la seule fonctionnalité que russh active
-  déjà (aucune crate nouvelle dans `Cargo.lock`). L'installation passe par une courte session SFTP sans onglet
-  (mêmes bastions et mêmes questions qu'un onglet), lancée depuis le menu d'une connexion SSH ; la ligne écrite est
-  reconstruite à partir de la clé (`to_openssh`), jamais recopiée du fichier local, et ajoutée en fin de fichier.
-- **RDP rapide** : cible sans connexion enregistrée, `RdpSettings::default()`, aucun mot de passe lu ni demandé par
-  TunL (FreeRDP le demande). Les tests `rdp://` de T51 sont remplacés par ceux de T63.
-- **Volets** : `sessions` reste la liste des onglets (T59, T60 inchangés) ; les volets en plus vivent dans
-  `layouts[tabId]`, le premier volet est l'onglet lui-même. Au plus 4 volets par onglet, non rouverts au démarrage
-  (T60 ne rouvre qu'un volet par onglet). Chaque terminal vit dans un élément créé une fois et déplacé d'un
-  emplacement à l'autre : un partage ne recrée jamais un terminal. Raccourcis : `Ctrl+Shift+D` (à droite),
-  `Ctrl+Shift+S` (en bas), `Ctrl+Alt+flèches` (volet suivant ou précédent), `Ctrl+Shift+W` ferme le volet actif.
+- **Saved commands** : unreadable `snippets.json` → quarantined like `connections.json` (never silently replaced
+  by an empty list). Multiple lines only go with bracketed paste; if the shell did not request this mode (`dash`,
+  old `bash`), nothing is sent and a toast says so. No final Enter, ever. The terminal gains a right-click menu
+  (Copy, Paste, Saved commands).
+- **SSH keys** : `rand 0.10` becomes a direct dependency of `tunl`, with only the functionality russh already
+  enables (no new crate in `Cargo.lock`). The installation goes through a short SFTP session without a tab (same
+  bastions and same questions as a tab), launched from the menu of an SSH connection; the line written is rebuilt
+  from the key (`to_openssh`), never copied from the local file, and added at the end of the file.
+- **Quick RDP** : target without a saved connection, `RdpSettings::default()`, no password read nor asked by TunL
+  (FreeRDP asks for it). The `rdp://` tests of T51 are replaced by those of T63.
+- **Panes** : `sessions` stays the list of tabs (T59, T60 unchanged); the panes in addition live in
+  `layouts[tabId]`, the first pane is the tab itself. At most 4 panes per tab, not reopened on startup (T60
+  reopens only one pane per tab). Each terminal lives in an element created once and moved from one location to
+  another: a split never recreates a terminal. Shortcuts: `Ctrl+Shift+D` (to the right), `Ctrl+Shift+S` (at the
+  bottom), `Ctrl+Alt+arrows` (next or previous pane), `Ctrl+Shift+W` closes the active pane.
