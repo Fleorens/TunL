@@ -1,13 +1,13 @@
 // Writes, or checks, the contract test files of a task sheet (`tasks/Txx-*.md`).
 //
 //   node scripts/contract-tests.mjs T10          creates every test file given by the sheet, and refuses (exit 3)
-//                                                when a sheet of its "Dépend de" row is not delivered yet
+//                                                when a sheet of its "Dépend de" / "Depends on" row is not delivered yet
 //   node scripts/contract-tests.mjs T10 --check  compares the files on disk with the sheet
 //
 // The check ignores formatting: both sides go through Biome (TS, JS, JSON) or rustfmt (Rust) first;
 // any other file (shell, config) is compared as written, trailing spaces aside.
 // A test file is the first code block after a `### \`path\`` heading of the "## Tests du contrat"
-// section, or after a "## Tests du contrat — `path`" heading.
+// (or "## Contract tests") section, or after a "## Tests du contrat — `path`" heading.
 //
 //   node scripts/contract-tests.mjs --all        checks every sheet marked `livrée` or `validée` in tasks/README.md;
 //                                                when several sheets give the same file, the latest one wins.
@@ -18,7 +18,9 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { dirname } from "node:path";
 
 const USAGE = "usage: node scripts/contract-tests.mjs <Txx> [--check] | --all";
-const TEST_SECTION = "## Tests du contrat";
+// French sheets (up to T64d) and English ones (from then on) both parse.
+const TEST_SECTIONS = ["## Tests du contrat", "## Contract tests"];
+const DEPENDS_ROWS = ["| **Dépend de** |", "| **Depends on** |"];
 
 function findSheet(id) {
   const name = readdirSync("tasks").find(
@@ -50,7 +52,7 @@ function extractTestFiles(markdown) {
       continue;
     }
     if (line.startsWith("## ")) {
-      inSection = line.startsWith(TEST_SECTION);
+      inSection = TEST_SECTIONS.some((heading) => line.startsWith(heading));
       path = inSection ? pathIn(line) : null;
       continue;
     }
@@ -129,9 +131,11 @@ function deliveredSheets() {
     .filter((id) => id !== undefined);
 }
 
-/** The sheets of the "Dépend de" row not yet `livrée` or `validée`: the task must not start (T13 once did). */
+/** The sheets of the "Dépend de" / "Depends on" row not yet `livrée` or `validée`: the task must not start (T13 once did). */
 function missingDependencies(markdown) {
-  const row = markdown.split("\n").find((line) => line.startsWith("| **Dépend de** |")) ?? "";
+  const row =
+    markdown.split("\n").find((line) => DEPENDS_ROWS.some((prefix) => line.startsWith(prefix))) ??
+    "";
   const delivered = new Set(deliveredSheets());
   return [...row.matchAll(/\bT\d+[a-z]?\b/g)].map((m) => m[0]).filter((dep) => !delivered.has(dep));
 }
@@ -182,7 +186,9 @@ function main() {
   }
   const files = extractTestFiles(markdown);
   if (files.length === 0) {
-    console.error(`no test file found in the "${TEST_SECTION}" section of ${sheet}`);
+    console.error(
+      `no test file found in the "${TEST_SECTIONS.join('" or "')}" section of ${sheet}`,
+    );
     return 1;
   }
   return flag === "--check" ? (check(files) === 0 ? 0 : 1) : write(files);

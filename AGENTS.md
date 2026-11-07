@@ -1,227 +1,234 @@
-# TunL — règles pour l'agent de code
+# TunL — rules for the coding agent
 
-Tu écris le code de **TunL** : un gestionnaire de connexions SSH / SFTP / RDP pour Linux, en Tauri 2 + Rust + React.
-Un orchestrateur a écrit l'architecture (`docs/`) et découpé le travail en fiches (`tasks/Txx-*.md`).
-**Tu exécutes UNE fiche par session, rien de plus.**
+You write the code of **TunL**: an SSH / SFTP / RDP connection manager for Linux, in Tauri 2 + Rust + React.
+An orchestrator wrote the architecture (`docs/`) and split the work into task sheets (`tasks/Txx-*.md`).
+**You carry out ONE sheet per session, nothing more.**
 
-## Déroulé obligatoire d'une session
+## Language
 
-1. Lis la fiche **une fois en entier**, puis, dans les documents qu'elle cite, **seulement les sections indiquées**.
-   Rien d'autre sans raison. Ce fichier (`AGENTS.md`) est déjà dans tes instructions : ne le relis pas.
-2. Vérifie le point de départ :
-   - `git status` doit être propre ;
-   - les fiches listées dans « Dépend de » sont `livrée` ou `validée` : `node scripts/contract-tests.mjs Txx` le
-     vérifie avant d'écrire les tests, et refuse sinon (code 3, « STOP »).
-   Sinon, ARRÊTE et dis-le. **Pas de bouchon pour remplacer une fiche pas encore livrée** : en T13, un bouchon posé
-   « en attendant T15b » a été écrit contre cette règle.
-3. Exécute les étapes **dans l'ordre**. N'ajoute aucune fonctionnalité, dépendance, fichier ou refactorisation
-   non demandés.
-4. Écris les fichiers par morceaux raisonnables : **jamais plus d'environ 300 lignes par écriture**.
-   Au-delà, crée le fichier puis complète-le par éditions successives.
-5. Termine par `npm run format`, puis `npm run review` (= `verify` + tests e2e ; `npm run verify` seul tant que
-   T05b n'est pas livrée). Tout doit être vert, et `node scripts/contract-tests.mjs Txx --check` doit afficher
-   `OK` pour chaque test du contrat.
-6. Dans la fiche, coche les critères d'acceptation vérifiés (`- [x]`). Dans `tasks/README.md`, passe le statut
-   de la fiche à `livrée`. Si la fiche rend une fonction utilisable, déplace-la dans le tableau « Where it stands »
-   du `README.md` (colonne « Works today »), en une ligne.
-   ⚠ Tu n'as **pas d'accès visuel**. Un critère qui se juge à l'écran (couleur, animation, disposition, texte
-   affiché dans la fenêtre) reste **décoché**, sans en modifier le libellé. Tu le signales dans ton compte rendu,
-   et l'orchestrateur le vérifie par captures d'écran.
-7. Commit : `git add -A && git commit -m "<type>: <résumé en anglais> (Txx)"`,
-   avec `<type>` ∈ `feat`, `fix`, `refactor`, `docs`, `test`, `chore`, `perf`, `ci`.
-8. Réponds par un **compte rendu** :
-   - fichiers créés ou modifiés ;
-   - commandes lancées et leur résultat ;
-   - écarts avec la fiche, et pourquoi ;
-   - ce que Florian doit regarder à l'écran ;
+- Everything written for an agent is in English: this file and new task sheets. Sheets up to T64d and the
+  `docs/` are still in French: read them as they are, the code stays in English.
+- Code, identifiers, comments and commits: English.
+- Your **final report** is in **French**: Florian reads it.
+- Tokens parsed by the scripts keep their spelling: the statuses `livrée` / `validée` in `tasks/README.md`, and
+  the sheet headings `## Tests du contrat` / `## Contract tests`, `| **Dépend de** |` / `| **Depends on** |`.
+
+## Mandatory session flow
+
+1. Read the sheet **once, in full**, then, in the documents it cites, **only the sections indicated**.
+   Nothing else without a reason. This file (`AGENTS.md`) is already in your instructions: do not reread it.
+2. Check the starting point:
+   - `git status` must be clean;
+   - the sheets listed in "Dépend de" / "Depends on" are `livrée` or `validée`: `node scripts/contract-tests.mjs Txx`
+     checks it before writing the tests, and refuses otherwise (exit code 3, "STOP").
+   Otherwise, STOP and say so. **No stub to stand in for a sheet not delivered yet**: in T13, a stub written
+   "until T15b" broke this rule.
+3. Carry out the steps **in order**. Add no feature, dependency, file or refactoring that was not asked for.
+4. Write files in reasonable chunks: **never more than about 300 lines per write**.
+   Beyond that, create the file then complete it with successive edits.
+5. Finish with `npm run format`, then `npm run review` (= `verify` + e2e tests; `npm run verify` alone while
+   T05b is not delivered). Everything must be green, and `node scripts/contract-tests.mjs Txx --check` must print
+   `OK` for every contract test.
+6. In the sheet, tick the acceptance criteria you verified (`- [x]`). In `tasks/README.md`, set the sheet's status
+   to `livrée`. If the sheet makes a feature usable, move it into the "Where it stands" table of `README.md`
+   ("Works today" column), in one line.
+   ⚠ You have **no visual access**. A criterion judged on screen (colour, animation, layout, text shown in the
+   window) stays **unticked**, with its wording unchanged. You flag it in your report, and the orchestrator
+   checks it with screenshots.
+7. Commit: `git add -A && git commit -m "<type>: <summary in English> (Txx)"`,
+   with `<type>` ∈ `feat`, `fix`, `refactor`, `docs`, `test`, `chore`, `perf`, `ci`.
+8. Answer with a **report, in French**:
+   - files created or modified;
+   - commands run and their result;
+   - deviations from the sheet, and why;
+   - what Florian must look at on screen;
    - questions.
 
-## Contexte limité : lis juste ce qu'il faut
+## Limited context: read just what you need
 
-Ton contexte fait environ 130 000 tokens. Quand il est plein, opencode le **compacte** : il le remplace par un
-résumé, et tu perds le détail de tout ce que tu as lu. Une session qui relit tout tourne en boucle (lecture,
-compaction, relecture…). En T09, cela a coûté une heure et trois compactions sans une ligne de code écrite.
+Your context is about 130,000 tokens. When it is full, opencode **compacts** it: it replaces it with a summary,
+and you lose the detail of everything you read. A session that rereads everything loops (read, compaction,
+reread…). In T09, this cost an hour and three compactions without a single line of code written.
 
-- **Une seule lecture de la fiche**, au début, **sans les blocs de « Tests du contrat »** (le script les écrit) :
-  `awk '/^## Tests du contrat/{s=1} /^## Étapes/{s=0} !s' tasks/Txx-*.md`. Un test se lit dans son fichier, et
-  seulement quand il échoue. Ensuite, relis seulement la section utile, par ses numéros
-  de ligne : `grep -nE '^#{2,4} ' tasks/Txx-*.md` donne l'index, puis lecture avec offset et limite.
-- **Documents** : seulement les sections citées dans « Lire avant » (`grep -nE '^#{1,3} ' docs/xx.md` pour les
-  trouver). Jamais un document entier « au cas où ».
-- **Code existant** : le strict nécessaire. Pour connaître les exports d'un fichier : `grep -n "export" <fichier>`.
-  Les composants de `src/components/ui/` ne se lisent jamais en entier.
-- **Tests du contrat** : écrits par le script (voir « Fiches contrat »). Ne les recopie pas à la main, ne les compare
-  pas à la fiche toi-même.
-- **Ne revérifie pas ce qui est acquis** : point de départ vert, tests identiques, version d'une dépendance.
-- **Réflexion courte, pas de plan global.** Un fichier = une lecture ciblée, une écriture, puis le suivant, dans
-  l'ordre des « Étapes » de la fiche.
-- **Valide par paliers.** Dès que la logique est écrite (types, stores, validation), lance `npm run typecheck` et les
-  tests unitaires concernés (`npx vitest run <dossier>`), avant d'attaquer l'interface.
-- **Après une compaction, ne repars pas de zéro** : `git status --short` montre ce qui est déjà écrit, l'index de la
-  fiche dit où reprendre. Passe directement au fichier suivant.
+- **One single read of the sheet**, at the start, **without the "contract tests" blocks** (the script writes them):
+  `awk '/^## (Tests du contrat|Contract tests)/{s=1} /^## (Étapes|Steps)/{s=0} !s' tasks/Txx-*.md`. A test is read
+  in its file, and only when it fails. Afterwards, reread only the useful section, by its line numbers:
+  `grep -nE '^#{2,4} ' tasks/Txx-*.md` gives the index, then read with offset and limit.
+- **Documents**: only the sections cited in "Lire avant" / "Read first" (`grep -nE '^#{1,3} ' docs/xx.md` to find
+  them). Never a whole document "just in case".
+- **Existing code**: the bare minimum. To know a file's exports: `grep -n "export" <file>`.
+  The components of `src/components/ui/` are never read in full.
+- **Contract tests**: written by the script (see "Contract sheets"). Do not copy them by hand, do not compare
+  them to the sheet yourself.
+- **Do not re-check what is settled**: green starting point, identical tests, a dependency's version.
+- **Short thinking, no global plan.** One file = one targeted read, one write, then the next, in the order of the
+  sheet's steps.
+- **Validate in stages.** As soon as the logic is written (types, stores, validation), run `npm run typecheck` and
+  the relevant unit tests (`npx vitest run <folder>`), before tackling the UI.
+- **After a compaction, do not start over**: `git status --short` shows what is already written, the sheet's index
+  tells where to resume. Go straight to the next file.
 
-## Fiches « contrat » (à partir du lot 2)
+## Contract sheets (from batch 2 on)
 
-Les fiches ne donnent plus le code : elles donnent les **types**, le **comportement attendu**, les **pièges**, et
-surtout les **tests**. C'est toi qui écris toute l'implémentation.
-- Les fichiers de test fournis dans une fiche sont **le contrat** :
-  - tu les crées avec `node scripts/contract-tests.mjs Txx`, jamais à la main ;
-  - `node scripts/contract-tests.mjs Txx --check` vérifie qu'ils sont identiques à la fiche (formatage ignoré) ;
-  - tu ne les modifies jamais, ne les supprimes jamais, et n'y ajoutes ni `.skip`, ni `.only`, ni `.todo` ;
-  - un avertissement de clippy ou de Biome **dans un test du contrat** ne se corrige pas dans le test : arrête-toi
-    et signale-le (seul le formatage par `npm run format` est permis) ;
-  - tu peux **ajouter** tes propres tests à côté.
-- Boucle de travail : écrire → `npm run review` → lire les échecs → corriger le **code** → recommencer.
-  Une fiche n'est pas livrée tant qu'un test du contrat échoue.
-- Un test du contrat te paraît faux ? Ne le touche pas : arrête-toi et explique pourquoi dans ton compte rendu.
-- Un scénario e2e qui échoue laisse une trace dans `test-results/`. Lis le message d'erreur (il dit quel élément
-  était introuvable ou invisible) plutôt que de deviner.
+The sheets no longer give the code: they give the **types**, the **expected behaviour**, the **pitfalls**, and
+above all the **tests**. You write the whole implementation.
+- The test files given in a sheet are **the contract**:
+  - you create them with `node scripts/contract-tests.mjs Txx`, never by hand;
+  - `node scripts/contract-tests.mjs Txx --check` checks they are identical to the sheet (formatting ignored);
+  - you never modify them, never delete them, and never add `.skip`, `.only` or `.todo` to them;
+  - a clippy or Biome warning **in a contract test** is not fixed in the test: stop and report it (only the
+    formatting by `npm run format` is allowed);
+  - you may **add** your own tests next to them.
+- Work loop: write → `npm run review` → read the failures → fix the **code** → repeat.
+  A sheet is not delivered while a contract test fails.
+- A contract test looks wrong to you? Do not touch it: stop and explain why in your report.
+- A failing e2e scenario leaves a trace in `test-results/`. Read the error message (it says which element was
+  missing or invisible) rather than guessing.
 
-## Ce que `npm run review` vérifie pour toi (tu n'as pas d'yeux : ces contrôles en tiennent lieu)
+## What `npm run review` checks for you (you have no eyes: these checks stand in for them)
 
-- **`npm run rules`** (dans `verify`) :
-  - `scripts/project-rules.mjs` : les règles que ni TypeScript, ni Biome, ni clippy ne voient. Chacune vient d'un
-    défaut réel : casts `as never` / `as any`, `<input>` brut au lieu du composant shadcn, `unwrap()` hors tests,
-    struct `…Request` dans une commande Tauri, commande absente d'`invoke_handler()`, fichier de plus de 400 lignes,
-    **module presque identique à un autre** (tu as réécrit ce qui existait), test désactivé, exception
-    `project-rules: allow` inconnue ou qui ne couvre rien, règles S1 à S13 ;
-  - `contract-tests.mjs --all` : les tests du contrat de **toutes** les fiches livrées sont intacts.
-  Une règle en rouge se corrige dans le code. Si elle est vraiment fausse pour **une** ligne, écris juste au-dessus
-  `// project-rules: allow <règle> — <raison>` (en JSX : `{/* … */}`). L'orchestrateur relit chaque exception :
-  n'en mets jamais une pour faire taire un vrai problème.
-- **`npm run test:ssh`** (dans `review` à partir de T17b) : démarre les serveurs SSH de test (podman, T16) puis lance
-  les tests d'intégration `src-tauri/tests/ssh_*.rs` (feature Cargo `test-env`). Podman absent ou conteneur qui ne
-  démarre pas : arrête-toi et donne le message exact, ne saute pas ces tests.
-- **Tous les e2e importent `test` et `expect` de `./support/test.ts`**, jamais de `@playwright/test` : un test
-  échoue alors si l'app écrit une erreur ou un avertissement dans la console (avertissements React compris).
-- **`expectSaneUi(page)`** (`e2e/support/sanity.ts`) : clé i18n brute affichée, page plus large que la fenêtre,
-  contrôle sans nom accessible, contrôles qui se chevauchent dans un dialogue, champ collé au bord d'un dialogue,
-  bouton court étiré sur toute la largeur d'un dialogue.
-  Dans tes propres scénarios e2e, appelle-le dès qu'un nouvel écran ou dialogue est ouvert.
+- **`npm run rules`** (in `verify`):
+  - `scripts/project-rules.mjs`: the rules that neither TypeScript, nor Biome, nor clippy see. Each one comes from a
+    real defect: `as never` / `as any` casts, raw `<input>` instead of the shadcn component, `unwrap()` outside
+    tests, `…Request` struct in a Tauri command, command missing from `invoke_handler()`, file over 400 lines,
+    **module nearly identical to another** (you rewrote what existed), disabled test, `project-rules: allow`
+    exception unknown or covering nothing, rules S1 to S13;
+  - `contract-tests.mjs --all`: the contract tests of **every** delivered sheet are intact.
+  A rule in red is fixed in the code. If it is really wrong for **one** line, write right above it
+  `// project-rules: allow <rule> — <reason>` (in JSX: `{/* … */}`). The orchestrator reviews every exception:
+  never use one to silence a real problem.
+- **`npm run test:ssh`** (in `review` from T17b on): starts the test SSH servers (podman, T16) then runs the
+  integration tests `src-tauri/tests/ssh_*.rs` (Cargo feature `test-env`). Podman missing or a container that does
+  not start: stop and give the exact message, do not skip these tests.
+- **Every e2e imports `test` and `expect` from `./support/test.ts`**, never from `@playwright/test`: a test then fails
+  if the app writes an error or a warning to the console (React warnings included).
+- **`expectSaneUi(page)`** (`e2e/support/sanity.ts`): raw i18n key displayed, page wider than the window,
+  control without an accessible name, overlapping controls in a dialog, field stuck to a dialog's edge,
+  short button stretched across a dialog's whole width.
+  In your own e2e scenarios, call it as soon as a new screen or dialog is open.
 
-## Réutiliser avant d'écrire
+## Reuse before writing
 
-Chaque fiche a une section **« À réutiliser »** : ces fonctions et composants existent, sers-t'en. Avant de créer un
-helper ou un composant qu'elle ne cite pas, cherche s'il existe :
-`grep -rn "export function\|export const" src/features src/lib src/components | grep -i <mot>`.
-Deux modules presque identiques font échouer `npm run rules`.
+Every sheet has a **"À réutiliser" / "Reuse"** section: those functions and components exist, use them. Before
+creating a helper or a component it does not cite, search whether it exists:
+`grep -rn "export function\|export const" src/features src/lib src/components | grep -i <word>`.
+Two nearly identical modules make `npm run rules` fail.
 
-## Quand ça bloque
+## When it gets stuck
 
-- **3 tentatives ratées sur la même erreur → STOP.** Décris le blocage avec le message d'erreur exact et ce que tu
-  as essayé.
-- Contournements **interdits** pour « faire passer » :
-  - `any`, `as unknown as`, `// @ts-ignore`, `// biome-ignore` ;
-  - `#[allow(...)]`, `unwrap()` ou `expect()` pour faire taire une erreur ;
-  - supprimer ou affaiblir un test ;
-  - baisser une version, ajouter une dépendance.
-- Si la fiche contredit le code existant ou un document : signale-le. Ne modifie ni la fiche ni les documents
-  (sauf les cases à cocher et le statut).
-- Jamais de `sudo`. S'il manque un paquet système, arrête-toi et donne la commande à lancer à Florian.
-- **Tu restes dans le dépôt** : aucun `cd`, aucune lecture ni écriture hors de lui, `/tmp` compris. opencode les
-  refuse (`Permission denied: external_directory`) : ne cherche pas à contourner ce refus. Pour un essai jetable :
-  `node --input-type=module -e '…'` depuis la racine (les paquets du projet se résolvent), ou un fichier dans le
-  dépôt, supprimé avant le commit.
+- **3 failed attempts on the same error → STOP.** Describe the blocker with the exact error message and what you
+  tried.
+- **Forbidden** workarounds to "make it pass":
+  - `any`, `as unknown as`, `// @ts-ignore`, `// biome-ignore`;
+  - `#[allow(...)]`, `unwrap()` or `expect()` to silence an error;
+  - deleting or weakening a test;
+  - downgrading a version, adding a dependency.
+- If the sheet contradicts the existing code or a document: report it. Modify neither the sheet nor the documents
+  (except the checkboxes and the status).
+- Never `sudo`. If a system package is missing, stop and give Florian the command to run.
+- **You stay inside the repository**: no `cd`, no read or write outside it, `/tmp` included. opencode refuses them
+  (`Permission denied: external_directory`): do not try to get around that refusal. For a throwaway experiment:
+  `node --input-type=module -e '…'` from the root (the project's packages resolve), or a file in the repository,
+  deleted before the commit.
 
-## Stack figée (versions vérifiées le 2026-09-26, détail dans `docs/01-architecture.md` §2)
+## Frozen stack (versions checked on 2026-09-26, details in `docs/01-architecture.md` §2)
 
 Tauri 2.12 · React 19 · TypeScript 6 · Vite 8 · Tailwind CSS 4 · shadcn CLI 4 (style `radix-nova`) · zustand 5 ·
 motion 13 · xterm.js 6 · zod 4 · react-hook-form 7 · i18next 26 · Biome 2 · Vitest 5 ·
-Rust édition 2024 · tokio · tokio-util 0.7 · russh 0.63 · russh-sftp 3 · oo7 0.6 · ts-rs 12 · thiserror 2 ·
-plugins Tauri `opener` et `clipboard-manager` (T20).
+Rust edition 2024 · tokio · tokio-util 0.7 · russh 0.63 · russh-sftp 3 · oo7 0.6 · ts-rs 12 · thiserror 2 ·
+Tauri plugins `opener` and `clipboard-manager` (T20).
 
-## Pièges connus : tes réflexes datent peut-être d'une ancienne version
+## Known pitfalls: your reflexes may come from an older version
 
-| Sujet | ✅ Correct ici | ❌ Obsolète, ne pas écrire |
+| Topic | ✅ Correct here | ❌ Obsolete, do not write |
 |---|---|---|
 | Tauri JS | `import { invoke, Channel, isTauri } from "@tauri-apps/api/core"` | `@tauri-apps/api/tauri` |
-| Tauri permissions | `src-tauri/capabilities/default.json` | `allowlist` dans `tauri.conf.json` |
+| Tauri permissions | `src-tauri/capabilities/default.json` | `allowlist` in `tauri.conf.json` |
 | Tauri Rust | `use tauri::Manager;` + `app.path().app_config_dir()` | `tauri::api::path::*` |
-| Tailwind | tout dans `src/index.css` : `@import "tailwindcss";`, `@theme`, `@utility` | `tailwind.config.js`, `@tailwind base;` |
-| shadcn | `CI=1 npx shadcn add <nom> -y </dev/null` (version locale, installée en T02) | écrire un composant `ui/` à la main |
-| `cn()` | `import { cn } from "@/lib/utils"` (réexporte le paquet `cn`) | installer `clsx` ou `tailwind-merge` |
-| Radix | paquet unique `radix-ui` | `@radix-ui/react-*` |
-| React 19 | `ref` est une prop normale | `forwardRef`, `React.FC`, `defaultProps` |
-| TypeScript 6 | alias `@/` via `paths` seul | `baseUrl` (erreur TS5101) |
+| Tailwind | everything in `src/index.css`: `@import "tailwindcss";`, `@theme`, `@utility` | `tailwind.config.js`, `@tailwind base;` |
+| shadcn | `CI=1 npx shadcn add <name> -y </dev/null` (local version, installed in T02) | writing a `ui/` component by hand |
+| `cn()` | `import { cn } from "@/lib/utils"` (re-exports the `cn` package) | installing `clsx` or `tailwind-merge` |
+| Radix | single package `radix-ui` | `@radix-ui/react-*` |
+| React 19 | `ref` is a normal prop | `forwardRef`, `React.FC`, `defaultProps` |
+| TypeScript 6 | `@/` alias through `paths` alone | `baseUrl` (error TS5101) |
 | Zod 4 | `z.email()`, `z.ipv4()`, `{ error: "..." }` | `z.string().email()`, `{ message: "..." }` |
 | motion | `import { motion, AnimatePresence } from "motion/react"` | `framer-motion` |
 | xterm.js | `@xterm/xterm`, `@xterm/addon-fit`… | `xterm`, `xterm-addon-fit` |
-| russh | `russh::keys::*` (clés, known_hosts, agent) | crate `russh-keys` |
+| russh | `russh::keys::*` (keys, known_hosts, agent) | crate `russh-keys` |
 | Lint / format | Biome (`npm run check`) | ESLint, Prettier, oxlint |
-| Enfant d'un `asChild` (Radix) | le composant accepte `ComponentProps<"button">` et **propage** le reste des props (`{...props}`) : c'est par là que passent `onContextMenu`, `ref`… | un composant qui ne garde que ses props à lui (le menu ne s'ouvre jamais) |
-| Toasts | `toast(t("cle"))` ou un helper qui appelle `i18n.t(...)` | `toast("cle")` (affiche la clé brute) |
-| Utilitaire CSS maison (`@utility`) | une variante dédiée (ex. `bg-brand-soft`) | un modificateur d'opacité (`bg-brand-gradient/10` ne produit rien) |
-| Radix `Select` | une valeur sentinelle (`"__none__"`) pour « aucun » | `<SelectItem value="">` (plante à l'ouverture) |
-| Sélecteur zustand | sélectionner la donnée brute, dériver avec `useMemo` (ou `useShallow`) | `useStore((s) => s.list.filter(…))` (nouveau tableau à chaque rendu → boucle infinie) |
-| zod 4 | `{ error: "code" }` dans un schéma, `ctx.addIssue({ code: "custom", message, path })` dans `superRefine` | `{ message: "…" }` dans un schéma, `z.string().nonempty()` |
-| Formulaire react-hook-form | ne rendre les champs qu'une fois le `reset` fait pour la cible ouverte (ou des `defaultValues` complètes) | des champs rendus avec des valeurs `undefined`, puis remplis par un `useEffect` (avertissement « uncontrolled → controlled ») |
-| Carte cliquable qui contient un radio | `has-checked:` (input natif) ou `has-[[data-state=checked]]:` (Radix) **sur la carte** | `peer-checked:` sur le parent (ne vise que les frères qui suivent le `peer`) |
-| Texte dans un `<button>` | `text-left` sur le libellé (`flex-1 truncate text-left`) | compter sur le `text-left` d'un parent (le bouton recentre) |
-| Champs propres à un protocole | les conditionner à `protocol` (`useWatch`) : une connexion SSH n'affiche aucun réglage RDP, et inversement | tout afficher dans l'onglet |
-| Sous-composant (Biome `noNestedComponentDefinitions` le refuse) | déclaré au niveau du module (`function Row(props)` hors du composant parent), ou appelé comme une fonction (`{cell(x)}`) | `function Row()` écrit **dans** le corps d'un composant puis rendu en `<Row />` : nouveau type à chaque rendu, React le démonte et le remonte (une case perd le focus à chaque clic) |
-| Largeur d'un dialogue shadcn | surcharger le plafond au même palier : `className="w-[640px] sm:max-w-[640px]"` | `w-[640px]` seul : `DialogContent` garde `sm:max-w-sm` (384 px) |
-| `Button` dans une colonne `flex-col` | `className="self-end"` (ou `self-start`) sur le bouton | le laisser s'étirer sur toute la largeur |
-| Carte entièrement cliquable (lien étiré) | la carte en `relative`, le `<button>` **sans** `relative`, `after:absolute after:inset-0` ; les actions au-dessus en `z-10`, sur une ligne, et ce qu'elles recouvrent est masqué au survol | un `<button relative>` (le pseudo-élément ne couvre que le bouton, pas le padding de la carte) ; des actions empilées sur une pastille |
-| `Tooltip` / `Popover` en `asChild` sur une case, un interrupteur, un onglet | ne pas les combiner : l'`aria-label` suffit | `<TooltipTrigger asChild><Checkbox/></TooltipTrigger>` : le `data-state` du tooltip (`closed`) écrase celui du contrôle |
-| `Channel` de Tauri côté JS | construit **seulement** dans `src/lib/ipc.ts`, et seulement dans Tauri : le mock reçoit les fonctions de rappel | `new Channel()` dans un composant ou un test (son constructeur plante hors de Tauri) |
-| Tests SSH contre podman | `src-tauri/tests/ssh_*.rs` avec `#![cfg(feature = "test-env")]`, lancés par `npm run test:ssh` | `#[ignore]`, ou un test qui « passe » quand les conteneurs sont absents |
-| Arguments d'une commande Tauri | un paramètre Rust par clé JSON envoyée par `ipc.ts` (`id: Uuid, input: ConnectionInput` pour `{ id, input }`), et une ligne dans `src-tauri/src/commands/ipc_tests.rs` qui l'appelle avec ces clés | une struct `req: XRequest` (Tauri attend alors `{ req: { … } }` : toutes les modifications échouaient dans la vraie app, le mock le cachait) |
+| Child of an `asChild` (Radix) | the component accepts `ComponentProps<"button">` and **forwards** the remaining props (`{...props}`): that is how `onContextMenu`, `ref`… get through | a component that keeps only its own props (the menu never opens) |
+| Toasts | `toast(t("key"))` or a helper that calls `i18n.t(...)` | `toast("key")` (shows the raw key) |
+| Home-made CSS utility (`@utility`) | a dedicated variant (e.g. `bg-brand-soft`) | an opacity modifier (`bg-brand-gradient/10` produces nothing) |
+| Radix `Select` | a sentinel value (`"__none__"`) for "none" | `<SelectItem value="">` (crashes on open) |
+| zustand selector | select the raw data, derive with `useMemo` (or `useShallow`) | `useStore((s) => s.list.filter(…))` (new array on every render → infinite loop) |
+| zod 4 | `{ error: "code" }` in a schema, `ctx.addIssue({ code: "custom", message, path })` in `superRefine` | `{ message: "…" }` in a schema, `z.string().nonempty()` |
+| react-hook-form form | render the fields only once the `reset` is done for the open target (or complete `defaultValues`) | fields rendered with `undefined` values, then filled by a `useEffect` ("uncontrolled → controlled" warning) |
+| Clickable card containing a radio | `has-checked:` (native input) or `has-[[data-state=checked]]:` (Radix) **on the card** | `peer-checked:` on the parent (only targets the siblings that follow the `peer`) |
+| Text in a `<button>` | `text-left` on the label (`flex-1 truncate text-left`) | relying on a parent's `text-left` (the button re-centres) |
+| Protocol-specific fields | make them depend on `protocol` (`useWatch`): an SSH connection shows no RDP setting, and vice versa | showing everything in the tab |
+| Subcomponent (Biome `noNestedComponentDefinitions` refuses it) | declared at module level (`function Row(props)` outside the parent component), or called as a function (`{cell(x)}`) | `function Row()` written **inside** a component's body then rendered as `<Row />`: new type on every render, React unmounts and remounts it (a field loses focus on every click) |
+| Width of a shadcn dialog | override the cap at the same breakpoint: `className="w-[640px] sm:max-w-[640px]"` | `w-[640px]` alone: `DialogContent` keeps `sm:max-w-sm` (384 px) |
+| `Button` in a `flex-col` column | `className="self-end"` (or `self-start`) on the button | letting it stretch across the whole width |
+| Fully clickable card (stretched link) | the card `relative`, the `<button>` **without** `relative`, `after:absolute after:inset-0`; the actions on top in `z-10`, on one line, and what they cover is hidden on hover | a `<button relative>` (the pseudo-element only covers the button, not the card's padding); actions stacked on a badge |
+| `Tooltip` / `Popover` as `asChild` on a checkbox, a switch, a tab | do not combine them: the `aria-label` is enough | `<TooltipTrigger asChild><Checkbox/></TooltipTrigger>`: the tooltip's `data-state` (`closed`) overrides the control's |
+| Tauri `Channel` on the JS side | built **only** in `src/lib/ipc.ts`, and only inside Tauri: the mock receives the callback functions | `new Channel()` in a component or a test (its constructor crashes outside Tauri) |
+| SSH tests against podman | `src-tauri/tests/ssh_*.rs` with `#![cfg(feature = "test-env")]`, run by `npm run test:ssh` | `#[ignore]`, or a test that "passes" when the containers are missing |
+| Arguments of a Tauri command | one Rust parameter per JSON key sent by `ipc.ts` (`id: Uuid, input: ConnectionInput` for `{ id, input }`), and a line in `src-tauri/src/commands/ipc_tests.rs` calling it with those keys | a `req: XRequest` struct (Tauri then expects `{ req: { … } }`: every edit failed in the real app, the mock hid it) |
 
-## Règles de code
+## Code rules
 
-- **Anglais** pour le code, les identifiants, les commentaires et les commits.
-- **Aucun texte d'interface en dur** : toujours `t("domaine.cle")`, avec la clé ajoutée dans `src/i18n/locales/en.json`
-  **et** `fr.json` (à partir de T03).
-- Taille : fichiers ≤ 400 lignes (800 absolu), fonctions ≤ 50 lignes, imbrication ≤ 4 niveaux.
-- **Immuabilité** : on ne mute jamais un objet reçu, on construit une copie (`{ ...obj, champ }`, `map`, `filter`).
-  Côté Rust, l'état partagé est remplacé par une nouvelle valeur, pas modifié en place.
-- **Erreurs** :
-  - Rust : toute commande renvoie `Result<T, AppError>` ; `unwrap()` et `expect()` seulement dans les tests.
-  - TS : tout appel `ipc.*` est dans un `try/catch` qui affiche un toast traduit (`lib/errors.ts`).
-- **Frontières** :
-  - `invoke()` n'apparaît **que** dans `src/lib/ipc.ts`, et `listen()` que dans `src/lib/events.ts` ;
-  - chaque commande ajoutée à `ipc.ts` l'est aussi à `ipc-mock.ts` ;
-  - les types partagés viennent de `src/bindings/` (générés) : jamais de type dupliqué à la main.
-- Fichiers générés, **ne jamais éditer** : `src/bindings/**`. Composants `src/components/ui/**` : générés par shadcn,
-  retouches seulement si une fiche le demande.
-- **Styles** : uniquement les classes des tokens (`docs/03-design.md`). Aucune couleur en hexadécimal ni `oklch()`
-  dans un composant.
-- **Sécurité** : `docs/06-securite.md` est bloquant. En particulier : aucun secret dans un fichier, un log, un message
-  d'erreur ou un argument de processus, et le frontend ne relit jamais un secret enregistré.
-- Pas de `console.log`, `println!` ou `dbg!` laissés dans le code. Journaux côté Rust : `log::info!` / `log::warn!`…
+- **English** for code, identifiers, comments and commits.
+- **No hard-coded UI text**: always `t("domain.key")`, with the key added to `src/i18n/locales/en.json`
+  **and** `fr.json` (from T03 on).
+- Size: files ≤ 400 lines (800 absolute), functions ≤ 50 lines, nesting ≤ 4 levels.
+- **Immutability**: never mutate a received object, build a copy (`{ ...obj, field }`, `map`, `filter`).
+  On the Rust side, shared state is replaced by a new value, not modified in place.
+- **Errors**:
+  - Rust: every command returns `Result<T, AppError>`; `unwrap()` and `expect()` only in tests.
+  - TS: every `ipc.*` call is inside a `try/catch` that shows a translated toast (`lib/errors.ts`).
+- **Boundaries**:
+  - `invoke()` appears **only** in `src/lib/ipc.ts`, and `listen()` only in `src/lib/events.ts`;
+  - every command added to `ipc.ts` is also added to `ipc-mock.ts`;
+  - shared types come from `src/bindings/` (generated): never a type duplicated by hand.
+- Generated files, **never edit**: `src/bindings/**`. Components `src/components/ui/**`: generated by shadcn,
+  touch-ups only when a sheet asks for them.
+- **Styles**: only the token classes (`docs/03-design.md`). No hexadecimal colour nor `oklch()` in a component.
+- **Security**: `docs/06-securite.md` is blocking. In particular: no secret in a file, a log, an error message or a
+  process argument, and the frontend never reads back a stored secret.
+- No `console.log`, `println!` or `dbg!` left in the code. Rust-side logs: `log::info!` / `log::warn!`…
 
-## Commandes utiles
+## Useful commands
 
-`npm run dev` (UI seule dans le navigateur, IPC simulé) · `npm run tauri dev` (app complète) ·
-`npm run verify` (types, lint, tests, Rust) · `npm run test:ssh` (SSH contre podman) · `npm run e2e` (scénarios
-Playwright) · `npm run review` (les trois) · `npm run bindings` (types TS depuis Rust) · `cd src-tauri && cargo check` (rapide) ·
-`node scripts/contract-tests.mjs Txx` (écrit les tests du contrat) · `node scripts/contract-tests.mjs Txx --check`
-(vérifie qu'ils n'ont pas bougé).
+`npm run dev` (UI only in the browser, simulated IPC) · `npm run tauri dev` (full app) ·
+`npm run verify` (types, lint, tests, Rust) · `npm run test:ssh` (SSH against podman) · `npm run e2e` (Playwright
+scenarios) · `npm run review` (all three) · `npm run bindings` (TS types from Rust) · `cd src-tauri && cargo check` (fast) ·
+`node scripts/contract-tests.mjs Txx` (writes the contract tests) · `node scripts/contract-tests.mjs Txx --check`
+(checks they have not moved).
 
-## Carte des documents
+## Map of the documents (in French for now)
 
-| Document | Quand le lire |
+| Document | When to read it |
 |---|---|
-| `docs/00-vision.md` | pour comprendre le produit |
-| `docs/01-architecture.md` | toute fiche Rust ou IPC |
-| `docs/02-decisions.md` | avant de vouloir « faire autrement » |
-| `docs/03-design.md` | toute fiche d'interface |
-| `docs/04-ecrans.md` | la section de l'écran concerné |
-| `docs/05-modele-donnees.md` | toute fiche qui touche aux types |
-| `docs/06-securite.md` | toute fiche qui touche aux secrets, au réseau, aux fichiers, aux processus |
-| `docs/07-dev.md` | installation, scripts, dépannage |
-| `tasks/README.md` | plan, dépendances, statuts |
+| `docs/00-vision.md` | to understand the product |
+| `docs/01-architecture.md` | any Rust or IPC sheet |
+| `docs/02-decisions.md` | before wanting to "do it differently" |
+| `docs/03-design.md` | any UI sheet |
+| `docs/04-ecrans.md` | the section of the screen involved |
+| `docs/05-modele-donnees.md` | any sheet touching the types |
+| `docs/06-securite.md` | any sheet touching secrets, the network, files, processes |
+| `docs/07-dev.md` | install, scripts, troubleshooting |
+| `tasks/README.md` | plan, dependencies, statuses |
 
 ## Agent skills
 
 ### Issue tracker
 
-Les tickets sont les fiches `tasks/Txx-*.md`, statut dans `tasks/README.md`. See `docs/agents/issue-tracker.md`.
+The tickets are the sheets `tasks/Txx-*.md`, status in `tasks/README.md`. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
-Seuls `needs-triage` (`à écrire`) et `ready-for-agent` (`prête`) sont mappés ; les autres rôles ne sont pas utilisés. See `docs/agents/triage-labels.md`.
+Only `needs-triage` (`à écrire`) and `ready-for-agent` (`prête`) are mapped; the other roles are not used. See `docs/agents/triage-labels.md`.
 
 ### Domain docs
 
-Single-context : `CONTEXT.md` (créé au besoin) + décisions dans `docs/02-decisions.md`. See `docs/agents/domain.md`.
+Single-context: `CONTEXT.md` (created when needed) + decisions in `docs/02-decisions.md`. See `docs/agents/domain.md`.
