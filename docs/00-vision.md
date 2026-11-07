@@ -9,9 +9,9 @@ It's the tool you open in the morning and keep open all day.
 
 The app is public. It targets anyone who regularly connects to remote machines:
 
-- **Sys admin / homelab** : 10 to 200 machines, bastions, machines you wake over the network.
-- **Dev** : a few servers, files to push over SFTP, existing `~/.ssh/config` configs.
-- **Support / MSP** : Windows machines in RDP, often behind an SSH bastion.
+- **Sys admin / homelab**: 10 to 200 machines, bastions, machines you wake over the network.
+- **Dev**: a few servers, files to push over SFTP, existing `~/.ssh/config` configs.
+- **Support / MSP**: Windows machines in RDP, often behind an SSH bastion.
 
 It must appeal to a Termius or Tabby user. It must also reassure a Remmina user:
 what's happening is clearly visible, and secrets are left lying around nowhere.
@@ -37,7 +37,7 @@ what's happening is clearly visible, and secrets are left lying around nowhere.
 | Bastion | Jump via another saved SSH connection, chainable (4 hops max) |
 | SFTP | Remote file explorer: navigation, create / rename / delete, transfers with progress, drag and drop |
 | RDP | Launching FreeRDP 3 in its own window, driven by the app (credentials injected without leak, resolution, clipboard, audio, folder sharing), including via an SSH bastion |
-| Wake-on-LAN | « Réveiller » button, automatic wake before connection then waiting for the machine to respond |
+| Wake-on-LAN | “Réveiller” button, automatic wake before connection then waiting for the machine to respond |
 | Secrets | Passwords and passphrases in the system keyring (Secret Service: KWallet, GNOME Keyring…) |
 | Import | Import of `~/.ssh/config` with preview and selection |
 | Comfort | Command palette, quick connection `user@host:port`, status dots for availability, light / dark / system themes |
@@ -51,7 +51,7 @@ what's happening is clearly visible, and secrets are left lying around nowhere.
 - VNC, Telnet, Mosh, serial port.
 - Cloud sync, accounts, team sharing.
 - Local terminal (shell of the machine), shared screen (split panes).
-- Tunnels / port redirections **managed by the user** (the engine exists for RDP via bastion ;
+- Tunnels / port redirections **managed by the user** (the engine exists for RDP via bastion;
   the dedicated interface will come in v2).
 - Windows and macOS. Tauri would allow it later, but we don't care about it in v1.
 

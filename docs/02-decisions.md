@@ -1,7 +1,7 @@
 # 02 — Architecture decisions
 
 Each decision is **final**. The code agent does not question it.
-If he thinks a decision is blocking, he flags it in his report, without working around it.
+If it thinks a decision is blocking, it flags it in its report, without working around it.
 
 ---
 
@@ -10,7 +10,7 @@ If he thinks a decision is blocking, he flags it in his report, without working 
 **Decision.** Tauri 2 (WebKitGTK 4.1) with a Rust backend and a React interface.
 
 **Why.**
-- Total design freedom : the app looks the same under KDE, GNOME and the rest.
+- Total design freedom: the app looks the same under KDE, GNOME and the rest.
 - Rust handles the network and secrets with mature libraries (russh, oo7).
 - Light package (no embedded Chromium, unlike Electron).
 - Web + TypeScript is the area where a local code model is most reliable.
@@ -22,25 +22,25 @@ If he thinks a decision is blocking, he flags it in his report, without working 
 - Python (rejected by Florian).
 
 **Consequence.** WebKitGTK is not Chromium. We test the UI in the real Tauri window, not only in Firefox.
-On some NVIDIA GPUs, WebKitGTK displays a white window : the `WEBKIT_DISABLE_DMABUF_RENDERER=1` variable is documented in the README (T39).
+On some NVIDIA GPUs, WebKitGTK displays a white window: the `WEBKIT_DISABLE_DMABUF_RENDERER=1` variable is documented in the README (T39).
 
 ## D02 — React 19 + shadcn/ui (style `radix-nova`, Radix primitives)
 
-**Why.** It's the most represented ecosystem in the training of models. shadcn provides accessible and beautiful components, copied into the repository, therefore modifiable. Radix rather than Base UI : the models write `asChild` by reflex, which breaks with Base UI.
+**Why.** It's the most represented ecosystem in the training of models. shadcn provides accessible and beautiful components, copied into the repository, therefore modifiable. Radix rather than Base UI: the models write `asChild` by reflex, which breaks with Base UI.
 
 **Rejected.** Svelte 5 (runes confusion / Svelte 4 among the models), SolidJS (little training data).
 
 ## D03 — Native SSH with russh, without the `ssh` binary
 
 **Why.**
-- Complete control : visible steps, prompts in the UI, password injected from the keyring.
+- Complete control: visible steps, prompts in the UI, password injected from the keyring.
 - SFTP on the same stack.
 - The jump is done via `direct-tcpip`.
 - No need for `flatpak-spawn --host` in Flatpak.
 
 **Assumed trade-off.** No `ProxyCommand`, no `ControlMaster`, no GSSAPI/Kerberos, no FIDO keys (`sk-*`) in v1. The import of `~/.ssh/config` flags these options as ignored instead of omitting them.
 
-## D04 — RDP : FreeRDP 3 in its own window in v1
+## D04 — RDP: FreeRDP 3 in its own window in v1
 
 **Why.** Displaying the remote desktop *in* the app means integrating FreeRDP (C) or IronRDP (Rust), decoding and displaying a video stream, and handling keyboard, mouse and clipboard. It's the riskiest part of the project, out of reach of a local model.
 
@@ -66,7 +66,7 @@ The SDL client displays its own dialogs (certificate, errors), which is fine.
 **Why.** ts-rs 12 is stable. tauri-specta is at `2.0.0-rc.25` and its API changes from one RC to the next.
 The `invoke` wrappers are written by hand in `lib/ipc.ts`, typed by the generated bindings.
 
-**Mandatory setting** (`src-tauri/.cargo/config.toml`) :
+**Mandatory setting** (`src-tauri/.cargo/config.toml`):
 - `TS_RS_EXPORT_DIR = ../src/bindings` ;
 - `TS_RS_LARGE_INT = "number"`, else the `i64` become `bigint`s, which JSON does not produce.
 
@@ -96,13 +96,13 @@ The `invoke` wrappers are written by hand in `lib/ipc.ts`, typed by the generate
 
 **Why.** A custom title bar under Linux requires re-implementing moving, resizing by the edges, menus and double-click, with differences between KDE and GNOME under Wayland.
 v1 keeps the native bar and refines the internal toolbar. A custom bar is an option (T35), with automatic return to native decorations.
-T35 files it under Settings › Appearance › Title bar (default : System) ; the top bar then becomes the title bar, and `TUNL_TITLEBAR=native` forces the system bar regardless of what the setting says.
+T35 files it under Settings › Appearance › Title bar (default: System); the top bar then becomes the title bar, and `TUNL_TITLEBAR=native` forces the system bar regardless of what the setting says.
 
 ## D14 — Identifier and name
 
-- GitHub repository : **`Fleorens/TunL`** (confirmed by Florian on 2026-09-26) → `https://github.com/Fleorens/TunL`.
-- App identifier (Tauri, Flatpak, D-Bus) : `io.github.fleorens.TunL`, derived from the repository (Flathub requirement).
-- Displayed name : **TunL**. Binary and package : `tunl`.
+- GitHub repository: **`Fleorens/TunL`** (confirmed by Florian on 2026-09-26) → `https://github.com/Fleorens/TunL`.
+- App identifier (Tauri, Flatpak, D-Bus): `io.github.fleorens.TunL`, derived from the repository (Flathub requirement).
+- Displayed name: **TunL**. Binary and package: `tunl`.
 
 ## D15 — License
 
@@ -117,5 +117,5 @@ The `opener` and `clipboard-manager` plugins added in T20 require it (`@tauri-ap
 ## D17 — An edited remote file is rewritten in place
 
 Adopted on 2026-10-30, when writing T57. On every local save, the remote file is opened for writing with truncation and rewritten, after verifying that its size and date have not changed since the last read.
-No `.part` renamed over it : in SFTP v3, OpenSSH refuses a `rename` to an existing file (it would need the `posix-rename@openssh.com` extension, which russh-sftp does not expose), and deleting then replacing the file would lose its permissions, its owner, its hard links and its SELinux context (a configuration file at `0600` would end up at `0644`).
-The cost : a cut mid-write leaves a truncated file on the server. The local copy stays intact, and the next save resends the whole file.
+No `.part` renamed over it: in SFTP v3, OpenSSH refuses a `rename` to an existing file (it would need the `posix-rename@openssh.com` extension, which russh-sftp does not expose), and deleting then replacing the file would lose its permissions, its owner, its hard links and its SELinux context (a configuration file at `0600` would end up at `0644`).
+The cost: a cut mid-write leaves a truncated file on the server. The local copy stays intact, and the next save resends the whole file.
