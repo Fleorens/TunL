@@ -1,66 +1,66 @@
-# Revue globale — TunL v0.1.0 (2026-10-27)
+# Global review — TunL v0.1.0 (2026-10-27)
 
-Revue de toute l'application après la publication de la v0.1.0 : interface, ergonomie, code, défauts, performances.
-La sécurité déjà couverte par `docs/08-revue-securite.md` et les défauts figés aux revues de lots
-(`e2e/review-lot*.spec.ts`, `src-tauri/src/model/review_*_tests.rs`) n'ont pas été repris.
+Review of the whole application after the release of v0.1.0: interface, ergonomics, code, defects, performance.
+Security already covered by `docs/08-revue-securite.md` and the defects frozen at the batch reviews
+(`e2e/review-lot*.spec.ts`, `src-tauri/src/model/review_*_tests.rs`) were not re-taken.
 
-## Méthode
+## Method
 
-- Point de départ vert : `npm run verify` (458 tests Vitest, 324 tests Rust, 1 ignoré : `keyring_round_trip`).
-- Lecture du backend Rust (SSH, bastions, tunnel, SFTP, transferts, RDP, sondes, WoL, store, commandes) et du front
-  (sessions, terminal, barre latérale, SFTP, éditeur, palette, invites, réglages).
-- Captures du mock (Playwright, Chromium) : 40 écrans en sombre et en anglais (1280 × 800), une sélection en clair et
-  en français, et en 960 × 600. Aucune erreur ni avertissement dans la console.
-- **Constaté** : vu sur une capture, ou reproduit dans le mock. **Supposé** : déduit de la lecture du code, avec ce qui
-  le fonde ; la fiche le confirme par un test du contrat qui échoue aujourd'hui. **Reproduit (test rouge)** : le
-  test du contrat de la fiche a été lancé sur le code du 2026-10-27 et échoue pour cette raison-là. Tous les tests
-  e2e et Vitest du lot 7 échouent aujourd'hui (sauf les deux gardes de non-régression) ; les tests Rust attendent
-  des API que leur fiche crée, sauf `ssh_upload_race.rs`, qui compile et passe clippy sur le code actuel.
+- Green starting point: `npm run verify` (458 Vitest tests, 324 Rust tests, 1 ignored: `keyring_round_trip`).
+- Reading of the Rust backend (SSH, bastions, tunnel, SFTP, transfers, RDP, probes, WoL, store, commands) and the front
+  (sessions, terminal, sidebar, SFTP, editor, palette, prompts, settings).
+- Captures of the mock (Playwright, Chromium): 40 screens in dark and in English (1280 × 800), a selection in light and
+  in French, and in 960 × 600. No error nor warning in the console.
+- **Observed** : seen on a capture, or reproduced in the mock. **Assumed** : deduced from reading the code, with what
+  grounds it; the sheet confirms it with a contract test that fails today. **Reproduced (red test)** : the
+  sheet's contract test was run on the code of 2026-10-27 and fails for this reason only. All the batch 7 e2e and Vitest
+  tests fail today (except the two non-regression guards); the Rust tests wait for APIs that their sheet creates, except
+  `ssh_upload_race.rs`, which compiles and passes clippy on the current code.
 
-## Constats retenus
+## Retained findings
 
-| # | Domaine | Constat | État | Fiche |
+| # | Domain | Finding | Status | Sheet |
 |---|---|---|---|---|
-| 1 | Barre latérale | La liste ne défile pas d'elle-même : tout le panneau défile, le filtre sort de l'écran, le pied reste sous la fenêtre | constaté | T43 |
-| 2 | Barre latérale | Ouvrir le premier onglet insère « Récents » en haut : la liste saute de ~200 px | constaté | T43 |
-| 3 | Barre latérale | Un groupe replié se rouvre après une recherche | reproduit (test rouge) | T43 |
-| 4 | Éditeur | Double-clic sur « Enregistrer » → deux connexions identiques | constaté (mock) | T44 |
-| 5 | Éditeur | Focus initial sur « SSH » au lieu du champ Nom ; grands vides entre les champs | constaté | T44 |
-| 6 | Éditeur RDP | « Plusieurs écrans » actif hors plein écran, sans effet | constaté | T44 |
-| 7 | Sessions | Carte d'erreur sans étape échouée, sans aide, sans « Fermer » | constaté | T45 |
-| 8 | Sessions | Question (mot de passe, clé) restée affichée après l'abandon du backend (5 min) | supposé | T45 |
-| 9 | RDP | Carte de fin sans « Modifier la connexion » après un refus d'authentification | constaté | T45 |
-| 10 | SFTP | La fin d'un envoi ramène l'explorateur au dossier de départ | reproduit (test rouge) | T46 |
-| 11 | SFTP | Aucun retour visuel pendant le comptage et la suppression | supposé | T46 |
-| 12 | SFTP | Deux envois du même nom en même temps corrompent le fichier (`.part` tronqué) | supposé | T47 |
-| 13 | SFTP | Un dossier glissé échoue avec une erreur obscure, après un `.part` vide créé | supposé | T47 |
-| 14 | SFTP | Comptage et suppression : un aller-retour réseau par entrée | supposé | T47 |
-| 15 | SFTP | Un lien symbolique vers un fichier ne peut pas être téléchargé | supposé | T48 |
-| 16 | SSH | Un port qui accepte TCP sans parler SSH bloque l'onglet sans fin | supposé | T49 |
-| 17 | Tunnel | Erreur d'`accept` → boucle à 100 % d'un cœur | supposé | T49 |
-| 18 | Terminal | Pas de contrôle de flux : gros affichage → fenêtre figée, données jetées au-delà de 50 Mo | supposé, à mesurer | T50 |
-| 19 | Terminal | Copie à la sélection : un appel au presse-papiers par mouvement de souris | supposé | T50 |
-| 20 | Palette | Titres de groupe affichés vides | constaté | T51 |
-| 21 | Palette | `rdp://hôte` → toast « bientôt disponible » dans une version publiée | constaté | T51 |
-| 22 | Menus | « Retirer des favoris ✓ » | constaté | T51 |
-| 23 | Français | « Connexion relais », « Hôte sauteur » et « bastion » pour la même chose | constaté | T51 |
-| 24 | Import | Notes et refus en anglais dans l'interface française ; avertissements du fichier jamais affichés | constaté | T52 |
-| 25 | Réglages | Deux changements rapprochés : le second efface le premier | reproduit (test rouge) | T53 |
-| 26 | Sondes | Un toast d'erreur à chaque tour quand la sonde échoue | reproduit (test rouge) | T53 |
-| 27 | Réglages | Liste « Barre de titre » plus étroite que les autres | constaté | T53 |
+| 1 | Sidebar | The list does not scroll by itself: the whole pane scrolls, the filter goes off-screen, the footer stays under the window | observed | T43 |
+| 2 | Sidebar | Opening the first tab inserts "Recent" at the top: the list jumps by ~200 px | observed | T43 |
+| 3 | Sidebar | A folded group reopens after a search | reproduced (red test) | T43 |
+| 4 | Editor | Double-click on "Save" → two identical connections | observed (mock) | T44 |
+| 5 | Editor | Initial focus on "SSH" instead of the Name field; large gaps between the fields | observed | T44 |
+| 6 | RDP editor | "Multiple screens" active outside fullscreen, without effect | observed | T44 |
+| 7 | Sessions | Error card without failed step, without help, without "Close" | observed | T45 |
+| 8 | Sessions | Question (password, key) still shown after abandoning the backend (5 min) | assumed | T45 |
+| 9 | RDP | End card without "Edit the connection" after an authentication refusal | observed | T45 |
+| 10 | SFTP | The end of an upload brings the explorer back to the starting folder | reproduced (red test) | T46 |
+| 11 | SFTP | No visual feedback during the counting and the deletion | assumed | T46 |
+| 12 | SFTP | Two uploads of the same name at the same time corrupt the file (`.part` truncated) | assumed | T47 |
+| 13 | SFTP | A folder dragged fails with an obscure error, after an empty `.part` created | assumed | T47 |
+| 14 | SFTP | Counting and deletion: a round-trip network call per entry | assumed | T47 |
+| 15 | SFTP | A symbolic link to a file cannot be downloaded | assumed | T48 |
+| 16 | SSH | A port that accepts TCP without speaking SSH blocks the tab without end | assumed | T49 |
+| 17 | Tunnel | `accept` error → loop at 100% of a core | assumed | T49 |
+| 18 | Terminal | No flow control: large display → frozen window, data dropped past 50 MB | assumed, to measure | T50 |
+| 19 | Terminal | Copy on selection: one clipboard call per mouse movement | assumed | T50 |
+| 20 | Palette | Group titles shown empty | observed | T51 |
+| 21 | Palette | `rdp://host` → toast "soon available" in a published version | observed | T51 |
+| 22 | Menus | "Remove from favorites ✓" | observed | T51 |
+| 23 | French | « Connexion relais », « Hôte sauteur » and « bastion » for the same thing | observed | T51 |
+| 24 | Import | Notes and refusals in English in the French interface; file warnings never shown | observed | T52 |
+| 25 | Settings | Two close changes: the second clears the first | reproduced (red test) | T53 |
+| 26 | Probes | An error toast every round when the probe fails | reproduced (red test) | T53 |
+| 27 | Settings | "Title bar" list narrower than the others | observed | T53 |
 
-## Écartés
+## Dropped
 
-- **Transferts SFTP limités par la latence** : faux. russh-sftp 3.0.1 envoie déjà plusieurs lectures et écritures
-  à la fois (`max_concurrent_reads`, `max_concurrent_writes`).
-- Fermeture d'un onglet SFTP pendant un transfert, `save_store` synchrone sous verrou, double tri des entrées, détection
-  de FreeRDP refaite à chaque ouverture, connexion RDP perdue au bastion non signalée : sans effet visible à
-  l'échelle de TunL, notés ici pour mémoire.
-- Souris en mode X10 (octets > 127) perdue : l'IPC `ssh_write` prend une chaîne ; très rare (les applications
-  actuelles utilisent le mode SGR).
+- **SFTP transfers limited by latency** : false. russh-sftp 3.0.1 already sends several reads and writes
+  at once (`max_concurrent_reads`, `max_concurrent_writes`).
+- Closing an SFTP tab during a transfer, synchronous `save_store` under lock, double sort of the entries, FreeRDP
+  detection redone on every open, RDP connection lost at the bastion not reported: no visible effect at
+  TunL's scale, noted here for the record.
+- Mouse in X10 mode (bytes > 127) lost: the `ssh_write` IPC takes a string; very rare (the current
+  apps use SGR mode).
 
-## Réponses de Florian (2026-10-27)
+## Florian's responses (2026-10-27)
 
-1. **Messages d'erreur techniques en anglais** : on les garde (pas de traduction de tous les messages). L'aide
-   traduite par type d'erreur de T45 suffit.
-2. **Fonctions absentes** : retenues et cadrées dans `docs/10-fonctions-a-venir.md` (lots 8 et 9).
+1. **Technical error messages in English** : we keep them (no translation of all the messages). The help
+   translated by error type of T45 is enough.
+2. **Missing functions** : retained and scoped in `docs/10-fonctions-a-venir.md` (lots 8 and 9).
