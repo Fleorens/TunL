@@ -1,16 +1,16 @@
-# Libellés de triage
+# Triage labels
 
-Les skills parlent de cinq rôles de triage. Dans TunL, un rôle s'écrit dans la colonne « Statut » du tableau du
-jalon, dans `tasks/README.md`. Seuls deux rôles correspondent à un statut existant.
+The skills speak of five triage roles. In TunL, a role is written in the "Status" column of the milestone table,
+in `tasks/README.md`. Only two roles correspond to an existing status.
 
-| Rôle (mattpocock/skills) | Statut TunL | Sens |
+| Role (mattpocock/skills) | TunL status | Meaning |
 |---|---|---|
-| `needs-triage` | `à écrire` | Fiche prévue, pas encore détaillée |
-| `ready-for-agent` | `prête` | Fiche complète, exécutable par un agent |
-| `needs-info` | — | Non utilisé dans TunL |
-| `ready-for-human` | — | Non utilisé dans TunL |
-| `wontfix` | — | Non utilisé dans TunL |
+| `needs-triage` | `à écrire` | Task sheet planned, not yet detailed |
+| `ready-for-agent` | `prête` | Complete task sheet, executable by an agent |
+| `needs-info` | — | Not used in TunL |
+| `ready-for-human` | — | Not used in TunL |
+| `wontfix` | — | Not used in TunL |
 
-Quand un skill demande un rôle non utilisé, ne crée pas de nouveau statut : signale-le à Florian.
+When a skill asks for a role that is not used, do not create a new status: report it to Florian.
 
-Les statuts `livrée` et `validée` suivent l'exécution d'une fiche ; ils ne relèvent pas du triage.
+The statuses `livrée` and `validée` follow the execution of a task sheet; they are not part of triage.

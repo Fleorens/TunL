@@ -1,43 +1,43 @@
-# Suivi des tâches : fiches `tasks/`
+# Task tracking: `tasks/` sheets
 
-Les « issues » de TunL sont les **fiches** `tasks/Txx-*.md`. Pas de GitHub ni de GitLab : `origin` est un dépôt nu
-local, `gh` et `glab` ne servent pas.
+TunL's "issues" are the **task sheets** `tasks/Txx-*.md`. No GitHub nor GitLab: `origin` is a local bare repository,
+`gh` and `glab` are not used.
 
 ## Conventions
 
-- Une fiche = un ticket : `tasks/T<NN>[b]-<slug>.md` (slug en français, kebab-case). Une fiche nouvelle prend le
-  numéro suivant ; une fiche découpée après coup prend le suffixe `b` (ex. `T17b`).
-- Structure : tableau d'en-tête (Jalon, Dépend de, Lire avant, Livrable), puis « Pourquoi », « À réutiliser »,
-  « Contrat », « Tests du contrat », « Étapes », « Critères d'acceptation ». Modèle : une fiche récente, par exemple
+- A task sheet = a ticket: `tasks/T<NN>[b]-<slug>.md` (slug in French, kebab-case). A new task sheet takes the next
+  number; a task sheet split later takes the `b` suffix (ex. `T17b`).
+- Structure: header table (Milestone, Depends on, Read first, Deliverable), then "Why", "Reuse", "Contract",
+  "Contract tests", "Steps", "Acceptance criteria". Template: a recent task sheet, for example
   `tasks/T21b-prompts.md`.
-- Le statut vit **uniquement** dans `tasks/README.md`, colonne « Statut » du tableau du jalon (voir
-  `triage-labels.md`). La fiche elle-même ne porte pas de statut.
-- Les dépendances sont dans la colonne « Dépend de » ; `node scripts/contract-tests.mjs Txx` refuse une fiche dont
-  les dépendances ne sont pas `livrée` ou `validée`.
-- Les remarques et l'historique s'ajoutent en bas de la fiche, sous un titre `## Commentaires`.
+- The status lives **only** in `tasks/README.md`, in the "Status" column of the milestone table (see
+  `triage-labels.md`). The task sheet itself carries no status.
+- The dependencies are in the "Depends on" column; `node scripts/contract-tests.mjs Txx` refuses a task sheet whose
+  dependencies are not `livrée` or `validée`.
+- The remarks and history are added at the bottom of the task sheet, under a heading `## Comments`.
 
-## Quand un skill dit « publier dans le tracker »
+## When a skill says "publish to the tracker"
 
-1. Créer `tasks/T<NN>-<slug>.md` selon la structure ci-dessus.
-2. Ajouter sa ligne dans le tableau du jalon de `tasks/README.md` : Fiche, Titre, Dépend de, Risque, Repli, Statut.
+1. Create `tasks/T<NN>-<slug>.md` following the structure above.
+2. Add its line in the milestone table of `tasks/README.md` : Sheet, Title, Depends on, Risk, Fallback, Status.
 
-## Quand un skill dit « récupérer le ticket »
+## When a skill says "pick up the ticket"
 
-L'utilisateur donne l'identifiant (`T21b`) ou le chemin : `ls tasks/T21b-*.md`. Lire la fiche selon les règles
-d'`AGENTS.md` (une seule lecture, sans les blocs « Tests du contrat »).
+The user gives the identifier (`T21b`) or the path: `ls tasks/T21b-*.md`. Read the task sheet according to the rules
+of `AGENTS.md` (a single read, without the "Contract tests" blocks).
 
 ## Wayfinding
 
-Utilisé par `/wayfinder`. Une exploration n'est pas une fiche : elle vit dans `.scratch/<effort>/`.
+Used by `/wayfinder`. An exploration is not a task sheet: it lives in `.scratch/<effort>/`.
 
-- **Carte** : `.scratch/<effort>/map.md` (Notes / Decisions-so-far / Fog).
-- **Ticket enfant** : `.scratch/<effort>/issues/NN-<slug>.md`, numéroté à partir de `01`, la question dans le corps.
-  Une ligne `Type:` (`research`/`prototype`/`grilling`/`task`), une ligne `Status:` (`claimed`/`resolved`).
-- **Blocage** : une ligne `Blocked by: NN, NN` en tête. Un ticket est débloqué quand tous ceux qu'il cite sont
+- **Map**: `.scratch/<effort>/map.md` (Notes / Decisions-so-far / Fog).
+- **Child ticket**: `.scratch/<effort>/issues/NN-<slug>.md`, numbered from `01`, the question in the body. A `Type:`
+  line (`research`/`prototype`/`grilling`/`task`), a `Status:` line (`claimed`/`resolved`).
+- **Blocker**: a `Blocked by: NN, NN` line at the top. A ticket is unblocked when all the ones it cites are
   `resolved`.
-- **Frontière** : les fichiers de `.scratch/<effort>/issues/` ouverts, débloqués et non pris ; le plus petit numéro
-  gagne.
-- **Prendre** : passer à `Status: claimed` et enregistrer avant tout travail.
-- **Résoudre** : ajouter la réponse sous `## Answer`, passer à `Status: resolved`, puis ajouter un pointeur (résumé +
-  lien) dans la section Decisions-so-far de `map.md`.
-- Une exploration qui débouche sur du code à écrire devient une fiche `tasks/` (voir « publier dans le tracker »).
+- **Boundary**: the files of `.scratch/<effort>/issues/` that are open, unblocked and not claimed; the lowest number
+  wins.
+- **Take**: switch to `Status: claimed` and save before any work.
+- **Resolve**: add the answer under `## Answer`, switch to `Status: resolved`, then add a pointer (summary + link) in
+  the Decisions-so-far section of `map.md`.
+- An exploration that leads to code to write becomes a task sheet `tasks/` (see "publish to the tracker").
