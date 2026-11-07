@@ -1,9 +1,9 @@
-# 05 — Modèle de données
+# 05 — Data model
 
-Source de vérité : les types Rust de `src-tauri/src/model/`. Les types TypeScript en sont **générés** par ts-rs
-(`src/bindings/`). Ce document fixe leur forme. Une fiche qui a besoin d'un changement de forme le dit explicitement.
+Source of truth: the Rust types in `src-tauri/src/model/`. The TypeScript types are **generated** from them by ts-rs
+(`src/bindings/`). This document fixes their shape. A task sheet that needs a shape change says so explicitly.
 
-## 1. Conventions serde (à appliquer partout)
+## 1. Serde conventions (applied everywhere)
 
 ```rust
 // Structs
@@ -11,21 +11,21 @@ Source de vérité : les types Rust de `src-tauri/src/model/`. Les types TypeScr
 #[serde(rename_all = "camelCase")]
 #[ts(export)]
 
-// Enums sans données (sérialisés en chaîne : "system", "dark"…)
+// Enums without data (serialized as strings: "system", "dark"…)
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
 #[ts(export)]
 
-// Enums avec données (union discriminée côté TS)
+// Enums with data (discriminated union on the TS side)
 #[serde(tag = "<discriminant>", rename_all = "camelCase", rename_all_fields = "camelCase")]
 ```
 
-- `Uuid` → `string`. `i64` (millisecondes Unix) → `number` (réglage `TS_RS_LARGE_INT=number`).
-- `Option<T>` → `T | null`. **Toujours** `null` côté JSON, jamais de champ absent (pas de `skip_serializing_if`).
-- Les valeurs par défaut vivent dans des `impl Default` et des constructeurs Rust. Le frontend ne les invente pas :
-  il appelle les constantes exportées ou se sert de la réponse du backend.
+Uuid → string. i64 (Unix milliseconds) → number (setting `TS_RS_LARGE_INT=number`).
+`Option<T>` → `T | null`. **Always** null on the JSON side, never a missing field (no `skip_serializing_if`).
+Default values live in `impl Default` and Rust constructors. The frontend does not invent them:
+it calls the exported constants or uses the backend's response.
 
-## 2. Connexions
+## 2. Connections
 
 ```rust
 pub struct Connection {
@@ -39,7 +39,7 @@ pub struct Connection {
     pub favorite: bool,
     pub color: Option<AccentColor>,
     pub notes: Option<String>,
-    pub jump_host_id: Option<Uuid>,     // bastion = une autre connexion SSH
+// bastion = another SSH connection
     pub wol: Option<WolConfig>,
     pub settings: ProtocolSettings,
     pub created_at: i64,
@@ -47,7 +47,7 @@ pub struct Connection {
     pub last_connected_at: Option<i64>,
 }
 
-/// Tout ce que l'utilisateur saisit (création / modification). Le backend ajoute id + horodatages.
+/// Everything the user enters (creation / modification). The backend adds the id and timestamps.
 pub struct ConnectionInput {
     pub name: String,
     pub host: String,
@@ -71,27 +71,27 @@ pub enum ProtocolSettings {
 
 pub struct SshSettings {
     pub auth: SshAuth,
-    pub keepalive_secs: Option<u32>,        // None = réglage global
-    pub connect_timeout_secs: Option<u32>,  // None = réglage global
+// None = global setting
+// None = global setting
 }
 
 #[serde(tag = "method", rename_all = "camelCase", rename_all_fields = "camelCase")]
 pub enum SshAuth {
-    Password,              // secret "password" du trousseau, sinon prompt ; keyboard-interactive en repli
-    Key { path: String },  // passphrase "passphrase" du trousseau si la clé est chiffrée, sinon prompt
+// "password" secret from the keyring, otherwise prompt; keyboard-interactive as fallback
+// "passphrase" from the keyring if the key is encrypted, otherwise prompt
     Agent,                 // SSH_AUTH_SOCK
 }
 
 pub struct RdpSettings {
     pub domain: Option<String>,
     pub display: RdpDisplay,
-    pub multimon: bool,             // défaut false
-    pub dynamic_resolution: bool,   // défaut true
-    pub clipboard: bool,            // défaut true
-    pub audio: RdpAudio,            // défaut Local
-    pub share_home: bool,           // défaut false
-    pub cert_policy: RdpCertPolicy, // défaut Prompt
-    pub extra_args: Vec<String>,    // validés (§6)
+// default false
+// default true
+// default true
+// default Local
+// default false
+// default Prompt
+// validated (§6)
 }
 
 #[serde(tag = "mode", rename_all = "camelCase", rename_all_fields = "camelCase")]
@@ -101,17 +101,17 @@ pub enum RdpAudio { Local, Remote, Off }
 pub enum RdpCertPolicy { Prompt, Tofu }
 
 pub struct WolConfig {
-    pub mac: String,               // normalisée "AA:BB:CC:DD:EE:FF"
-    pub broadcast: String,         // IPv4, défaut "255.255.255.255"
-    pub port: u16,                 // défaut 9
-    pub wake_before_connect: bool, // défaut false
-    pub wait_timeout_secs: u32,    // défaut 120
+// normalized "AA:BB:CC:DD:EE:FF"
+// IPv4, default "255.255.255.255"
+// default 9
+// default false
+// default 120
 }
 
 pub enum AccentColor { Slate, Red, Orange, Amber, Green, Teal, Cyan, Blue, Violet, Pink }
 ```
 
-Exemple JSON d'une connexion SSH via bastion :
+Example JSON of an SSH connection through a bastion:
 
 ```json
 {
@@ -124,35 +124,35 @@ Exemple JSON d'une connexion SSH via bastion :
 }
 ```
 
-Rendu des `AccentColor` : `src/lib/colors.ts` associe chaque valeur à des classes de la palette Tailwind intégrée
-(`bg-red-500 dark:bg-red-400`, etc.). C'est la **seule** exception à la règle « pas de couleur hors tokens ».
+Rendering of `AccentColor`: `src/lib/colors.ts` maps each value to classes from the built-in Tailwind palette
+(`bg-red-500 dark:bg-red-400`, etc.). This is the **only** exception to the rule "no color outside tokens".
 
-## 3. Groupes
+## 3. Groups
 
 ```rust
 pub struct Group { pub id: Uuid, pub name: String, pub color: Option<AccentColor> }
 pub struct GroupInput { pub name: String, pub color: Option<AccentColor> }
 ```
 
-L'ordre des groupes est l'ordre du tableau dans le fichier. `group_reorder(ids)` le réécrit.
-Supprimer un groupe **ne supprime pas** ses connexions : elles passent « sans groupe ».
+The order of groups is the order of the array in the file. `group_reorder(ids)` rewrites it.
+Deleting a group **does not delete** its connections: they become "groupless".
 
-## 4. Fichier `connections.json`
+## 4. `connections.json` file
 
 ```rust
 pub struct StoreFile { pub version: u32, pub groups: Vec<Group>, pub connections: Vec<Connection> }
 pub const STORE_VERSION: u32 = 1;
 ```
 
-Migrations : `store/migrate.rs` lit d'abord le JSON en `serde_json::Value`, regarde `version`, applique les étapes
-`vN → vN+1` jusqu'à `STORE_VERSION`, puis désérialise. Une version **supérieure** à celle connue →
-`AppError::new(ErrorKind::Store, "created by a newer TunL")`, sans rien écraser.
+Migrations: `store/migrate.rs` first reads the JSON into `serde_json::Value`, looks at `version`, applies the steps
+`vN → vN+1` up to `STORE_VERSION`, then deserializes. A version **higher** than the known one →
+`AppError::new(ErrorKind::Store, "created by a newer TunL")`, without overwriting anything.
 
-Ce que renvoie `store_load` au frontend : `StoreSnapshot { groups, connections, quarantined }`, c'est-à-dire la même
-forme sans `version`, plus la liste des fichiers mis en quarantaine au démarrage (T08). Un `connections.json` écrit
-par une version plus récente bloque toutes les commandes du store, pour qu'il ne soit jamais écrasé.
+What `store_load` returns to the frontend: `StoreSnapshot { groups, connections, quarantined }`, i.e. the same
+shape without `version`, plus the list of files quarantined at startup (T08). A `connections.json` written
+by a newer version blocks all the store commands, so it is never overwritten.
 
-## 5. Réglages (`settings.json`)
+## 5. Settings (`settings.json`)
 
 ```rust
 pub struct Settings {
@@ -167,11 +167,11 @@ pub struct Settings {
     pub ui: UiSettings,
 }
 pub struct TerminalSettings {
-    pub theme: TerminalTheme,         // Auto | TunlNight | TunlDay   (Auto = suit le thème de l'app)
+// Auto | TunlNight | TunlDay   (Auto = follows the app theme)
     pub font_family: String,          // "Geist Mono Variable"
     pub font_size: u8,                // 13   (8..=32)
     pub line_height: f32,             // 1.25 (1.0..=2.0)
-    pub cursor_style: CursorStyle,    // Block | Bar | Underline  (défaut Bar)
+// Block | Bar | Underline  (default Bar)
     pub cursor_blink: bool,           // true
     pub scrollback: u32,              // 10_000 (1_000..=100_000)
     pub copy_on_select: bool,         // false
@@ -184,66 +184,66 @@ pub struct UiSettings {
     pub sidebar_width: u16,                     // 272 (220..=400)
     pub sidebar_collapsed: bool,                // false
     pub confirm_close_active_session: bool,     // true
-    pub download_dir: Option<String>,           // None = dossier Téléchargements du système
+// None = system Downloads folder
 }
 ```
 
-Un `settings.json` absent, illisible **ou hors bornes** donne les valeurs par défaut (et la même procédure « .corrupt » que le store).
-Un champ inconnu est ignoré. Un champ manquant prend sa valeur par défaut : `#[serde(default)]` au niveau de chaque
-struct de réglages.
+A `settings.json` that is missing, unreadable **or out of bounds** gives the default values (and the same ".corrupt" procedure as the store).
+An unknown field is ignored. A missing field takes its default value: `#[serde(default)]` at the level of each settings struct.
+struct of settings.
 
-## 6. Validation (Rust `model/validate.rs`, reproduite en zod côté UI pour le confort)
+## 6. Validation (Rust `model/validate.rs`, reproduced in zod on the UI side for convenience)
 
-| Champ | Règle |
+| Field | Rule |
 |---|---|
-| `name` | après `trim` : 1–80 caractères, aucun caractère de contrôle |
-| `host` | après `trim` : 1–253 caractères. IPv4, **ou** IPv6 sans crochets, **ou** nom d'hôte : étiquettes `[A-Za-z0-9_-]{1,63}` séparées par `.`, ni début ni fin par `-`. Aucun espace, `@`, `/` ou caractère de contrôle |
+after `trim`: 1–80 characters, no control character
+after `trim`: 1–253 characters. IPv4, **or** IPv6 without brackets, **or** a host name: tags `[A-Za-z0-9_-]{1,63}` separated by `.`, neither starting nor ending with `-`. No space, `@`, `/` or control character
 | `port` | 1–65535 |
-| `username` | optionnel. Après `trim` : 1–128 caractères, aucun caractère de contrôle. Chaîne vide → `None` |
-| `tags` | chacune : `trim` + minuscules, 1–24 caractères, `[a-z0-9._-]`. Au plus 10, dédoublonnées |
-| `notes` | ≤ 2000 caractères. Vide → `None` |
-| `group_id` | doit exister |
-| `jump_host_id` | doit exister, être SSH et ≠ soi-même. La chaîne complète ne boucle pas et compte ≤ 4 bastions |
-| `SshAuth::Key.path` | 1–4096, absolu ou commençant par `~/`, aucun caractère de contrôle |
+optional. After `trim`: 1–128 characters, no control character. Empty string → `None`
+each: `trim` + lowercase, 1–24 characters, `[a-z0-9._-]`. At most 10, deduplicated
+≤ 2000 characters. Empty → `None`
+must exist
+must exist, be SSH and ≠ itself. The full chain does not loop and counts ≤ 4 bastions
+1–4096, absolute or starting with `~/`, no control character
 | `keepalive_secs` / `connect_timeout_secs` | 0–3600 / 1–120 |
-| `rdp.domain` | ≤ 64, aucun caractère de contrôle |
-| `RdpDisplay::Fixed` | largeur 640–8192, hauteur 480–8192 |
-| `rdp.extra_args` | ≤ 20 éléments. Chacun : 1–200 caractères, commence par `/`, `+` ou `-`, **aucun caractère de contrôle (dont `\n` et `\r`)**. Refus (insensible à la casse) de ceux qui commencent par `/p:`, `/password`, `/u:`, `/d:`, `/v:`, `/port:`, `/args-from`, `/from-stdin`, `/gateway`, `/gp:`, `/gu:`, `/gd:`, `/cert:` |
-| `wol.mac` | 6 octets hexadécimaux séparés par `:` ou `-`, ou 12 chiffres hexa collés. Normalisée en `AA:BB:CC:DD:EE:FF` |
-| `wol.broadcast` | IPv4 |
-| `wol.wait_timeout_secs` | 10–600 |
+≤ 64, no control character
+width 640–8192, height 480–8192
+≤ 20 elements. Each: 1–200 characters, starts with `/`, `+` or `-`, **no control character (including \n and \r)**. Rejection (case-insensitive) of those starting with `/p:`, `/password`, `/u:`, `/d:`, `/v:`, `/port:`, `/args-from`, `/from-stdin`, `/gateway`, `/gp:`, `/gu:`, `/gd:`, `/cert:`
+6 hex bytes separated by `:` or `-`, or 12 hex digits stuck together. Normalized to `AA:BB:CC:DD:EE:FF`
+IPv4
+10–600
 
-Pourquoi refuser `\n` : les arguments FreeRDP passent **ligne par ligne** sur stdin. Un retour à la ligne permettrait
-d'injecter un argument. La même règle vaut donc pour **tout** champ qui finit dans les arguments FreeRDP : hôte,
-utilisateur, domaine, mot de passe.
+Why reject \n: the FreeRDP arguments are passed **line by line** on stdin. A line break would allow an argument to be injected. The same rule therefore applies to **any** field that ends up in the FreeRDP arguments:
+host,
+user, domain, password.
 
-Une erreur de validation → `AppError::validation("<chemin>", "<raison>")`, soit le message « <chemin>: <raison> »
-en anglais. Le chemin est celui du champ dans le JSON, en camelCase (`host`, `settings.auth.path`, `wol.mac`…),
-pour que l'UI puisse attacher l'erreur au bon champ. La raison ne recopie jamais la valeur refusée (S7).
-Changer en RDP une connexion qui sert de bastion → `ErrorKind::InUse` avec `ErrorDetail::InUse { names }`.
+A validation error → `AppError::validation("<path>", "<reason>")`, i.e. the message "<path>: <reason>" in English.
+The path is that of the field in the JSON, in camelCase (`host`, `settings.auth.path`, `wol.mac`…),
+so the UI can attach the error to the right field. The reason never copies the rejected value (S7).
+Changing an SSH connection to RDP that serves as a bastion → `ErrorKind::InUse` with `ErrorDetail::InUse { names }`.
 
-Groupes : nom après `trim` de 1 à 80 caractères, sans caractère de contrôle, **unique sans tenir compte de la casse**.
+Groups: name after `trim` of 1 to 80 characters, no control character, **unique without case sensitivity**.
 
-## 7. Secrets (trousseau via oo7)
+## 7. Secrets (keyring via oo7)
 
-- Attributs : `{ "application": "io.github.fleorens.TunL", "connection": "<uuid>", "kind": "password" | "passphrase" }`.
-- Libellé visible dans KWallet / Seahorse : `TunL — <nom de la connexion> (<kind>)`.
-- `SecretKind { Password, Passphrase }` (enum sans données).
-- Supprimer une connexion supprime ses secrets. Dupliquer une connexion **ne copie pas** ses secrets.
+Attributes: `{ "application": "io.github.fleorens.TunL", "connection": "<uuid>", "kind": "password" | "passphrase" }.
+Label shown in KWallet / Seahorse: `TunL — <connection name> (<kind>)`.
+`SecretKind { Password, Passphrase }` (enum without data).
+Deleting a connection deletes its secrets. Duplicating a connection **does not copy** its secrets.
 
-## 8. Types d'échange (IPC)
+## 8. Message types (IPC)
 
 ```rust
-// Erreur renvoyée par toutes les commandes (src-tauri/src/error.rs, T05)
+// Error returned by all commands (src-tauri/src/error.rs, T05)
 pub struct AppError { pub kind: ErrorKind, pub message: String, pub detail: Option<Box<ErrorDetail>> }
-// Box : garde Result<T, AppError> petit (clippy::result_large_err). Côté TS : detail: ErrorDetail | null
+// Box: keeps `Result<T, AppError>` small (clippy::result_large_err). TS side: `detail: ErrorDetail | null`
 pub enum ErrorKind { NotFound, Validation, Io, Store, Secret, Network, Timeout, Auth,
                      HostKeyRejected, HostKeyChanged, Cancelled, Sftp, RdpClientMissing, Rdp, Wol, InUse, Internal }
 #[serde(tag = "type", rename_all = "camelCase", rename_all_fields = "camelCase")]
 pub enum ErrorDetail {
     HostKeyChanged { host: String, port: u16, key_type: String, fingerprint: String, known_fingerprint: String,
                      known_hosts_path: String, line: u32, removable: bool },   // removable: in TunL's own file (T17)
-    InUse { names: Vec<String> },   // ex. supprimer un bastion encore utilisé
+// e.g. deleting a bastion still in use
 }
 
 // Store (T08)
@@ -263,7 +263,7 @@ pub enum PromptKind {
 pub struct InteractivePrompt { pub text: String, pub echo: bool }
 #[serde(tag = "kind", rename_all = "camelCase", rename_all_fields = "camelCase")]
 pub enum PromptAnswer { Accept, Reject, Secret { value: SecretValue, save: bool }, Responses { values: Vec<SecretValue> }, Cancel }
-// SecretValue: Zeroizing<String> whose Debug prints *** (S3); "string" côté TS
+// SecretValue: Zeroizing<String> whose Debug prints *** (S3); "string" on the TS side
 
 // Sessions
 #[serde(tag = "type", rename_all = "camelCase", rename_all_fields = "camelCase")]
@@ -272,7 +272,7 @@ pub enum SessionTarget { Saved { connection_id: Uuid }, Quick { host: String, po
 pub enum SessionEvent {
     Step { step: StepKind, label: String, state: StepState },
     Connected,
-    Log { line: String },                                   // RDP uniquement, déjà filtré
+// RDP only, already filtered
     Closed { reason: CloseReason, exit_status: Option<i32> },
     Error { error: AppError },
 }
@@ -284,7 +284,7 @@ pub enum CloseReason { UserClosed, RemoteClosed, ProcessExited, Error }
 #[serde(tag = "type", rename_all = "camelCase", rename_all_fields = "camelCase")]
 pub enum TransferEvent {
     Progress { transferred: u64, total: Option<u64>, bytes_per_sec: u64 },
-    Done { path: String },   // où le fichier a fini : local (téléchargement) ou distant (envoi) — T26
+// where the file finished: local (download) or remote (upload) — T26
     Failed { error: AppError },
     Cancelled,
 }
@@ -293,4 +293,4 @@ pub struct RemoteEntry { pub name: String, pub path: String, pub kind: EntryKind
 pub enum EntryKind { File, Dir, Symlink, Other }
 ```
 
-`u64` → `number` côté TS. Au-delà de 2^53 octets (9 Po), on accepte la perte de précision.
+`u64` → number on the TS side. Beyond 2^53 bytes (9 PiB), precision loss is accepted.
