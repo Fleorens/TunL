@@ -1,63 +1,63 @@
-# 00 — Vision et périmètre
+# 00 — Vision and scope
 
-## En une phrase
+## In one sentence
 
-**TunL** est un gestionnaire de connexions SSH, SFTP et RDP pour Linux, beau, rapide et moderne.
-C'est l'outil qu'on ouvre le matin et qu'on garde ouvert toute la journée.
+**TunL** is an SSH, SFTP and RDP connection manager for Linux, beautiful, fast and modern.
+It's the tool you open in the morning and keep open all day.
 
-## Pour qui
+## For whom
 
-L'app est publique. Elle s'adresse à toute personne qui se connecte régulièrement à des machines distantes :
+The app is public. It targets anyone who regularly connects to remote machines:
 
-- **Admin sys / homelab** : 10 à 200 machines, des bastions, des machines qu'on réveille par le réseau.
-- **Dev** : quelques serveurs, des fichiers à pousser en SFTP, des configs `~/.ssh/config` existantes.
-- **Support / MSP** : des postes Windows en RDP, souvent derrière un bastion SSH.
+- **Sys admin / homelab**: 10 to 200 machines, bastions, machines you wake over the network.
+- **Dev**: a few servers, files to push over SFTP, existing `~/.ssh/config` configs.
+- **Support / MSP**: Windows machines in RDP, often behind an SSH bastion.
 
-Elle doit plaire à un utilisateur de Termius ou de Tabby. Elle doit aussi rassurer un utilisateur de Remmina :
-on voit clairement ce qui se passe, et les secrets ne traînent nulle part.
+It must appeal to a Termius or Tabby user. It must also reassure a Remmina user:
+what's happening is clearly visible, and secrets are left lying around nowhere.
 
-## Principes produit (ils tranchent les arbitrages)
+## Product principles (they settle the trade-offs)
 
-1. **Clavier d'abord.** Tout se fait sans souris : palette `Ctrl+Shift+P`, connexion rapide, onglets.
-2. **Zéro surprise sur la sécurité.** Aucun mot de passe en clair sur disque ni dans la liste des processus.
-   Les clés d'hôte sont vérifiées, et en cas de changement on bloque et on explique.
-3. **Beau par défaut.** Thème sombre soigné, animations sobres, états vides et erreurs aussi travaillés que le reste.
-4. **Honnête.** Chaque étape de connexion est visible (réveil → bastion → hôte → authentification → shell).
-   Chaque erreur dit quoi faire.
-5. **Local et privé.** Pas de compte, pas de télémétrie, pas de cloud. Les données restent dans des fichiers lisibles.
+1. **Keyboard first.** Everything is done without a mouse: palette `Ctrl+Shift+P`, quick connection, tabs.
+2. **No surprises on security.** No plaintext password on disk nor in the process list.
+   Host keys are verified, and on any change we block and explain.
+3. **Beautiful by default.** A careful dark theme, restrained animations, empty states and errors as much worked on as the rest.
+4. **Honest.** Each connection step is visible (wake → bastion → host → authentication → shell).
+   Every error says what to do.
+5. **Local and private.** No account, no telemetry, no cloud. Data stays in readable files.
 
-## Périmètre v1 (ce qui DOIT être livré)
+## v1 scope (what MUST be delivered)
 
-| Domaine | Fonction |
+| Domain | Function |
 |---|---|
-| Connexions | Créer / modifier / dupliquer / supprimer des connexions SSH et RDP |
-| Organisation | Groupes (un niveau, couleur), étiquettes, favoris, récents, recherche instantanée |
-| SSH | Terminal intégré en onglets (xterm.js), auth mot de passe / clé / agent / keyboard-interactive |
-| Sécurité SSH | Vérification des clés d'hôte (TOFU avec confirmation, blocage si la clé change) |
-| Bastion | Rebond via une autre connexion SSH enregistrée, chaînable (4 sauts max) |
-| SFTP | Explorateur de fichiers distant : navigation, créer / renommer / supprimer, transferts avec progression, glisser-déposer |
-| RDP | Lancement de FreeRDP 3 dans sa propre fenêtre, piloté par l'app (identifiants injectés sans fuite, résolution, presse-papiers, audio, partage de dossier), y compris via un bastion SSH |
-| Wake-on-LAN | Bouton « Réveiller », réveil automatique avant connexion puis attente que la machine réponde |
-| Secrets | Mots de passe et passphrases dans le trousseau système (Secret Service : KWallet, GNOME Keyring…) |
-| Import | Import de `~/.ssh/config` avec aperçu et sélection |
-| Confort | Palette de commandes, connexion rapide `user@host:port`, pastilles de disponibilité, thèmes clair / sombre / système |
-| Langues | Anglais (par défaut) et français |
-| Distribution | `.deb`, `.rpm`, AppImage, Flatpak (cible Flathub) |
+| Connections | Create / modify / duplicate / delete SSH and RDP connections |
+| Organization | Groups (one level, colour), tags, favorites, recent, instant search |
+| SSH | Integrated terminal in tabs (xterm.js), password / key / agent / keyboard-interactive auth |
+| SSH security | Host key verification (TOFU with confirmation, block if the key changes) |
+| Bastion | Jump via another saved SSH connection, chainable (4 hops max) |
+| SFTP | Remote file explorer: navigation, create / rename / delete, transfers with progress, drag and drop |
+| RDP | Launching FreeRDP 3 in its own window, driven by the app (credentials injected without leak, resolution, clipboard, audio, folder sharing), including via an SSH bastion |
+| Wake-on-LAN | “Réveiller” button, automatic wake before connection then waiting for the machine to respond |
+| Secrets | Passwords and passphrases in the system keyring (Secret Service: KWallet, GNOME Keyring…) |
+| Import | Import of `~/.ssh/config` with preview and selection |
+| Comfort | Command palette, quick connection `user@host:port`, status dots for availability, light / dark / system themes |
+| Languages | English (default) and French |
+| Distribution | `.deb`, `.rpm`, AppImage, Flatpak (Flathub target) |
 
-## Hors périmètre v1 (volontairement)
+## Out of v1 scope (deliberately)
 
-- **RDP affiché dans l'app.** Il faudrait intégrer FreeRDP en C ou IronRDP : c'est la partie la plus risquée.
-  → v2, voir `02-decisions.md` (D04).
-- VNC, Telnet, Mosh, port série.
-- Synchronisation cloud, comptes, partage d'équipe.
-- Terminal local (shell de la machine), écran partagé (split panes).
-- Tunnels / redirections de ports **gérés par l'utilisateur** (le moteur existe pour le RDP via bastion ;
-  l'interface dédiée viendra en v2).
-- Windows et macOS. Tauri le permettrait plus tard, mais on ne s'en soucie pas en v1.
+- **RDP shown in the app.** It would require integrating FreeRDP in C or IronRDP: it's the riskiest part.
+  → v2, see `02-decisions.md` (D04).
+- VNC, Telnet, Mosh, serial port.
+- Cloud sync, accounts, team sharing.
+- Local terminal (shell of the machine), shared screen (split panes).
+- Tunnels / port redirections **managed by the user** (the engine exists for RDP via bastion;
+  the dedicated interface will come in v2).
+- Windows and macOS. Tauri would allow it later, but we don't care about it in v1.
 
-## Critères de réussite de la v1
+## Success criteria for v1
 
-- Une personne qui a un `~/.ssh/config` est connectée à sa première machine en moins de 60 secondes après l'installation.
-- Ouvrir un onglet SSH vers une machine du LAN prend moins d'une seconde, hors authentification.
-- Le terminal est aussi fluide que Konsole ou GNOME Terminal sur `cat` d'un gros fichier ou `htop`.
-- `npm run verify` passe, et la revue sécurité finale (T40) ne remonte aucun point bloquant.
+- A person who has a `~/.ssh/config` is connected to their first machine in less than 60 seconds after installation.
+- Opening an SSH tab to a machine on the LAN takes less than a second, outside authentication.
+- The terminal is as smooth as Konsole or GNOME Terminal on `cat` of a large file or `htop`.
+- `npm run verify` passes, and the final security review (T40) reports no blocking issue.
