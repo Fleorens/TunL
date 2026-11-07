@@ -1,275 +1,275 @@
-# 04 — Écrans
+# 04 — Screens
 
-Les tokens et composants sont décrits dans `03-design.md`. Ici, on décrit la **disposition** et le **comportement**
-de chaque écran. Les schémas ASCII donnent les proportions, pas le pixel près.
-Les textes sont en français pour la lecture, mais **tous** passent par l'i18n.
+Tokens and components are described in `03-design.md`. Here, we describe the **layout** and **behavior**
+of each screen. The ASCII diagrams give the proportions, not pixel-perfect.
+The texts are in French for reading, but **all** go through i18n.
 
-## 1. Fenêtre principale
+## 1. Main window
 
-Fenêtre par défaut 1280 × 800, minimum 960 × 600. Taille et position mémorisées (plugin `window-state`).
+Default window 1280 × 800, minimum 960 × 600. Size and position are remembered (plugin `window-state`).
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────────────┐
-│ [◧] ◆ TunL        [ ⌕ Rechercher ou se connecter…        Ctrl ⇧ P ]     [+ Nouvelle] [⚙] │ TopBar 48 px
+│ [◧] ◆ TunL        [ ⌕ Search or connect…        Ctrl ⇧ P ]     [+ Nouvelle] [⚙]          │ TopBar 48 px
 ├──────────────────────┬──────────────────────────────────────────────────────────────┤
-│ [⌕ Filtrer…      ]   │ ● web-01  ✕ │ ◌ db-prod  ✕ │ ● ad-01  ✕ │  +                     │ TabBar 40 px
-│                      │ ▔▔▔▔▔▔▔▔▔▔▔ (indicateur dégradé glissant)                         │
+│ [⌕ Filter…      ]    │ ● web-01  ✕ │ ◌ db-prod  ✕ │ ● ad-01  ✕ │  +                     │ TabBar 40 px
+│                      │ ▔▔▔▔▔▔▔▔▔▔▔ (sliding gradient indicator)                          │
 │ FAVORIS              ├──────────────────────────────────────────────────────────────┤
 │ ▣ web-01          ●  │                                                              │
 │ ▭ ad-01           ●  │                                                              │
-│ RÉCENTS              │                    ZONE DE CONTENU                           │
-│ ▣ db-prod         ◌  │     (terminal, SFTP, carte RDP, paramètres — ou Accueil)     │
-│ GROUPES              │                                                              │
+│ RECENT               │                    CONTENT AREA                              │
+│ ▣ db-prod         ◌  │     (terminal, SFTP, RDP card, settings — or Home)           │
+│ GROUPS               │                                                              │
 │ ▾ ● Production    4  │                                                              │
 │    ▣ db-prod      ◌  │                                                              │
 │    ▣ web-01       ●  │                                                              │
 │ ▸ ● Homelab       7  │                                                              │
-│ SANS GROUPE          │                                                              │
+│ NO GROUP             │                                                              │
 │    ▣ nas          ○  │                                                              │
 │──────────────────────│                                                              │
-│ 14 connexions  [⇩]   │                                                              │
+│ 14 connections  [⇩]   │                                                              │
 ├──────────────────────┴──────────────────────────────────────────────────────────────┤
-│ 3 sessions actives                    SSH · deploy@10.0.0.12 · via bastion · 120×40 │ StatusBar 28 px
+│ 3 active sessions                    SSH · deploy@10.0.0.12 · via bastion · 120×40  │ StatusBar 28 px
 └─────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-Légende : `▣` = icône SSH (vert menthe), `▭` = RDP (bleu), `●` = en ligne, `◌` = en connexion (pulse), `○` = hors ligne.
+Legend: `▣` = SSH icon (mint green), `▭` = RDP (blue), `●` = online, `◌` = connecting (pulses), `○` = offline.
 
-### TopBar (fond `sidebar`, bordure basse `border`)
-- Gauche : bouton icône « Afficher/masquer la barre latérale » (`PanelLeft`), `Logo` 20 px + mot-symbole.
-- Centre : **faux champ** (un `button` qui ressemble à un input, largeur max 460 px, centré). Il affiche une loupe,
-  le placeholder « Rechercher ou se connecter… » et `ShortcutHint` `Ctrl ⇧ P`. Clic → ouvre la palette.
-- Droite : bouton `default` « Nouvelle » avec l'icône `Plus`, puis bouton icône `Settings2` (ouvre l'onglet Paramètres).
-- Toute la barre est non sélectionnable (`select-none`).
+### TopBar (background `sidebar`, bottom border `border`)
+- Left: icon button "Show/hide the sidebar" (`PanelLeft`), `Logo` 20 px + wordmark.
+- Center: **fake field** (a `button` that looks like an input, max width 460 px, centered). It shows a magnifier,
+the placeholder "Search or connect…" and `ShortcutHint` `Ctrl ⇧ P`. Click → opens the palette.
+- Right: `default` button "New" with the `Plus` icon, then icon button `Settings2` (opens the Settings tab).
+- The whole bar is non-selectable (`select-none`).
 
-### Sidebar (fond `sidebar`, redimensionnable 220–400 px, défaut 272, repliable)
-- Champ « Filtrer… » (h-8). Il filtre sur le nom, l'hôte, l'utilisateur et les étiquettes, sans accents ni casse.
-  Pendant un filtre, les sections disparaissent au profit d'une liste plate de résultats.
-- Sections : **Favoris**, **Récents** (5 dernières connexions, calculé à partir de `lastConnectedAt`), **Groupes**
-  (repliables, pastille de couleur, compteur), **Sans groupe**. Une section vide est masquée, sauf Groupes
-  (affiche « Créer un groupe »).
-- Ligne de connexion (h-8, `rounded-md`, `px-2`) :
-  `ProtocolIcon` · nom (tronqué) · [étiquette `Waypoints` si bastion] · `StatusDot` à droite.
-  - Survol : `bg-sidebar-accent`. Le bouton `⋯` (menu) remplace la pastille.
-  - Sélectionnée : `bg-sidebar-accent` + barre de 2 px `bg-primary` à gauche.
-  - Double-clic ou `Entrée` : action par défaut (SSH → terminal, RDP → lancement).
-  - Clic droit ou `⋯` : menu contextuel (§8).
-- Pied : « N connexions », puis bouton icône Import (`FileInput`).
+### Sidebar (background `sidebar`, resizable 220–400 px, default 272, collapsible)
+- Field "Filter…" (h-8). It filters on name, host, user and tags, without accents or case.
+During a filter, the sections disappear in favor of a flat list of results.
+- Sections: **Favorites**, **Recent** (last 5 connections, computed from `lastConnectedAt`), **Groups**
+(collapsible, colored status dot, counter), **No group**. An empty section is hidden, except Groups
+(shows "Create a group").
+- Connection line (h-8, `rounded-md`, `px-2`) :
+`ProtocolIcon` · name (truncated) · [tag `Waypoints` if bastion] · `StatusDot` on the right.
+- Hover: `bg-sidebar-accent`. The `⋯` button (menu) replaces the status dot.
+- Selected: `bg-sidebar-accent` + a 2 px `bg-primary` bar on the left.
+- Double-click or `Enter`: default action (SSH → terminal, RDP → launch).
+- Right-click or `⋯`: context menu (§8).
+- Footer: "N connections", then the Import icon button (`FileInput`).
 
-### TabBar (fond `sidebar`)
-- Onglet : largeur 120–220 px, `StatusDot` + `ProtocolIcon` + titre (nom de la connexion, suffixé ` (2)` s'il est
-  ouvert plusieurs fois) + `✕` (visible au survol et sur l'onglet actif).
-- Onglet actif : fond `background` (il se « fond » dans le contenu) + indicateur `bg-brand-gradient` de 2 px en bas.
-- Clic du milieu = fermer. Défilement horizontal avec fondu sur les bords quand ça déborde.
-- Bouton `+` à la fin : palette en mode connexion rapide.
+### TabBar (background `sidebar`)
+- Tab: width 120–220 px, `StatusDot` + `ProtocolIcon` + title (connection name, suffixed ` (2)` if it is
+opened several times) + `✕` (visible on hover and on the active tab).
+- Active tab: `background` background (it "blends" into the content) + a 2 px `bg-brand-gradient` indicator at the bottom.
+- Middle-click = close. Horizontal scroll with a fade on the edges when it overflows.
+- `+` button at the end: palette in quick-connect mode.
 
-### StatusBar (fond `sidebar`, `text-xs text-muted-foreground`, `font-mono` pour la partie droite)
-- Gauche : « N sessions actives » (ou rien si 0).
-- Droite (selon l'onglet actif) : `ProtocolBadge` · `user@host:port` · « via bastion-01 » · taille `cols×rows` pour
-  un terminal · latence si connue.
+### StatusBar (background `sidebar`, `text-xs text-muted-foreground`, `font-mono` for the right part)
+- Left: "N active sessions" (or nothing if 0).
+- Right (depending on the active tab): `ProtocolBadge` · `user@host:port` · "via bastion-01" · size `cols×rows` for
+a terminal · latency if known.
 
-## 2. Accueil (aucun onglet actif)
+## 2. Home (no active tab)
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
 │                                                              │
-│   Bonsoir 👋                         (salutation selon l'heure)│
-│   14 connexions · 3 en ligne                                 │
+│   Good evening 👋                         (greeting according to the time)│
+│   14 connections · 3 online                                  │
 │                                                              │
 │   ┌──────────────────────────────────────────────────────┐   │
-│   │ ⌕  user@hôte:port — connexion rapide            ⏎    │   │  grand champ (h-12)
+│   │ ⌕  user@host:port — quick connect            ⏎       │   │  large field (h-12)
 │   └──────────────────────────────────────────────────────┘   │
 │                                                              │
 │   FAVORIS                                                    │
-│   ╭──────────────╮ ╭──────────────╮ ╭──────────────╮         │  grille auto-fill minmax(240px,1fr)
+│   ╭──────────────╮ ╭──────────────╮ ╭──────────────╮         │  grid auto-fill minmax(240px,1fr)  
 │   │ SSH      ●   │ │ RDP      ○   │ │ SSH      ◌   │         │
 │   │ web-01       │ │ ad-01        │ │ db-prod      │         │
 │   │ deploy@10.0… │ │ CORP\admin@… │ │ root@db.int… │         │
 │   │ ⤷ bastion-01 │ │              │ │ #prod #pg    │         │
 │   ╰──────────────╯ ╰──────────────╯ ╰──────────────╯         │
 │                                                              │
-│   RÉCENTS                                                    │
-│   ▣ db-prod        root@db.internal       il y a 5 min   ⏎   │  liste
-│   ▭ ad-01          CORP\admin@10.0.0.5    hier           ⏎   │
+│   RECENT                                                     │
+│   ▣ db-prod        root@db.internal       5 min ago   ⏎      │  list 
+│   ▭ ad-01          CORP\admin@10.0.0.5    yesterday           ⏎   │
 │                                                              │
-│   Ctrl⇧P palette · Ctrl⇧N nouvelle connexion · F1 raccourcis │
+│   Ctrl⇧P palette · Ctrl⇧N new connection · F1 shortcuts      │
 └──────────────────────────────────────────────────────────────┘
 ```
 
-- **Carte de connexion** (`ConnectionCard`) : `rounded-xl border bg-card p-4`. Survol : animation §4.4 de
-  `03-design.md`, et les boutons d'action apparaissent en bas (Se connecter · SFTP pour SSH · Réveiller si WoL · ⋯).
-  Clic = se connecter.
-- **Premier lancement** (0 connexion) : `EmptyState` centré. Titre « Bienvenue sur TunL », texte d'une ligne,
-  trois actions : « Nouvelle connexion » (primaire), « Importer ~/.ssh/config », « Connexion rapide ».
+- **Connection card** (`ConnectionCard`) : `rounded-xl border bg-card p-4`. Hover: §4.4 animation of
+  `03-design.md`, and the action buttons appear at the bottom (Connect · SFTP for SSH · Wake if WoL · ⋯).
+  Click = connect.
+- **First launch** (0 connection) : `EmptyState` centered. Title "Welcome to TunL", one line of text,
+  three actions: "New connection" (primary), "Import ~/.ssh/config", "Quick connect".
 
-## 3. Éditeur de connexion (feuille latérale droite, 520 px)
+## 3. Connection editor (right side panel, 520 px)
 
 ```
 ┌──────────────────────────────────────────────┐
-│ Nouvelle connexion                        ✕  │
-│ [  SSH  |  RDP  ]   (contrôle segmenté)      │
+│ New connection                        ✕      │
+│ [  SSH  |  RDP  ]   (segmented control)      │
 │ ─────────────────────────────────────────────│
-│ Général   Authentification   Réseau   Avancé │  (Tabs)
+│ General   Authentication   Network   Advanced │  (Tabs)
 │                                              │
-│ Nom *            [web-01                 ]   │
-│ Hôte *           [10.0.0.12        ] Port [22]│
-│ Utilisateur      [deploy                 ]   │
-│ Groupe           [Production          ▾]     │
-│ Étiquettes       [prod ✕][web ✕][+      ]    │
-│ Couleur          ● ● ● ● ● ● ● ● ● ●         │
+│ Name *            [web-01                 ]   │
+│ Host *           [10.0.0.12        ] Port [22]│
+│ User      [deploy                 ]          │
+│ Group           [Production          ▾]      │
+│ Tags       [prod ✕][web ✕][+      ]          │
+│ Color          ● ● ● ● ● ● ● ● ● ●           │
 │ Notes            [                       ]   │
 │                                              │
 │ ─────────────────────────────────────────────│
-│                    [Annuler]  [Enregistrer]  │  pied collant
+│                    [Cancel]  [Save]          │  sticky footer
 └──────────────────────────────────────────────┘
 ```
 
-- **Général** : nom, hôte, port (prérempli à 22 ou 3389 selon le protocole ; si l'utilisateur ne l'a pas modifié,
-  il change avec le protocole), utilisateur, groupe (liste + « Nouveau groupe… »), étiquettes (saisie + `Entrée`),
-  couleur (10 pastilles), notes.
-- **Authentification** :
-  - SSH : méthode `Mot de passe` / `Clé privée` / `Agent SSH` (radio en cartes).
-    - Mot de passe : champ masqué **facultatif**, écrit dans le trousseau à l'enregistrement (vide = demandé à la
-      connexion ; la case « Mémoriser » vit dans le dialogue de connexion, T18). S'il existe déjà un secret :
-      « Enregistré dans le trousseau ✓ » + boutons « Remplacer » / « Oublier » (appliqués à l'enregistrement). T12.
-    - Clé : chemin + bouton « Parcourir… » (dialogue fichier, dossier `~/.ssh` par défaut), passphrase facultative,
-      même logique.
-  - RDP : domaine, mot de passe (même logique de trousseau).
-- **Réseau** : bastion (liste des connexions SSH, sauf elle-même ; affiche la chaîne résultante
-  « vous → bastion-01 → web-01 »), Wake-on-LAN (MAC, adresse de diffusion, port, « Réveiller avant de se connecter »,
-  délai d'attente).
-- **Avancé** :
-  - SSH : keepalive (s), délai de connexion (s).
-  - RDP : affichage (Ajuster / Plein écran / Taille fixe + largeur × hauteur), multi-écran, résolution dynamique,
-    presse-papiers, audio (Local / Distant / Aucun), partager mon dossier personnel, politique de certificat
-    (Demander / Faire confiance au premier), arguments supplémentaires (liste validée).
-- Validation en direct (zod) avec message sous le champ. `Enregistrer` est désactivé tant que le formulaire est
-  invalide. `Ctrl+S` enregistre, `Échap` ferme (confirmation si modifié).
-- Titre : « Nouvelle connexion » ou « Modifier web-01 ». En mode modification, le pied gauche a « Supprimer »
-  (destructive, avec `alert-dialog`).
+- **General** : name, host, port (pre-filled with 22 or 3389 depending on the protocol; if the user has not changed it,
+  it changes with the protocol), user, group (list + "New group…"), tags (entry + `Enter`),
+  color (10 dots), notes.
+- **Authentication** :
+  - SSH: method `Password` / `Private key` / `SSH agent` (radio as cards).
+    - Password: optional masked field, written to the keyring on save (empty = asked at the
+      connection; the "Remember" checkbox lives in the connection dialog, T18. If a secret already exists:
+      "Saved in the keyring ✓" + "Replace" / "Forget" buttons (applied on save). T12.
+    - Key: path + "Browse…" button (file dialog, `~/.ssh` folder by default), optional passphrase,
+      same logic.
+  - RDP: domain, password (same keyring logic).
+- **Network** : bastion (list of SSH connections, excluding itself; shows the resulting chain
+  "you → bastion-01 → web-01"), Wake-on-LAN (MAC, broadcast address, port, "Wake before connecting",
+  wait timeout).
+- **Advanced** :
+  - SSH: keepalive (s), connection delay (s).
+  - RDP: display (Fit / Full screen / Fixed size + width × height), multi-monitor, dynamic resolution,
+    clipboard, audio (Local / Remote / None), share my home folder, certificate policy
+    (Ask / Trust on first use), extra arguments (validated list).
+- Live validation (zod) with a message under the field. `Save` is disabled while the form is
+  invalid. `Ctrl+S` saves, `Esc` closes (confirm if changed).
+- Title: "New connection" or "Edit web-01". In edit mode, the left footer has "Delete"
+  (destructive, with `alert-dialog`).
 
-## 4. Palette de commandes (`Ctrl+Shift+P`)
+## 4. Command palette (`Ctrl+Shift+P`)
 
-Fenêtre flottante centrée à 20 % du haut, 640 px, `glass rounded-xl shadow-elevated`.
+Floating window centered at 20% from the top, 640 px, `glass rounded-xl shadow-elevated`.
 
 ```
 ┌────────────────────────────────────────────────────────┐
 │ ⌕ web                                                  │
 │────────────────────────────────────────────────────────│
-│ CONNEXIONS                                             │
-│ ▣ web-01            deploy@10.0.0.12        ⏎ ouvrir   │
+│ CONNECTIONS                                             │
+│ ▣ web-01            deploy@10.0.0.12        ⏎ open     │
 │ ▣ web-02            deploy@10.0.0.13                   │
-│ CONNEXION RAPIDE                                       │
-│ ⚡ SSH vers web  (port 22)                              │
+│ QUICK CONNECT                                          │
+│ ⚡ SSH to web  (port 22)                                │
 │ ACTIONS                                                │
-│ + Nouvelle connexion                     Ctrl ⇧ N      │
-│ ⇩ Importer ~/.ssh/config                               │
-│ ◐ Basculer le thème                                    │
-│ ⚙ Paramètres                             Ctrl ,        │
+│ + New connection                     Ctrl ⇧ N          │
+│ ⇩ Import ~/.ssh/config                                 │
+│ ◐ Toggle theme                                         │
+│ ⚙ Settings                             Ctrl ,          │
 └────────────────────────────────────────────────────────┘
 ```
 
-- Recherche floue de `cmdk` sur nom, hôte, utilisateur et étiquettes.
-- Si la saisie ressemble à `[user@]host[:port]`, un élément « Connexion rapide » apparaît : SSH par défaut, RDP si le
-  port vaut 3389 ou si la saisie commence par `rdp://`.
-- Pour une connexion, `Entrée` = action par défaut, `Ctrl+Entrée` = SFTP (si SSH), `Alt+Entrée` = modifier.
+- Fuzzy search with `cmdk` on name, host, user and tags.
+- If the input looks like `[user@]host[:port]`, a "Quick connect" element appears: SSH by default, RDP if the
+  port is 3389 or if the input starts with `rdp://`.
+- For a connection, `Enter` = default action, `Ctrl+Enter` = SFTP (if SSH), `Alt+Enter` = edit.
 
-## 5. Onglet terminal (SSH)
+## 5. Terminal tab (SSH)
 
-- Le terminal occupe tout, avec son propre fond (thème §9 de `03-design.md`).
-- **Mini-barre flottante** en haut à droite, visible au survol de la zone haute ou quand la recherche est ouverte :
-  Rechercher · Ouvrir en SFTP · Reconnecter · Menu `⋯` (copier `user@host`, taille de police, fermer).
-- **Recherche** (`Ctrl+Shift+F`) : petit champ flottant avec suivant / précédent, casse, regex.
-- **Overlay de connexion** (§4.2 de `03-design.md`) par-dessus le terminal tant que `status = connecting`.
-- **Erreur** : carte centrée, icône `ShieldAlert` ou `Unplug`, titre, explication (§7), « Détails » repliable,
-  boutons « Réessayer » et « Modifier la connexion ».
-- **Fin de session** : bandeau en bas du terminal (le contenu reste lisible) : « Session terminée (code 0) » +
-  « Reconnecter ».
+- The terminal takes over everything, with its own background (theme §9 of `03-design.md`).
+- **Mini floating bar** at the top right, visible on hover of the top area or when search is open :
+  Search · Open in SFTP · Reconnect · Menu `⋯` (copy `user@host`, font size, close).
+- **Search** (`Ctrl+Shift+F`) : small floating field with next / previous, case, regex.
+- **Connection overlay** (§4.2 of `03-design.md`) over the terminal while `status = connecting`.
+- **Error** : centered card, `ShieldAlert` or `Unplug` icon, title, explanation (§7), collapsible "Details",
+  buttons "Retry" and "Edit connection".
+- **End of session** : banner at the bottom of the terminal (content stays readable): "Session ended (code 0)" +
+  Reconnect.
 
-## 6. Onglet SFTP
+## 6. SFTP tab
 
 ```
 ┌──────────────────────────────────────────────────────────────────────┐
-│ [↑] [⟳]  / › var › www › html                 [+ Dossier] [⇧ Envoyer] [👁] │ barre d'outils
+│ [↑] [⟳]  / › var › www › html                 [+ Folder] [⇧ Send] [👁]     │ toolbar       
 │──────────────────────────────────────────────────────────────────────│
-│ Nom ▲                          Taille     Modifié           Droits    │
+│ Name ▲                          Size     Modified           Permissions    │
 │ 📁 ..                                                                 │
-│ 📁 assets                          —      12 sept. 14:02    drwxr-xr-x │
-│ 📄 index.html                   4,2 Ko    hier 18:40        -rw-r--r-- │
-│ …                                                                     │ tableau virtualisé
+│ 📁 assets                          —      Sep 12, 14:02    drwxr-xr-x  │
+│ 📄 index.html                   4.2 KB    yesterday 18:40        -rw-r--r-- │
+│ …                                                                     │ virtualized table 
 │──────────────────────────────────────────────────────────────────────│
-│ ▾ Transferts (2)                                                      │ panneau repliable
-│   ⇧ backup.tar.gz → /var/www   ███████░░░ 68 %  12,4 Mo/s  [✕]         │
-│   ⇩ access.log → ~/Téléchargements  ✓ terminé            [📂]          │
+│ ▾ Transfers (2)                                                       │ collapsible panel
+│   ⇧ backup.tar.gz → /var/www   ███████░░░ 68 %  12.4 MB/s  [✕]         │
+│   ⇩ access.log → ~/Downloads  ✓ done            [📂]                   │
 └──────────────────────────────────────────────────────────────────────┘
 ```
 
-- Fil d'Ariane cliquable. Clic sur le chemin → édition du chemin en texte (`Entrée` pour aller).
-- Tri par colonne. Dossiers toujours en premier. Fichiers cachés masqués par défaut (bouton œil).
-- Double-clic sur un dossier : entrer. Sur un fichier : télécharger vers le dossier Téléchargements (réglable).
-- **Glisser-déposer** de fichiers depuis le bureau → overlay « Déposer pour envoyer vers /var/www/html » → envoi.
-- Menu contextuel : Télécharger…, Renommer (édition en ligne), Supprimer (confirmation, récursif pour un dossier),
-  Copier le chemin, Droits… (dialogue chmod avec cases rwx + octal).
-- Sélection multiple (`Ctrl`, `Maj`) pour télécharger ou supprimer.
+- clickable breadcrumb. Click on the path → edit the path as text (`Enter` to go).
+- Sort by column. Folders always first. Hidden files hidden by default (eye button).
+- Double-click on a folder: enter. On a file: download to the Downloads folder (adjustable).
+- **Drag-and-drop** of files from the desktop → overlay "Drop to send to /var/www/html" → send.
+- Context menu: Download…, Rename (inline edit), Delete (confirm, recursive for a folder),
+  Copy path, Permissions… (chmod dialog with rwx checkboxes + octal).
+- Multiple selection (`Ctrl`, `Shift`) to download or delete.
 
-## 7. Onglet RDP
+## 7. RDP tab
 
-L'affichage RDP se fait dans la fenêtre FreeRDP. L'onglet montre une **carte de session** :
+RDP display happens in the FreeRDP window. The tab shows a **session card** :
 
 ```
             ╭─────────────────────────────────────────╮
-            │        ▭  (grande icône, halo dégradé)    │
+            │        ▭  (large icon, gradient halo)     │
             │        ad-01                              │
             │        CORP\admin@10.0.0.5:3389          │
-            │        ● Session ouverte · 12 min         │
+            │        ● Session open · 12 min            │
             │        ⤷ via bastion-01 (127.0.0.1:40123) │
             │                                          │
-            │   [Déconnecter]   [Relancer]              │
-            │   ▸ Journal FreeRDP (filtré)              │
+            │   [Disconnect]   [Relaunch]               │
+            │   ▸ FreeRDP log (filtered)                │
             ╰─────────────────────────────────────────╯
 ```
 
-- États : Lancement (overlay « tunnel »), Ouverte, Terminée (code de sortie traduit en phrase quand on le connaît :
-  identifiants refusés, certificat refusé, hôte injoignable…), Client introuvable (`EmptyState` avec les commandes
-  d'installation par distribution).
+- States: Launching (overlay "tunnel"), Open, Ended (exit code translated to a phrase when known:
+  credentials refused, certificate refused, host unreachable…), Client not found (`EmptyState` with the install commands
+  by distribution).
 
-## 8. Menus contextuels (connexion)
+## 8. Context menus (connection)
 
-Se connecter · Ouvrir en SFTP (SSH) · Réveiller (si WoL) · — · Modifier · Dupliquer · Ajouter/Retirer des favoris ·
-Déplacer vers le groupe ▸ · Copier `user@host` · — · Supprimer (destructive).
+Connect · Open in SFTP (SSH) · Wake (if WoL) · — · Edit · Duplicate · Add/Remove favorites ·
+Move to group ▸ · Copy `user@host` · — · Delete (destructive).
 
-## 9. Dialogues de prompts (`features/prompts`)
+## 9. Prompt dialogs (`features/prompts`)
 
-- **Clé d'hôte inconnue** : icône `ShieldQuestion`, « Première connexion à db.internal:22 », type de clé,
-  empreinte `SHA256:…` en `font-mono` sélectionnable, texte « Vérifiez cette empreinte auprès de l'administrateur. »,
-  boutons « Annuler » / « Faire confiance et continuer » (primaire).
-- **Clé d'hôte changée** (erreur, pas un prompt) : `ShieldAlert` rouge, ancienne et nouvelle empreintes, explication
-  (§7 de `03-design.md`), boutons « Fermer » et « Supprimer l'ancienne clé… ». Ce dernier ouvre une seconde confirmation
-  où il faut taper le nom d'hôte.
-- **Mot de passe / passphrase** : champ masqué avec œil, « Mémoriser dans le trousseau », « Annuler » / « Se connecter ».
-- **Keyboard-interactive (2FA)** : une question par champ, avec l'écho selon le serveur (`echo=false` → masqué).
+- **Unknown host key** : `ShieldQuestion` icon, "First connection to db.internal:22", key type,
+  fingerprint `SHA256:…` in `font-mono`, selectable, text "Verify this fingerprint with the administrator.",
+  buttons "Cancel" / "Trust and continue" (primary).
+- **Host key changed** (error, not a prompt) : red `ShieldAlert`, old and new fingerprints, explanation
+  (§7 of `03-design.md`), buttons "Close" and "Delete the old key…". The latter opens a second confirmation
+  where you must type the host name.
+- **Password / passphrase** : masked field with eye, "Remember in the keyring", "Cancel" / "Connect".
+- **Keyboard-interactive (2FA)** : one question per field, with echo depending on the server (`echo=false` → masked).
 
-## 10. Onglet Paramètres
-
-Un onglet comme les autres, après les sessions (T31). Navigation verticale à gauche (200 px) et contenu à droite
+## 10. Settings tab
+A tab like the others, after the sessions (T31). Vertical navigation on the left (200 px) and content on the right
 (max 720 px) :
-- **Apparence** : thème, langue, réduire les animations, confirmer la fermeture d'un onglet connecté.
-- **Terminal** : thème, police, taille, interligne, curseur, défilement arrière, copier à la sélection. (La cloche
-  attendra qu'un code l'écoute.)
-- **SSH** : délai de connexion et keepalive par défaut, serveurs connus (ceux du `known_hosts` de TunL, avec
-  « Oublier »).
-- **SFTP** : dossier de téléchargement.
-- **RDP** : client détecté (chemin, version) ou « introuvable », programme choisi à la main.
-- **Disponibilité** : activer les sondes, intervalle.
-- **À propos** : version, licence, code source, dossiers de configuration et des journaux (afficher).
 
-Chaque réglage s'applique **immédiatement**, sans bouton Enregistrer, avec un toast discret en cas d'erreur.
+- **Appearance** : theme, language, reduce animations, confirm closing a connected tab.
+- **Terminal** : theme, font, size, line spacing, cursor, scrollback, copy on selection. (The bell
+  waits for a code to listen).
+- **SSH** : connection delay and keepalive by default, known servers (those in TunL's `known_hosts`, with
+  "Forget").
+- **SFTP** : download folder.
+- **RDP** : client detected (path, version) or "not found", program chosen by hand.
+- **Availability** : enable probes, interval.
+- **About** : version, license, source code, configuration and log folders (show).
 
-## 11. Import `~/.ssh/config` (dialogue large)
+Every setting applies **immediately**, without a Save button, with a discreet toast on error.
 
-Tableau avec cases à cocher :
-`Host` · `HostName` · `User` · `Port` · clé · bastion (`ProxyJump` résolu) · avertissements (options ignorées, par
-exemple `ProxyCommand`).
-Les hôtes génériques (`*`) sont exclus d'office. Les doublons (même hôte + port + utilisateur qu'une connexion
-existante) sont décochés et marqués « Déjà présent ».
-En bas : « Importer dans le groupe [▾] » puis « Importer N connexions ».
+## 11. Import `~/.ssh/config` (wide dialog)
+
+Table with checkboxes :
+`Host` · `HostName` · `User` · `Port` · key · bastion (`ProxyJump` resolved) · warnings (ignored options, e.g.
+example `ProxyCommand`.
+Generic hosts (`*`) are excluded automatically. Duplicates (same host + port + user as an existing connection
+already exists) are unchecked and marked "Already present".
+At the bottom: "Import into group [▾]" then "Import N connections".
