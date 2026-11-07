@@ -1,145 +1,121 @@
-# 02 — Décisions d'architecture
+# 02 — Architecture decisions
 
-Chaque décision est **actée**. L'agent de code ne la remet pas en cause.
-S'il pense qu'une décision bloque, il le signale dans son compte rendu, sans la contourner.
+Each decision is **final**. The code agent does not question it.
+If he thinks a decision is blocking, he flags it in his report, without working around it.
 
 ---
 
-## D01 — Tauri 2 + Rust + interface web
+## D01 — Tauri 2 + Rust + web interface
 
-**Décision.** Tauri 2 (WebKitGTK 4.1) avec un backend Rust et une interface React.
+**Decision.** Tauri 2 (WebKitGTK 4.1) with a Rust backend and a React interface.
 
-**Pourquoi.**
-- Liberté de design totale : l'app a la même allure sous KDE, GNOME et le reste.
-- Le Rust gère le réseau et les secrets avec des bibliothèques mûres (russh, oo7).
-- Paquet léger (pas de Chromium embarqué, contrairement à Electron).
-- Le Web + TypeScript est le terrain où un modèle de code local est le plus fiable.
+**Why.**
+- Total design freedom : the app looks the same under KDE, GNOME and the rest.
+- Rust handles the network and secrets with mature libraries (russh, oo7).
+- Light package (no embedded Chromium, unlike Electron).
+- Web + TypeScript is the area where a local code model is most reliable.
 
-**Écartés.**
-- GTK4 / libadwaita (look GNOME sous Plasma, et gtk-rs est difficile pour un petit modèle).
-- Qt6 / QML + Kirigami (QML mal maîtrisé par les modèles, terminal difficile à intégrer).
-- Electron (lourd).
-- Python (rejeté par Florian).
+**Rejected.**
+- GTK4 / libadwaita (GNOME look under Plasma, and gtk-rs is hard for a small model).
+- Qt6 / QML + Kirigami (QML poorly mastered by the models, terminal hard to integrate).
+- Electron (heavy).
+- Python (rejected by Florian).
 
-**Conséquence.** WebKitGTK n'est pas Chromium. On teste l'UI dans la vraie fenêtre Tauri, pas seulement dans Firefox.
-Sur certains GPU NVIDIA, WebKitGTK affiche une fenêtre blanche : la variable `WEBKIT_DISABLE_DMABUF_RENDERER=1`
-est documentée dans le README (T39).
+**Consequence.** WebKitGTK is not Chromium. We test the UI in the real Tauri window, not only in Firefox.
+On some NVIDIA GPUs, WebKitGTK displays a white window : the `WEBKIT_DISABLE_DMABUF_RENDERER=1` variable is documented in the README (T39).
 
-## D02 — React 19 + shadcn/ui (style `radix-nova`, primitives Radix)
+## D02 — React 19 + shadcn/ui (style `radix-nova`, Radix primitives)
 
-**Pourquoi.** C'est l'écosystème le plus représenté dans l'entraînement des modèles. shadcn fournit des composants
-accessibles et beaux, copiés dans le dépôt, donc modifiables. Radix plutôt que Base UI : les modèles écrivent
-`asChild` par réflexe, ce qui casse avec Base UI.
+**Why.** It's the most represented ecosystem in the training of models. shadcn provides accessible and beautiful components, copied into the repository, therefore modifiable. Radix rather than Base UI : the models write `asChild` by reflex, which breaks with Base UI.
 
-**Écartés.** Svelte 5 (confusion runes / Svelte 4 chez les modèles), SolidJS (peu de données d'entraînement).
+**Rejected.** Svelte 5 (runes confusion / Svelte 4 among the models), SolidJS (little training data).
 
-## D03 — SSH natif avec russh, sans le binaire `ssh`
+## D03 — Native SSH with russh, without the `ssh` binary
 
-**Pourquoi.**
-- Contrôle complet : étapes visibles, prompts dans l'UI, mot de passe injecté depuis le trousseau.
-- SFTP sur la même pile.
-- Le rebond se fait par `direct-tcpip`.
-- Pas besoin de `flatpak-spawn --host` en Flatpak.
+**Why.**
+- Complete control : visible steps, prompts in the UI, password injected from the keyring.
+- SFTP on the same stack.
+- The jump is done via `direct-tcpip`.
+- No need for `flatpak-spawn --host` in Flatpak.
 
-**Contrepartie assumée.** Pas de `ProxyCommand`, pas de `ControlMaster`, pas de GSSAPI/Kerberos, pas de clés FIDO (`sk-*`)
-en v1. L'import de `~/.ssh/config` signale ces options comme ignorées au lieu de les taire.
+**Assumed trade-off.** No `ProxyCommand`, no `ControlMaster`, no GSSAPI/Kerberos, no FIDO keys (`sk-*`) in v1. The import of `~/.ssh/config` flags these options as ignored instead of omitting them.
 
-## D04 — RDP : FreeRDP 3 dans sa propre fenêtre en v1
+## D04 — RDP : FreeRDP 3 in its own window in v1
 
-**Pourquoi.** Afficher le bureau distant *dans* l'app suppose d'intégrer FreeRDP (C) ou IronRDP (Rust), de décoder
-et d'afficher un flux vidéo, et de gérer clavier, souris et presse-papiers. C'est le chantier le plus risqué du projet,
-et hors de portée d'un modèle local.
+**Why.** Displaying the remote desktop *in* the app means integrating FreeRDP (C) or IronRDP (Rust), decoding and displaying a video stream, and handling keyboard, mouse and clipboard. It's the riskiest part of the project, out of reach of a local model.
 
-**v1.** TunL pilote `sdl-freerdp` : identifiants via `/args-from:stdin`, options depuis la fiche de connexion,
-tunnel via bastion, suivi du processus.
-Le client SDL affiche lui-même ses dialogues (certificat, erreurs), ce qui convient.
+**v1.** TunL drives `sdl-freerdp` : credentials via `/args-from:stdin`, options from the connection form, tunnel via bastion, process tracking.
+The SDL client displays its own dialogs (certificate, errors), which is fine.
 
-**v2 envisagée.** IronRDP 0.17 intégré, affiché dans un `<canvas>`.
+**v2 considered.** IronRDP 0.17 integrated, displayed in a `<canvas>`.
 
-## D05 — Trousseau via `oo7`
+## D05 — Keyring via `oo7`
 
-**Pourquoi.** oo7 parle Secret Service hors sandbox. En Flatpak, il bascule sur le portail Secret, sans rien exposer
-aux autres apps. Chez Florian, `org.freedesktop.secrets` est servi par `ksecretd` (KWallet), vérifié.
-API asynchrone, cohérente avec tokio.
+**Why.** oo7 speaks Secret Service outside the sandbox. In Flatpak, it switches to the Secret portal, exposing nothing to other apps. At Florian's, `org.freedesktop.secrets` is served by `ksecretd` (KWallet), verified. Asynchronous API, consistent with tokio.
 
-**Règle.** Le frontend peut **écrire**, **tester la présence** et **supprimer** un secret, jamais le **lire**.
+**Rule.** The frontend can **write**, **test its presence** and **delete** a secret, never **read** it.
 
-## D06 — Fichiers JSON plutôt que SQLite
+## D06 — JSON files rather than SQLite
 
-**Pourquoi.** Quelques centaines de connexions au plus. JSON lisible, sauvegardable, versionnable par l'utilisateur,
-facile à exporter. Écriture atomique + `.bak`.
+**Why.** A few hundred connections at most. Readable, back-up-able, versionable by the user, easy to export. Atomic write + `.bak`.
 
-**Revoir si** on ajoute un historique de sessions ou des journaux consultables (v2).
+**Review if** we add a session history or browsable logs (v2).
 
-## D07 — Types partagés via `ts-rs`, pas `tauri-specta`
+## D07 — Shared types via `ts-rs`, not `tauri-specta`
 
-**Pourquoi.** ts-rs 12 est stable. tauri-specta est en `2.0.0-rc.25` et ses API changent d'une RC à l'autre.
-Les wrappers d'`invoke` sont écrits à la main dans `lib/ipc.ts`, typés par les bindings générés.
+**Why.** ts-rs 12 is stable. tauri-specta is at `2.0.0-rc.25` and its API changes from one RC to the next.
+The `invoke` wrappers are written by hand in `lib/ipc.ts`, typed by the generated bindings.
 
-**Réglage obligatoire** (`src-tauri/.cargo/config.toml`) :
+**Mandatory setting** (`src-tauri/.cargo/config.toml`) :
 - `TS_RS_EXPORT_DIR = ../src/bindings` ;
-- `TS_RS_LARGE_INT = "number"`, sinon les `i64` deviennent des `bigint`, que JSON ne produit pas.
+- `TS_RS_LARGE_INT = "number"`, else the `i64` become `bigint`s, which JSON does not produce.
 
-## D08 — Biome pour le lint et le format du frontend
+## D08 — Biome for linting and formatting the frontend
 
-**Pourquoi.** Un seul outil rapide, une seule config. Le modèle Vite propose `oxlint`, qu'on retire.
-`oxfmt` est encore en 0.x.
+**Why.** One fast tool, one config. The Vite template offers `oxlint`, which we remove. `oxfmt` is still at 0.x.
 
-## D09 — TypeScript 6, pas 7
+## D09 — TypeScript 6, not 7
 
-**Pourquoi.** TypeScript 7 (compilateur natif) est sorti, mais le modèle officiel Vite 8 fixe encore `~6.0`,
-et une partie de l'outillage dépend de l'API JS de TS 6.
+**Why.** TypeScript 7 (native compiler) is out, but the official Vite 8 template still sets `~6.0`, and part of the tooling depends on the TS 6 JS API.
 
-**À revoir** quand `create-vite` passera à 7.
+**Review when** `create-vite` moves to 7.
 
-## D10 — `known_hosts` propre à TunL + lecture de `~/.ssh/known_hosts`
+## D10 — `known_hosts` specific to TunL + reading of `~/.ssh/known_hosts`
 
-**Pourquoi.** On ne modifie pas les fichiers OpenSSH de l'utilisateur. On lit `~/.ssh/known_hosts` pour ne pas
-redemander une confiance déjà accordée. Toute nouvelle confiance est écrite dans le fichier de TunL.
+**Why.** We don't modify the user's OpenSSH files. We read `~/.ssh/known_hosts` to avoid re-asking for a trust already granted. Any new trust is written in TunL's file.
 
-## D11 — Une connexion SSH par onglet
+## D11 — One SSH connection per tab
 
-**Pourquoi.** Simplicité, isolation des pannes. La mutualisation (un seul lien pour shell + SFTP) viendra en v2 si besoin.
+**Why.** Simplicity, failure isolation. Sharing (one link for shell + SFTP) will come in v2 if needed.
 
-## D12 — Raccourcis compatibles avec le shell
+## D12 — Shell-compatible shortcuts
 
-**Pourquoi.** `Ctrl+W`, `Ctrl+K`, `Ctrl+R`… appartiennent au shell distant. Les raccourcis de l'app utilisent
-`Ctrl+Shift+…`, `Ctrl+PageUp/PageDown`, `Alt+1..9` et `Ctrl+,`. Table complète dans `03-design.md` §8.
+**Why.** `Ctrl+W`, `Ctrl+K`, `Ctrl+R`… belong to the remote shell. The app's shortcuts use `Ctrl+Shift+…`, `Ctrl+PageUp/PageDown`, `Alt+1..9` and `Ctrl+,`. Full table in `03-design.md` §8.
 
-## D13 — Décorations de fenêtre natives en v1
+## D13 — Native window decorations in v1
 
-**Pourquoi.** Une barre de titre personnalisée sous Linux oblige à réimplémenter le déplacement, le redimensionnement
-par les bords, les menus et le double-clic, avec des écarts entre KDE et GNOME sous Wayland.
-La v1 garde la barre native et soigne la barre d'outils interne. Une barre personnalisée est une option (T35),
-avec retour automatique aux décorations natives.
-T35 la range dans Paramètres › Apparence › Barre de titre (défaut : Système) ; la barre du haut devient alors la
-barre de titre, et `TUNL_TITLEBAR=native` impose la barre du système quoi que dise le réglage.
+**Why.** A custom title bar under Linux requires re-implementing moving, resizing by the edges, menus and double-click, with differences between KDE and GNOME under Wayland.
+v1 keeps the native bar and refines the internal toolbar. A custom bar is an option (T35), with automatic return to native decorations.
+T35 files it under Settings › Appearance › Title bar (default : System) ; the top bar then becomes the title bar, and `TUNL_TITLEBAR=native` forces the system bar regardless of what the setting says.
 
-## D14 — Identifiant et nom
+## D14 — Identifier and name
 
-- Dépôt GitHub : **`Fleorens/TunL`** (confirmé par Florian le 2026-09-26) → `https://github.com/Fleorens/TunL`.
-- Identifiant d'app (Tauri, Flatpak, D-Bus) : `io.github.fleorens.TunL`, dérivé du dépôt (exigence Flathub).
-- Nom affiché : **TunL**. Binaire et paquet : `tunl`.
+- GitHub repository : **`Fleorens/TunL`** (confirmed by Florian on 2026-09-26) → `https://github.com/Fleorens/TunL`.
+- App identifier (Tauri, Flatpak, D-Bus) : `io.github.fleorens.TunL`, derived from the repository (Flathub requirement).
+- Displayed name : **TunL**. Binary and package : `tunl`.
 
-## D15 — Licence
+## D15 — License
 
-**GPL-3.0-or-later**, confirmée par Florian le 2026-09-26. C'est l'usage des apps de bureau Linux, compatible avec
-Flathub et avec les dépendances (MIT / Apache-2.0).
-Les manifestes (`package.json`, `Cargo.toml`, `tauri.conf.json`) la déclarent dès T01. Le fichier `LICENSE`
-(texte intégral de la GPL v3) est ajouté en T39.
+**GPL-3.0-or-later**, confirmed by Florian on 2026-09-26. It's the usage of Linux desktop apps, compatible with Flathub and with the dependencies (MIT / Apache-2.0).
+The manifests (`package.json`, `Cargo.toml`, `tauri.conf.json`) declare it from T01. The `LICENSE` file (full text of GPL v3) is added in T39.
 
 ## D16 — Tauri 2.12
 
-Tauri passe de 2.11 à 2.12 (runtime, `tauri-build` 2.7, `@tauri-apps/api` 2.12), validé par Florian le 2026-10-11.
-Les plugins `opener` et `clipboard-manager` ajoutés en T20 l'imposent (`@tauri-apps/plugin-clipboard-manager` exige
-`@tauri-apps/api` ^2.12). La stack d'`AGENTS.md` et `docs/01-architecture.md` §2 sont alignées.
+Tauri goes from 2.11 to 2.12 (runtime, `tauri-build` 2.7, `@tauri-apps/api` 2.12), valid by Florian on 2026-10-11.
+The `opener` and `clipboard-manager` plugins added in T20 require it (`@tauri-apps/plugin-clipboard-manager` requires `@tauri-apps/api` ^2.12). The stack of `AGENTS.md` and `docs/01-architecture.md` §2 are aligned.
 
-## D17 — Un fichier distant édité est réécrit en place
+## D17 — An edited remote file is rewritten in place
 
-Retenu le 2026-10-30, à l'écriture de T57. À chaque enregistrement local, le fichier distant est ouvert en écriture
-avec troncature et réécrit, après vérification que sa taille et sa date n'ont pas changé depuis la dernière lecture.
-Pas de `.part` renommé par-dessus : en SFTP v3, OpenSSH refuse un `rename` vers un fichier existant (il faudrait
-l'extension `posix-rename@openssh.com`, que russh-sftp n'expose pas), et supprimer puis remplacer le fichier perdrait
-ses droits, son propriétaire, ses liens physiques et son contexte SELinux (un fichier de configuration en `0600`
-finirait en `0644`). Le prix : une coupure en pleine écriture laisse un fichier tronqué sur le serveur. La copie
-locale reste intacte, et l'enregistrement suivant renvoie le fichier entier.
+Adopted on 2026-10-30, when writing T57. On every local save, the remote file is opened for writing with truncation and rewritten, after verifying that its size and date have not changed since the last read.
+No `.part` renamed over it : in SFTP v3, OpenSSH refuses a `rename` to an existing file (it would need the `posix-rename@openssh.com` extension, which russh-sftp does not expose), and deleting then replacing the file would lose its permissions, its owner, its hard links and its SELinux context (a configuration file at `0600` would end up at `0644`).
+The cost : a cut mid-write leaves a truncated file on the server. The local copy stays intact, and the next save resends the whole file.
