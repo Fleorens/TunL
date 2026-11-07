@@ -11,8 +11,8 @@ Security already covered by `docs/08-revue-securite.md` and the defects frozen a
   (sessions, terminal, sidebar, SFTP, editor, palette, prompts, settings).
 - Captures of the mock (Playwright, Chromium): 40 screens in dark and in English (1280 × 800), a selection in light and
   in French, and in 960 × 600. No error nor warning in the console.
-- **Observed** : seen on a capture, or reproduced in the mock. **Assumed** : deduced from reading the code, with what
-  grounds it; the sheet confirms it with a contract test that fails today. **Reproduced (red test)** : the
+- **Observed**: seen on a capture, or reproduced in the mock. **Assumed**: deduced from reading the code, with what
+  grounds it; the sheet confirms it with a contract test that fails today. **Reproduced (red test)**: the
   sheet's contract test was run on the code of 2026-10-27 and fails for this reason only. All the batch 7 e2e and Vitest
   tests fail today (except the two non-regression guards); the Rust tests wait for APIs that their sheet creates, except
   `ssh_upload_race.rs`, which compiles and passes clippy on the current code.
@@ -43,7 +43,7 @@ Security already covered by `docs/08-revue-securite.md` and the defects frozen a
 | 20 | Palette | Group titles shown empty | observed | T51 |
 | 21 | Palette | `rdp://host` → toast "soon available" in a published version | observed | T51 |
 | 22 | Menus | "Remove from favorites ✓" | observed | T51 |
-| 23 | French | « Connexion relais », « Hôte sauteur » and « bastion » for the same thing | observed | T51 |
+| 23 | French | “Connexion relais”, “Hôte sauteur” and “bastion” for the same thing | observed | T51 |
 | 24 | Import | Notes and refusals in English in the French interface; file warnings never shown | observed | T52 |
 | 25 | Settings | Two close changes: the second clears the first | reproduced (red test) | T53 |
 | 26 | Probes | An error toast every round when the probe fails | reproduced (red test) | T53 |
@@ -51,7 +51,7 @@ Security already covered by `docs/08-revue-securite.md` and the defects frozen a
 
 ## Dropped
 
-- **SFTP transfers limited by latency** : false. russh-sftp 3.0.1 already sends several reads and writes
+- **SFTP transfers limited by latency**: false. russh-sftp 3.0.1 already sends several reads and writes
   at once (`max_concurrent_reads`, `max_concurrent_writes`).
 - Closing an SFTP tab during a transfer, synchronous `save_store` under lock, double sort of the entries, FreeRDP
   detection redone on every open, RDP connection lost at the bastion not reported: no visible effect at
@@ -61,6 +61,6 @@ Security already covered by `docs/08-revue-securite.md` and the defects frozen a
 
 ## Florian's responses (2026-10-27)
 
-1. **Technical error messages in English** : we keep them (no translation of all the messages). The help
+1. **Technical error messages in English**: we keep them (no translation of all the messages). The help
    translated by error type of T45 is enough.
-2. **Missing functions** : retained and scoped in `docs/10-fonctions-a-venir.md` (lots 8 and 9).
+2. **Missing functions**: retained and scoped in `docs/10-fonctions-a-venir.md` (lots 8 and 9).

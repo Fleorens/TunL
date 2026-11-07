@@ -22,7 +22,7 @@ sudo apt install libwebkit2gtk-4.1-dev libssl-dev build-essential curl wget file
 sudo pacman -S --needed webkit2gtk-4.1 base-devel curl wget file openssl libappindicator-gtk3 librsvg freerdp
 ```
 
-`rustup component add rustfmt clippy` if `cargo fmt` or `cargo clippy` answers « not installed ».
+`rustup component add rustfmt clippy` if `cargo fmt` or `cargo clippy` answers “not installed”.
 
 Florian's machine (Fedora 44, KDE Plasma Wayland), checked on 2026-09-26: everything is already present,
 including `rustfmt` and `clippy`. `sudo` asks for a password: **the agent never runs `sudo`**. If a system package
@@ -66,7 +66,7 @@ is missing, it stops and reports it.
 | TS bindings in `bigint` | `src-tauri/.cargo/config.toml` must set `TS_RS_LARGE_INT = "number"` |
 | Generated bindings in `src-tauri/bindings/` | `TS_RS_EXPORT_DIR` missing from `src-tauri/.cargo/config.toml` |
 | `shadcn add` asks a question and blocks | launch with `CI=1` and `-y`, and stdin closed: `CI=1 npx shadcn add x -y </dev/null` |
-| `npm run e2e`: « Executable doesn't exist » | no system Chromium: `export TUNL_CHROMIUM=/path/to/chromium`, or `npx playwright install chromium` |
+| `npm run e2e`: “Executable doesn't exist” | no system Chromium: `export TUNL_CHROMIUM=/path/to/chromium`, or `npx playwright install chromium` |
 | Port 1420 in use | an old `npm run dev` is still running: `pkill -f "vite"` |
 | Launched from the VS Code terminal, an Electron app starts as Node | inherited `ELECTRON_RUN_AS_NODE=1` variable. No effect on Tauri, but `env -u ELECTRON_RUN_AS_NODE` if in doubt |
 

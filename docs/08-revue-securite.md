@@ -182,7 +182,7 @@ Re-reading of pass 1, looking for the flaws it did not cover, checks on the bina
 
 | # | Verdict | Why |
 |---|---|---|
-| 1 | **false** | `RUSTSEC-2023-0071` does not appear because `src-tauri/.cargo/audit.toml` ignores it. Without this file (`cargo audit -f src-tauri/Cargo.lock` from the root): « 1 vulnerability found », `rsa 0.10.0-rc.18`, no patched version. The exception stays, its justification holds (TunL signs with RSA, never decrypts). |
+| 1 | **false** | `RUSTSEC-2023-0071` does not appear because `src-tauri/.cargo/audit.toml` ignores it. Without this file (`cargo audit -f src-tauri/Cargo.lock` from the root): “1 vulnerability found”, `rsa 0.10.0-rc.18`, no patched version. The exception stays, its justification holds (TunL signs with RSA, never decrypts). |
 | 2 | right, attribution corrected | The 6 warnings exist, but `glib` and `proc-macro-error` come from `gtk` (Tauri), `yoke-derive` from `tao`/`tauri`; only `zbus_names`/`zvariant*` come from `oo7`. None is exploitable by TunL. |
 | 3 | rejected | A file name from the server, shown to the user in an SFTP error, is not a secret: S7 does not apply. |
 | (§4) | compliant | The 2FA answer is hidden when the server poses `echo: false`: `src/features/prompts/PromptInteractive.tsx:66`. |
@@ -204,16 +204,16 @@ Re-reading of pass 1, looking for the flaws it did not cover, checks on the bina
   `script-src-elem inline` (inline script), `script-src-elem https://cdnjs…` (external script), `connect-src
   https://example.com/` (`fetch` refused, `TypeError`), `script-src eval` (`setTimeout` with a string). An `eval`
   launched from the inspector's console passes: it's the inspector that bypasses the CSP, not the page.
-- **Context menu** : a `contextmenu` on the page is cancelled; in a text field, it passes (native menu).
-- **S4** : `rdp/launch_tests.rs`, `the_arguments_go_on_stdin_and_only_args_from_stdin_on_the_command_line` launches a
+- **Context menu**: a `contextmenu` on the page is cancelled; in a text field, it passes (native menu).
+- **S4**: `rdp/launch_tests.rs`, `the_arguments_go_on_stdin_and_only_args_from_stdin_on_the_command_line` launches a
   fake FreeRDP and checks that its `argv` equals `/args-from:stdin` alone; `launch()` is the only FreeRDP launch.
-- **S12** : `grep -rn "Command::new" src-tauri/src` → only two sites, `rdp/launch.rs:46` (the client) and
+- **S12**: `grep -rn "Command::new" src-tauri/src` → only two sites, `rdp/launch.rs:46` (the client) and
   `rdp/detect.rs:133` (its detection). Neither the `~/.ssh/config` import nor the JSON import can launch a program.
-- **S16** : `npm audit --omit=dev` → 0; full `npm audit` → `@vitest/mocker` (moderate) and `braces` (high),
+- **S16**: `npm audit --omit=dev` → 0; full `npm audit` → `@vitest/mocker` (moderate) and `braces` (high),
   test and build tools only.
-- **Flatpak** (manifest) : each `finish-args` is commented; no `--filesystem=home`, no
+- **Flatpak** (manifest): each `finish-args` is commented; no `--filesystem=home`, no
   `--talk-name=org.freedesktop.Flatpak`; `~/.ssh` read-only; FreeRDP compiled in the sandbox.
-- **CI** : actions pinned by commit, `permissions: contents: read` except the release job (`contents: write`,
+- **CI**: actions pinned by commit, `permissions: contents: read` except the release job (`contents: write`,
   draft only), no `pull_request_target`, no `${{ github.event… }}` expression in a `run`.
 
 ### 4. Threats: addition
@@ -231,8 +231,8 @@ Re-reading of pass 1, looking for the flaws it did not cover, checks on the bina
 - [x] `npm audit` advisory on `braces` (via `micromatch` → `fast-glob` → the `shadcn` CLI): denial of service by a
   trap file pattern, in a development tool we launch ourselves; nothing is shipped in the app, and no version of
   `shadcn` fixes it. (`@vitest/mocker`: fixed, Vitest moved to 5.0.5.)
-- ~~Rust cache in the release job~~ : fixed, the release job no longer uses a cache.
-- ~~Probes every 60 s~~ : mitigated, Florian's decision. One TCP connection per address **every 5 minutes** by
+- ~~Rust cache in the release job~~: fixed, the release job no longer uses a cache.
+- ~~Probes every 60 s~~: mitigated, Florian's decision. One TCP connection per address **every 5 minutes** by
   default (`model/review_t40_tests.rs`), sending nothing; very strict `sshguard` or `fail2ban` may still count it.
   Adjustable from 15 s to 1 h, or disableable, in Settings.
 
@@ -253,7 +253,7 @@ registering a secret fails there, which remains to be seen on Florian's machine.
 | S15 (probes off) | 5 min without action, `ss` every 0.2 s | OK: no connection to the hosts |
 | S15 (probes on, 15 s) | probe state in the interface, `nstat` over 60 s compared to probes off | OK: 7 more connections for 2 addresses (one per address and per round); the host behind the bastion is `skipped`, no packet to it |
 | S1 | password session with "remember", JSON export, `grep` of the password | OK: absent from configuration, data, logs, export and the app output |
-| S8 | logs after the session | OK: no secret; only « system keyring unavailable ». `Debug` level (russh messages) in development only, `Info` in release (`src-tauri/src/lib.rs:44`) |
+| S8 | logs after the session | OK: no secret; only “system keyring unavailable”. `Debug` level (russh messages) in development only, `Info` in release (`src-tauri/src/lib.rs:44`) |
 | S9 | `stat` | OK: folder 700, `connections.json`, `.bak`, `known_hosts`, `settings.json` and export in 600; logs in 664, in a 700 folder |
 | Host key | test server recreated (new key) | OK: connection refused (`hostKeyChanged`) before any authentication |
 | Network listening | `ss -tlnp` | OK: the app listens on no port (the one seen during the trial came from the WebKit inspector, enabled for the trial) |
@@ -262,5 +262,5 @@ S1 with a real keyring, on Florian's machine (.rpm package v0.1.0, 2026-10-25): 
 
 Flatpak (T40 §3), on Florian's machine (Fedora, local build of the manifest, 2026-10-25): build and installation
 succeeded; icon in the menu; SSH session by password; remembered password absent from
-`~/.var/app/io.github.fleorens.TunL`; the sandbox sees of `~` only `.ssh`, `Downloads`, `.var` and
+`~/.var/app/io.github.fleorens.TunL`; the sandbox sees of `~` only `.ssh`, `Téléchargements` (Downloads), `.var` and
 `.local/share/flatpak` (Flatpak's `--user` installation). RDP not tried (no RDP server at hand). OK.

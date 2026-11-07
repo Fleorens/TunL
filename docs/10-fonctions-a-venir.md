@@ -23,7 +23,7 @@ Deferred for now: port redirections, agent transfer.
   refuses a folder, so the test of T47 stays true (choice made when writing the sheets, 2026-10-30).
 
 ### SFTP: edit a remote file (T57 engine, T57b interface)
-- « Modify » downloads the file into a private folder (`$XDG_RUNTIME_DIR/tunl/edit/…`, 0700, cleared on closing
+- “Modify” downloads the file into a private folder (`$XDG_RUNTIME_DIR/tunl/edit/…`, 0700, cleared on closing
   the tab and on startup), then opens it with the default application (plugin `opener`).
 - On every local save, the file is sent back, **rewritten in place** (decision D17 of `docs/02`: no `.part`,
   which would lose rights and owner). If the remote file changed in the meantime (size or date), we do not
@@ -32,8 +32,8 @@ Deferred for now: port redirections, agent transfer.
 - To re-read with `docs/06-securite.md`: content never logged, private folder, nothing outside the edit folder.
 
 ### SSH ↔ SFTP in one click (T58)
-- From an SSH tab: « Open in SFTP » (tab menu, palette) opens an SFTP tab on the same connection.
-- From an SFTP tab: « Open a terminal here » opens an SSH tab that does `cd` in the displayed folder (escaped
+- From an SSH tab: “Open in SFTP” (tab menu, palette) opens an SFTP tab on the same connection.
+- From an SFTP tab: “Open a terminal here” opens an SSH tab that does `cd` in the displayed folder (escaped
   path for the shell).
 - A new connection every time (no multiplexing on the existing link): simpler, and each tab stays independent.
 
@@ -44,7 +44,7 @@ Deferred for now: port redirections, agent transfer.
 
 ### Reopen the tabs from last time (T60)
 - On close, TunL keeps the list of tabs (saved connection and type; never a quick connection, never a secret).
-- On startup, the home screen proposes « Reopen 3 tabs ». Setting: Never / Ask (default) / Always.
+- On startup, the home screen proposes “Reopen 3 tabs”. Setting: Never / Ask (default) / Always.
 - A connection deleted from here is ignored without error.
 
 ### Set aside when writing batch 8
@@ -60,7 +60,7 @@ Deferred for now: port redirections, agent transfer.
 - Separate file `snippets.json` (0600, atomic write like the store), to not change the version of
   `connections.json`.
 - A command: name, text (multi-line), connections or groups where it is proposed (all by default).
-- Sent from the palette (« Send: … ») or the terminal menu, with bracketed paste: nothing runs without Enter.
+- Sent from the palette (“Send: …”) or the terminal menu, with bracketed paste: nothing runs without Enter.
   Management in Settings.
 - A command is not a secret: the documentation and the interface say so (do not put a password in it).
 
@@ -68,13 +68,13 @@ Deferred for now: port redirections, agent transfer.
 - Generate an ed25519 key pair in `~/.ssh/` (0600 / 0644), with optional passphrase, without ever overwriting an
   existing file. From Settings → SSH and from the Authentication tab of the editor.
 - Install the public key on a server (like `ssh-copy-id`): add to `~/.ssh/authorized_keys` via SFTP, create the
-  folder in 0700 and the file in 0600, without duplication. Then offer to switch the connection to « Private key ».
+  folder in 0700 and the file in 0600, without duplication. Then offer to switch the connection to “Private key”.
 
 ### Quick RDP (T63)
 - `rdp://host[:port]` opens an RDP tab directly: direct connection only (no bastion), no stored password (FreeRDP
   asks for it), the default RDP settings of Settings.
 - New backend command for a quick RDP target. T63 **takes over the contract** of T51 on `rdp://` (Enter opens the
-  tab; « Save as new connection… » stays proposed).
+  tab; “Save as new connection…” stays proposed).
 
 ### Terminal in panes (T64 model, T64b render and focus, T64c close and reconnect in the store, T64d on screen)
 - An SSH tab can be split into panes (vertical / horizontal, tree of splits); each pane is a full session in its
@@ -84,17 +84,17 @@ Deferred for now: port redirections, agent transfer.
 
 ### Decisions taken when writing batch 9 (2026-11-01)
 
-- **Saved commands** : unreadable `snippets.json` → quarantined like `connections.json` (never silently replaced
+- **Saved commands**: unreadable `snippets.json` → quarantined like `connections.json` (never silently replaced
   by an empty list). Multiple lines only go with bracketed paste; if the shell did not request this mode (`dash`,
   old `bash`), nothing is sent and a toast says so. No final Enter, ever. The terminal gains a right-click menu
   (Copy, Paste, Saved commands).
-- **SSH keys** : `rand 0.10` becomes a direct dependency of `tunl`, with only the functionality russh already
+- **SSH keys**: `rand 0.10` becomes a direct dependency of `tunl`, with only the functionality russh already
   enables (no new crate in `Cargo.lock`). The installation goes through a short SFTP session without a tab (same
   bastions and same questions as a tab), launched from the menu of an SSH connection; the line written is rebuilt
   from the key (`to_openssh`), never copied from the local file, and added at the end of the file.
-- **Quick RDP** : target without a saved connection, `RdpSettings::default()`, no password read nor asked by TunL
+- **Quick RDP**: target without a saved connection, `RdpSettings::default()`, no password read nor asked by TunL
   (FreeRDP asks for it). The `rdp://` tests of T51 are replaced by those of T63.
-- **Panes** : `sessions` stays the list of tabs (T59, T60 unchanged); the panes in addition live in
+- **Panes**: `sessions` stays the list of tabs (T59, T60 unchanged); the panes in addition live in
   `layouts[tabId]`, the first pane is the tab itself. At most 4 panes per tab, not reopened on startup (T60
   reopens only one pane per tab). Each terminal lives in an element created once and moved from one location to
   another: a split never recreates a terminal. Shortcuts: `Ctrl+Shift+D` (to the right), `Ctrl+Shift+S` (at the
