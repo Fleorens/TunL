@@ -1,268 +1,266 @@
-# Revue de sécurité — TunL v0.1.0
+# Security review — TunL v0.1.0
 
-Revue menée sur le code livré, dans le dépôt. Deux passes :
+Review carried out on the delivered code, in the repository. Two passes:
 
-- **Passe 1 — lecture du code (modèle local)** : ce document. Constats relevés en lisant le code, sans corriger.
-- **Passe 2 — revue finale et liste de publication** (`tasks/T40-revue-securite-release.md`) : les constats triés et
-  corrigés, la CSP sur le binaire, le Flatpak, la publication `v0.1.0`.
+- **Pass 1 — code reading (local model)**: this document. Findings noted while reading the code, without fixing.
+- **Pass 2 — final review and release checklist** (`tasks/T40-revue-securite-release.md`): the tried and fixed
+  findings, the CSP on the binary, the Flatpak, the `v0.1.0` release.
 
-## Passe 1 — lecture du code (modèle local)
+## Pass 1 — code reading (local model)
 
-### 1. Tableau des constats
+### 1. Findings table
 
-Du plus grave au moins grave. Un constat n'est retenu que s'il a un scénario concret (qui fournit la donnée, le chemin
-dans le code, ce qui arrive) ; « pourrait être plus robuste » ne compte pas.
+From most to least severe. A finding is only retained if it has a concrete scenario (who provides the data, the path
+in the code, what happens); "could be more robust" does not count.
 
-| # | Gravité | Règle | Où | Scénario | Correctif proposé |
+| # | Severity | Rule | Where | Scenario | Proposed fix |
 |---|---|---|---|---|---|
-| 1 | mineur | S16 | `src-tauri/.cargo/audit.toml:5` | `cargo audit` (650 deps) ne remonte plus `RUSTSEC-2023-0071` (rsa) : la ligne `ignore` protège un advisory qui n'existe plus. Le commentaire lui-même dit de la supprimer dès que russh dépend d'une version corrigée — ce qui semble fait. Si rsa regresse plus tard, la ligne serait muette et trompeuse. | Supprimer la ligne `RUSTSEC-2023-0071` et son commentaire, après avoir confirmé que russh utilise un rsa patché. |
-| 2 | mineur | S16 | `src-tauri/.cargo/audit.toml:1` | `cargo audit` remonte 6 warnings non ignorés : 4 « unmaintained » (`proc-macro-error`, `zbus_names`, `zvariant`, `zvariant_derive`), 1 « unsound » (`glib`, RUSTSEC-2024-0429), 1 « yanked » (`yoke-derive`). Transitives d'`oo7` (backend trousseau). Aucune n'est critique pour TunL (TunL n'utilise pas `VariantStrIter` de glib). | Aucune action ; surveiller le correctif de glib. |
-| 3 | mineur | S7 | `src-tauri/src/sftp/ops.rs:71,73` | `map_sftp_error` construit `{op}: permission denied: {path}` / `{op} failed: {path}`. Pour `count` et `remove`, `path`/`current` descend dans des noms de dossier **fournis par le serveur** (ops.rs:152,187). Un serveur malveillant renvoyant un nom de dossier contenant des données sensibles les ferait réapparaître dans un message d'erreur. Ce n'est pas un secret enregistré, donc non bloquant. | Retirer `{path}` du message, ou l'assainir. |
+| 1 | minor | S16 | `src-tauri/.cargo/audit.toml:5` | `cargo audit` (650 deps) no longer reports `RUSTSEC-2023-0071` (rsa): the `ignore` line protects an advisory that no longer exists. The comment itself says to remove it as soon as russh depends on a patched version — which seems done. If rsa regresses later, the line would be mute and misleading. | Remove the `RUSTSEC-2023-0071` line and its comment, after confirming that russh uses a patched rsa. |
+| 2 | minor | S16 | `src-tauri/.cargo/audit.toml:1` | `cargo audit` reports 6 unignored warnings: 4 "unmaintained" (`proc-macro-error`, `zbus_names`, `zvariant`, `zvariant_derive`), 1 "unsound" (`glib`, RUSTSEC-2024-0429), 1 "yanked" (`yoke-derive`). Transitive deps of `oo7` (keyring backend). None is critical for TunL (TunL does not use `VariantStrIter` from glib). | No action; watch the glib fix. |
+| 3 | minor | S7 | `src-tauri/src/sftp/ops.rs:71,73` | `map_sftp_error` builds `{op}: permission denied: {path}` / `{op} failed: {path}`. For `count` and `remove`, `path`/`current` descends into folder names **provided by the server** (ops.rs:152,187). A malicious server returning a folder name containing sensitive data would make it reappear in an error message. This is not a stored secret, so not blocking. | Remove `{path}` from the message, or sanitize it. |
 
-Règles **conformes** (détail par règle ci-dessous) : S1, S2, S3, S4 (code), S5, S6, S8, S9, S10, S11, S12, S13 (code),
+Rules **compliant** (detail per rule below): S1, S2, S3, S4 (code), S5, S6, S8, S9, S10, S11, S12, S13 (code),
 S14, S15.
 
-### 2. Les règles S1 à S16
+### 2. The S1 to S16 rules
 
-#### S1 — Secrets uniquement dans le trousseau
+#### S1 — Secrets only in the keyring
 `grep -rn "create_item\|to_vec_pretty\|connections" src-tauri/src/secrets.rs src-tauri/src/store/exchange.rs`
-- `secrets.rs:172` : `create_item(..., value.expose().as_bytes(), true)` — le secret part dans le Secret Service (`oo7`),
-  jamais dans un fichier de TunL.
-- `store/exchange.rs:63` `export_file` ne clone que `groups` + `connections` : aucun champ secret dans l'export JSON.
-- Le frontend garde les secrets dans `secret-drafts.ts`, hors de react-hook-form, jamais en `localStorage` (seulement
-  `src/lib/theme.ts`, règle `local-storage`).
-Verdict : **conforme**.
+- `secrets.rs:172` : `create_item(..., value.expose().as_bytes(), true)` — the secret goes to the Secret Service
+  (`oo7`), never in a TunL file.
+- `store/exchange.rs:63` `export_file` only clones `groups` + `connections`: no secret field in the JSON export.
+- The frontend keeps secrets in `secret-drafts.ts`, outside react-hook-form, never in `localStorage` (only
+  `src/lib/theme.ts`, rule `local-storage`).
+Verdict: **compliant**.
 
-#### S2 — Le frontend ne lit jamais un secret
-`grep -n "secret_" src-tauri/src/commands/mod.rs` + `npm run rules` (règle `no-secret-read-command`).
-- Commandes enregistrées : `secret_set`, `secret_has`, `secret_delete` (`commands/mod.rs:165-167`). Aucune `secret_get`.
-- La règle `no-secret-read-command` (qui cherche `secret_get`/`secretGet` dans le TS et le Rust) est verte.
-Verdict : **conforme**.
+#### S2 — The frontend never reads a secret
+`grep -n "secret_" src-tauri/src/commands/mod.rs` + `npm run rules` (rule `no-secret-read-command`).
+- Saved commands: `secret_set`, `secret_has`, `secret_delete` (`commands/mod.rs:165-167`). No `secret_get`.
+- The `no-secret-read-command` rule (which looks for `secret_get`/`secretGet` in TS and Rust) is green.
+Verdict: **compliant**.
 
-#### S3 — Secrets en mémoire
+#### S3 — Secrets in memory
 `grep -rn "Zeroizing\|SecretValue(\*\*\*)" src-tauri/src`
-- `secrets.rs:47` `SecretValue(Zeroizing<String>)` (zeroize au drop), `:61` `Debug` manuel qui imprime `SecretValue(***)`.
-- `rdp/args.rs:51` `Debug` de `RdpArgs` écrit `/p:***`.
-- Tests : `secrets_tests.rs`, `rdp/args_tests.rs:280` `debug_never_shows_the_password`, `prompts_tests.rs:198`
+- `secrets.rs:47` `SecretValue(Zeroizing<String>)` (zeroize on drop), `:61` manual `Debug` that prints `SecretValue(***)`.
+- `rdp/args.rs:51` `Debug` of `RdpArgs` writes `/p:***`.
+- Tests: `secrets_tests.rs`, `rdp/args_tests.rs:280` `debug_never_shows_the_password`, `prompts_tests.rs:198`
   `assert!(!format!("{secret:?}").contains("hunter2"))`.
-Verdict : **conforme**.
+Verdict: **compliant**.
 
-#### S4 — Aucun secret dans un argument de processus
+#### S4 — No secret in a process argument
 `grep -n "\.arg(\|args-from" src-tauri/src/rdp/launch.rs`
-- `launch.rs:48` : `command.arg("/args-from:stdin")` seul ; les arguments (mot de passe inclus) sont écrits sur le stdin
-  (`launch.rs:60-62`), jamais dans `cmdline`.
-Verdict : **conforme dans le code**. À confirmer à la main :
-`cat /proc/$(pgrep -f freerdp)/cmdline | tr '\0' ' '` pendant une session RDP → ne montre que `/args-from:stdin`.
+- `launch.rs:48` : `command.arg("/args-from:stdin")` alone; the arguments (password included) are written to stdin
+  (`launch.rs:60-62`), never in `cmdline`.
+Verdict: **compliant in code**. To confirm by hand:
+`cat /proc/$(pgrep -f freerdp)/cmdline | tr '\0' ' '` during an RDP session → shows only `/args-from:stdin`.
 
-#### S5 — Rien d'injectable dans les arguments FreeRDP
+#### S5 — Nothing injectable in the FreeRDP arguments
 `grep -n "no_control\|reserved\|is_control" src-tauri/src/rdp/args.rs src-tauri/src/model/validate_args.rs`
-- `args.rs:192` `no_control` refuse `\n`, `\r`, caractères de contrôle sur host/name/serverName/username/domain/password.
-- `validate_args.rs:112` `validate_extra_args` refuse les flags réservés (`/p:`, `/u:`, `/v:`, `/args-from`,
-  `/server-name`…) et les caractères de contrôle.
-Verdict : **conforme**.
+- `args.rs:192` `no_control` rejects `\n`, `\r`, control characters on host/name/serverName/username/domain/password.
+- `validate_args.rs:112` `validate_extra_args` rejects the reserved flags (`/p:`, `/u:`, `/v:`, `/args-from`,
+  `/server-name`…) and control characters.
+Verdict: **compliant**.
 
-#### S6 — Clés d'hôte
+#### S6 — Host keys
 `grep -n "HostKeyStatus\|Revoked\|Changed" src-tauri/src/ssh/known_hosts.rs` + `commands/prompts.rs`
-- `known_hosts.rs:61` `check` : inconnue → `Unknown` (refus par défaut), différente → `Changed` (refus, sans « continuer »),
-  `@revoked` → `Revoked` (refus sans question). `known_hosts.rs:119` `learn` écrit en `0o600`.
-- `commands/prompts.rs:24` `known_host_remove` exige un nom d'hôte non vide avant de supprimer.
-- `model/connection.rs:141` `RdpCertPolicy { Prompt, Tofu }` : aucune option `Ignore`.
-Verdict : **conforme**. À confirmer à la main : rotation de clé (`scripts/test-env/rotate-host-key.sh`) → refus ;
-suppression seulement en tapant le nom d'hôte ; RDP via bastion, 2ᵉ session retrouve son certificat.
+- `known_hosts.rs:61` `check` : unknown → `Unknown` (refuse by default), different → `Changed` (refuse, no "continue"),
+  `@revoked` → `Revoked` (refuse without asking). `known_hosts.rs:119` `learn` writes in `0o600`.
+- `commands/prompts.rs:24` `known_host_remove` requires a non-empty host name before deleting.
+- `model/connection.rs:141` `RdpCertPolicy { Prompt, Tofu }` : no `Ignore` option.
+Verdict: **compliant**. To confirm by hand: key rotation (`scripts/test-env/rotate-host-key.sh`) → refuse;
+delete only by typing the host name; RDP via bastion, 2nd session finds its certificate back.
 
-#### S7 — Erreurs sans fuite
+#### S7 — Errors without leakage
 `grep -rn "format!\|AppError::new" src-tauri/src/ssh/error.rs src-tauri/src/sftp/ops.rs`
-- `error.rs:56` `AppError.message` est technique, en anglais. `map_russh_error` (`error.rs:38`) reformule sans recopier
-  ce que le serveur a envoyé.
-- `ops.rs:66` `map_sftp_error` : op + path, jamais le texte du serveur (voir constat 3).
-- `secrets.rs:110` `keyring_op`generic ; `rdp/commands.rs:74` log le `error.kind`, pas la valeur.
-Verdict : **conforme** (resque mineur : constat 3).
+- `error.rs:56` `AppError.message` is technical, in English. `map_russh_error` (`error.rs:38`) rephrases without copying
+  what the server sent.
+- `ops.rs:66` `map_sftp_error` : op + path, never the server text (see finding 3).
+- `secrets.rs:110` `keyring_op` generic; `rdp/commands.rs:74` logs `error.kind`, not the value.
+Verdict: **compliant** (minor risk: finding 3).
 
 #### S8 — Logs
 `grep -rn "log::" src-tauri/src | grep -iE "secret|password|passphrase|cmdline|args"`
-- Seuls noms d'hôte, ports, utilisateurs, étapes, codes d'erreur sont logués.
-- `rdp/launch.rs:24` `filter_log_line` jette les lignes contenant `password`, `passwd`, `/p:`, `credential`, `secret`.
-Verdict : **conforme**. À confirmer à la main : `grep -riE "password|passphrase|BEGIN .*PRIVATE" ~/.local/share/io.github.fleorens.TunL/logs`.
+- Only host names, ports, users, steps, error codes are logged.
+- `rdp/launch.rs:24` `filter_log_line` drops lines containing `password`, `passwd`, `/p:`, `credential`, `secret`.
+Verdict: **compliant**. To confirm by hand: `grep -riE "password|passphrase|BEGIN .*PRIVATE" ~/.local/share/io.github.fleorens.TunL/logs`.
 
-#### S9 — Permissions des fichiers
+#### S9 — File permissions
 `grep -rn "0o700\|0o600\|create_new" src-tauri/src/paths.rs src-tauri/src/store/file.rs src-tauri/src/ssh/known_hosts.rs`
-- `paths.rs:44` `ensure_private_dir` force `0700` ; `file.rs:49` `write_json_atomic` crée `.tmp` en `0600` par `create_new` ;
-  `known_hosts.rs:119` `.bak`/`known_hosts` en `0600` ; `exchange.rs:43` export en `0600`.
-Verdict : **conforme**. À confirmer à la main : `stat -c '%a %n' ~/.config/io.github.fleorens.TunL ~/.config/.../*`.
+- `paths.rs:44` `ensure_private_dir` forces `0700`; `file.rs:49` `write_json_atomic` creates `.tmp` in `0600` via `create_new`;
+  `known_hosts.rs:119` `.bak`/`known_hosts` in `0600`; `exchange.rs:43` export in `0600`.
+Verdict: **compliant**. To confirm by hand: `stat -c '%a %n' ~/.config/io.github.fleorens.TunL ~/.config/.../*`.
 
 #### S10 — Terminal
 `grep -rn "addon\|WebLinksAddon\|isOpenableUrl\|OUTPUT_CHUNK" src`
-- `use-xterm.ts:5-8` : aucun `addon-clipboard` (OSC 52) — seulement fit, search, web-links, webgl.
-- `use-xterm.ts:79` : un lien ne s'ouvre qu'avec `Ctrl+clic` et en `http`/`https` (`isOpenableUrl`), via `openExternal`.
-- `ssh/shell.rs:17` `OUTPUT_CHUNK = 64 KiB` ; `sftp/transfer.rs:21` `CHUNK_SIZE = 64 KiB` : sortie bornée.
-Verdict : **conforme**. À regarder à l'écran : un `cat` de 200 Mo ne gelé pas l'UI ; un lien ne s'ouvre qu'au Ctrl+clic.
+- `use-xterm.ts:5-8` : no `addon-clipboard` (OSC 52) — only fit, search, web-links, webgl.
+- `use-xterm.ts:79` : a link only opens with `Ctrl+click` and in `http`/`https` (`isOpenableUrl`), via `openExternal`.
+- `ssh/shell.rs:17` `OUTPUT_CHUNK = 64 KiB`; `sftp/transfer.rs:21` `CHUNK_SIZE = 64 KiB`: bounded output.
+Verdict: **compliant**. To look at on screen: a 200 MB `cat` does not freeze the UI; a link only opens on Ctrl+click.
 
 #### S11 — SFTP
 `grep -n "valid_name\|resolves_to_root\|validate_remote_path" src-tauri/src/sftp/ops.rs`
-- `ops.rs:17` `validate_remote_path` exige un chemin absolu sans NUL ; `:29` `valid_name` rejette `.`/`..`/`/`/NUL sur chaque
-  nom ; `:89,155,187` `list`/`count`/`remove` ignorent les noms qui pourraient s'éviter.
-- `:166` `remove` refuse la racine via `resolves_to_root` (`:217`) ; `:125` `chmod` borne le mode à `0o7777`.
-Verdict : **conforme**. À confirmer à la main : un serveur avec un nom de fichier `../x` → ignoré.
+- `ops.rs:17` `validate_remote_path` requires an absolute path without NUL; `:29` `valid_name` rejects `.`/`..`/`/`/NUL on each
+  name; `:89,155,187` `list`/`count`/`remove` ignore names that could escape.
+- `:166` `remove` refuses the root via `resolves_to_root` (`:217`); `:125` `chmod` bounds the mode to `0o7777`.
+Verdict: **compliant**. To confirm by hand: a server with a file name `../x` → ignored.
 
 #### S12 — Import `~/.ssh/config`
 `grep -n "Ignored\|ProxyCommand\|LocalCommand\|Match" src-tauri/src/import/ssh_config.rs`
-- `ssh_config.rs:261` `make_opt` met `ProxyCommand`, `LocalCommand`, `RemoteCommand`, `KnownHostsCommand`,
-  `LocalForward`… en `Opt::Ignored` et les signale en warning (`apply_block`), **sans jamais les exécuter**.
-Verdict : **conforme**. À confirmer à la main : `~/.ssh/config` avec `ProxyCommand`/`LocalCommand`/`Match exec`/
-`KnownHostsCommand` → rien exécuté (`strace -f -e execve`).
+- `ssh_config.rs:261` `make_opt` puts `ProxyCommand`, `LocalCommand`, `RemoteCommand`, `KnownHostsCommand`,
+  `LocalForward`… in `Opt::Ignored` and flags them as warnings (`apply_block`), **without ever executing them**.
+Verdict: **compliant**. To confirm by hand: `~/.ssh/config` with `ProxyCommand`/`LocalCommand`/`Match exec`/
+`KnownHostsCommand` → nothing executed (`strace -f -e execve`).
 
 #### S13 — WebView
-`grep -rn "csp\|devCsp" src-tauri/tauri.conf.json` + règle `no-html-injection`
-- `tauri.conf.json` : CSP stricte en production, `devCsp` désactivée en développement (le serveur Vite injecte des scripts).
-- Règle `no-html-injection` (`dangerouslySetInnerHTML`/`eval`/`new Function`) verte.
-Verdict : **conforme dans le code**. À confirmer sur le binaire de release (T05/T40) : sous Xvfb avec
-`WEBKIT_INSPECTOR_HTTP_SERVER=127.0.0.1:9333`, la balise/meta CSP est présente, `eval("1")` et l'injection d'un
-`<script>` en ligne sont refusés, `fetch("https://example.com")` est refusé (`connect-src`).
+`grep -rn "csp\|devCsp" src-tauri/tauri.conf.json` + rule `no-html-injection`
+- `tauri.conf.json` : strict CSP in production, `devCsp` disabled in development (the Vite server injects scripts).
+- Rule `no-html-injection` (`dangerouslySetInnerHTML`/`eval`/`new Function`) is green.
+Verdict: **compliant in code**. To confirm on the release binary (T05/T40): under Xvfb with
+`WEBKIT_INSPECTOR_HTTP_SERVER=127.0.0.1:9333`, the meta CSP tag is present, `eval("1")` and the injection of a
+`<script>` inline are refused, `fetch("https://example.com")` is refused (`connect-src`).
 
-#### S14 — Capacités Tauri minimales
+#### S14 — Minimal Tauri capabilities
 `cat src-tauri/capabilities/default.json`
-- `opener:allow-open-url` (portée `http://` et `https://`), `opener:allow-reveal-item-in-dir`, `clipboard-manager` lecture
-  et écriture de texte, `dialog:allow-open`/`save`, contrôles de fenêtre. Rien d'autre.
-Verdict : **conforme**.
+- `opener:allow-open-url` (scoped to `http://` and `https://`), `opener:allow-reveal-item-in-dir`, `clipboard-manager` read
+  and write of text, `dialog:allow-open`/`save`, window controls. Nothing else.
+Verdict: **compliant**.
 
-#### S15 — Réseau à l'initiative de l'utilisateur
+#### S15 — Network at the user's initiative
 `grep -n "PROBE_TIMEOUT\|MAX_PARALLEL_PROBES\|Skipped\|broadcast" src-tauri/src/probe.rs src-tauri/src/wol.rs src-tauri/src/ssh/forward.rs`
-- `probe.rs:19` timeout 2 s, `:21` 16 en parallèle, `:84` un hôte derrière un bastion est `Skipped` (aucun accès réseau).
-- `wol.rs:153` `wake_target` exclut un hôte avec bastion ; `forward.rs:20` `bind_local` lie en loopback seul.
-- Pas de télémétrie, pas de vérification de mise à jour.
-Verdict : **conforme**. À confirmer à la main : `ss -tnp` / `tcpdump -i any not port 22` 10 min, sondes coupées → aucune
-connexion ; actives → une connexion TCP par adresse.
+- `probe.rs:19` timeout 2 s, `:21` 16 in parallel, `:84` a host behind a bastion is `Skipped` (no network access).
+- `wol.rs:153` `wake_target` excludes a host with a bastion; `forward.rs:20` `bind_local` binds to loopback only.
+- No telemetry, no update check.
+Verdict: **compliant**. To confirm by hand: `ss -tnp` / `tcpdump -i any not port 22` 10 min, probes off → no
+connection; on → one TCP connection per address.
 
-#### S16 — Dépendances
-`npm audit --omit=dev` et `cd src-tauri && cargo audit`
-- `npm audit` : **0 vulnérabilités**.
-- `cargo audit` : exit 0, 6 warnings (constat 2), `RUSTSEC-2023-0071` absent (constat 1). Lockfiles commités, audit en CI
+#### S16 — Dependencies
+`npm audit --omit=dev` and `cd src-tauri && cargo audit`
+- `npm audit` : **0 vulnerabilities**.
+- `cargo audit` : exit 0, 6 warnings (finding 2), `RUSTSEC-2023-0071` absent (finding 1). Lockfiles committed, audit in CI
   (T37).
-Verdict : **conforme** (constats 1 et 2).
+Verdict: **compliant** (findings 1 and 2).
 
-### 3. Menaces de `docs/06-securite.md` §1
+### 3. Threats of `docs/06-securite.md` §1
 
-| Actif | Menace | Protection | Test |
+| Asset | Threat | Protection | Test |
 |---|---|---|---|
-| Secrets (mot de passe, passphrase, 2FA) | fuite sur disque | trousseau `oo7`, jamais `connections.json`/`settings.json` (S1) | `secrets_tests.rs`, `export_file` sans credential |
-| | fuite dans les logs | logs de type/étapes seulement (S8) | `filter_log_line` (`rdp/launch.rs:24`) |
-| | fuite dans `ps`/`/proc/<pid>/cmdline` | FreeRDP par `/args-from:stdin` (S4) | `rdp/args_tests.rs` |
-| | fuite vers le frontend | aucune `secret_get` (S2) | règle `no-secret-read-command` |
-| | fuite dans un message d'erreur | `AppError` technique, erreurs reformulées (S7) | `error_tests.rs`, `map_sftp_error` |
-| Confiance dans un serveur (clé d'hôte) | homme du milieu | `check` : inconnue→refus, différente→refus, `@revoked`→refus (S6) | `known_hosts_tests.rs`, `ssh_hostkey*.rs` |
-| Poste de l'utilisateur | séquences d'échappement, noms piégés, sortie énorme | liens Ctrl+clic http(s), sortie bornée, pas d'addon clipboard (S10) | `terminal-keys.test.ts` |
-| | noms de fichiers piégés en SFTP | `valid_name`, `resolves_to_root` (S11) | `sftp/ops_tests.rs` |
-| Config importée | `ProxyCommand`/`LocalCommand` | ignorés et signalés, jamais exécutés (S12) | `ssh_config_tests.rs` |
-| Fichiers de TunL | lecture par un autre utilisateur local | `0700` dossiers, `0600` fichiers (S9) | `paths tests`, `store ops` |
-| Chaîne d'approvisionnement | dépendance compromise | lockfiles commités, `npm`/`cargo audit` en CI (S16) | CI (T37) |
+| Secrets (password, passphrase, 2FA) | leak on disk | `oo7` keyring, never `connections.json`/`settings.json` (S1) | `secrets_tests.rs`, `export_file` without credential |
+| | leak in logs | type/step logs only (S8) | `filter_log_line` (`rdp/launch.rs:24`) |
+| | leak in `ps`/`/proc/<pid>/cmdline` | FreeRDP via `/args-from:stdin` (S4) | `rdp/args_tests.rs` |
+| | leak to the frontend | no `secret_get` (S2) | rule `no-secret-read-command` |
+| | leak in an error message | technical `AppError`, rephrased errors (S7) | `error_tests.rs`, `map_sftp_error` |
+| Trust in a server (host key) | man in the middle | `check` : unknown→refuse, different→refuse, `@revoked`→refuse (S6) | `known_hosts_tests.rs`, `ssh_hostkey*.rs` |
+| User's machine | escape sequences, trap names, huge output | Ctrl+click http(s) links, bounded output, no clipboard addon (S10) | `terminal-keys.test.ts` |
+| | trap file names in SFTP | `valid_name`, `resolves_to_root` (S11) | `sftp/ops_tests.rs` |
+| Imported config | `ProxyCommand`/`LocalCommand` | ignored and flagged, never executed (S12) | `ssh_config_tests.rs` |
+| TunL files | read by another local user | `0700` folders, `0600` files (S9) | `paths tests`, `store ops` |
+| Supply chain | compromised dependency | committed lockfiles, `npm`/`cargo audit` in CI (S16) | CI (T37) |
 
-### 4. À faire à la main
+### 4. To do by hand
 
-Vérifications qui demandent la vraie app, une session réelle ou des droits, et que je n'ai pas pu exécuter :
+Checks that need the real app, a real session or privileges, and that I could not run:
 
-- **S1** : après une session avec mot de passe mémorisé, `grep -rIl "<le mot de passe>" ~/.config/io.github.fleorens.TunL ~/.local/share/io.github.fleorens.TunL` ne trouve rien ; même chose dans un export JSON.
-- **S4** : session RDP réelle, `cat /proc/$(pgrep -f freerdp)/cmdline | tr '\0' ' '` ne montre que `/args-from:stdin`.
-- **S6** : clé changée sur le conteneur de test (`scripts/test-env/rotate-host-key.sh`) → refus, suppression seulement en tapant le nom d'hôte ; RDP bastion, 2ᵉ session retrouve son certificat.
-- **S8** : après une journée d'usage, `grep -riE "password|passphrase|BEGIN .*PRIVATE" ~/.local/share/io.github.fleorens.TunL/logs`.
-- **S9** : `stat -c '%a %n' ~/.config/io.github.fleorens.TunL ~/.config/io.github.fleorens.TunL/*` → `700`/`600`.
-- **S10** : un `cat` de 200 Mo ne gelé pas l'UI ; un lien ne s'ouvre qu'au Ctrl+clic en `http(s)`.
-- **S11** : un serveur avec un nom de fichier `../x` → ignoré.
-- **S12** : `~/.ssh/config` avec `ProxyCommand`/`LocalCommand`/`Match exec`/`KnownHostsCommand` → rien exécuté (`strace -f -e execve`).
-- **S13** : binaire de release sous Xvfb (`WEBKIT_INSPECTOR_HTTP_SERVER=127.0.0.1:9333`) : CSP présente, `eval`/`<script>` en ligne/`fetch` refusés.
-- **S15** : `ss -tnp` / `tcpdump -i any not port 22` 10 min, sondes coupées → aucune connexion ; actives → une TCP par adresse.
-- **S16** : relire `cargo audit` et confirmer que russh dépend d'un rsa patché (supprimer la ligne d'ignore, constat 1).
-- **Interface** : un prompt keyboard-interactive (2FA) masque-t-il la réponse quand le serveur pose `echo:false` ? La donnée porte le drapeau (`PromptKind::KeyboardInteractive.prompts[].echo`), le masquage dépend de l'UI — à regarder à l'écran.
-- **Flatpak** : un mot de passe mémorisé ne se lit pas hors du bac à sable (`secret-tool search application io.github.fleorens.TunL`) ; `flatpak run --command=sh io.github.fleorens.TunL -c 'ls ~'`.
+- **S1**: after a session with a remembered password, `grep -rIl "<the password>" ~/.config/io.github.fleorens.TunL ~/.local/share/io.github.fleorens.TunL` finds nothing; same in a JSON export.
+- **S4**: real RDP session, `cat /proc/$(pgrep -f freerdp)/cmdline | tr '\0' ' '` shows only `/args-from:stdin`.
+- **S6**: key changed on the test container (`scripts/test-env/rotate-host-key.sh`) → refuse, delete only by typing the host name; bastion RDP, 2nd session finds its certificate back.
+- **S8**: after a day of use, `grep -riE "password|passphrase|BEGIN .*PRIVATE" ~/.local/share/io.github.fleorens.TunL/logs`.
+- **S9**: `stat -c '%a %n' ~/.config/io.github.fleorens.TunL ~/.config/io.github.fleorens.TunL/*` → `700`/`600`.
+- **S10**: a 200 MB `cat` does not freeze the UI; a link only opens on Ctrl+click in `http(s)`.
+- **S11**: a server with a file name `../x` → ignored.
+- **S12**: `~/.ssh/config` with `ProxyCommand`/`LocalCommand`/`Match exec`/`KnownHostsCommand` → nothing executed (`strace -f -e execve`).
+- **S13**: release binary under Xvfb (`WEBKIT_INSPECTOR_HTTP_SERVER=127.0.0.1:9333`): CSP present, inline `eval`/`<script>`/`fetch` refused.
+- **S15**: `ss -tnp` / `tcpdump -i any not port 22` 10 min, probes off → no connection; on → one TCP per address.
+- **S16**: re-read `cargo audit` and confirm that russh depends on a patched rsa (remove the ignore line, finding 1).
+- **Interface**: does a keyboard-interactive prompt (2FA) hide the answer when the server poses `echo:false`? The data carries the flag (`PromptKind::KeyboardInteractive.prompts[].echo`), the masking depends on the UI — to look at on screen.
+- **Flatpak**: a remembered password is not read outside the sandbox (`secret-tool search application io.github.fleorens.TunL`); `flatpak run --command=sh io.github.fleorens.TunL -c 'ls ~'`.
 
-## Passe 2 — revue finale (Claude, 2026-10-22)
+## Pass 2 — final review (Claude, 2026-10-22)
 
-Relecture de la passe 1, recherche des failles qu'elle n'a pas couvertes, vérifications sur le binaire. Chaque
-défaut corrigé est gardé par un test.
+Re-reading of pass 1, looking for the flaws it did not cover, checks on the binary. Each fixed defect is guarded by a test.
 
-### 1. Tri des constats de la passe 1
+### 1. Triage of pass 1 findings
 
-| # | Verdict | Pourquoi |
+| # | Verdict | Why |
 |---|---|---|
-| 1 | **faux** | `RUSTSEC-2023-0071` n'apparaît pas parce que `src-tauri/.cargo/audit.toml` l'ignore. Sans ce fichier (`cargo audit -f src-tauri/Cargo.lock` depuis la racine) : « 1 vulnerability found », `rsa 0.10.0-rc.18`, aucune version corrigée. L'exception reste, sa justification tient (TunL signe avec RSA, ne déchiffre jamais). |
-| 2 | juste, attribution corrigée | Les 6 avertissements existent, mais `glib` et `proc-macro-error` viennent de `gtk` (Tauri), `yoke-derive` de `tao`/`tauri` ; seuls `zbus_names`/`zvariant*` viennent d'`oo7`. Aucun n'est exploitable par TunL. |
-| 3 | rejeté | Un nom de fichier venu du serveur, rendu à l'utilisateur dans une erreur SFTP, n'est pas un secret : S7 ne s'applique pas. |
-| (§4) | conforme | La réponse 2FA est masquée quand le serveur pose `echo: false` : `src/features/prompts/PromptInteractive.tsx:66`. |
+| 1 | **false** | `RUSTSEC-2023-0071` does not appear because `src-tauri/.cargo/audit.toml` ignores it. Without this file (`cargo audit -f src-tauri/Cargo.lock` from the root): “1 vulnerability found”, `rsa 0.10.0-rc.18`, no patched version. The exception stays, its justification holds (TunL signs with RSA, never decrypts). |
+| 2 | right, attribution corrected | The 6 warnings exist, but `glib` and `proc-macro-error` come from `gtk` (Tauri), `yoke-derive` from `tao`/`tauri`; only `zbus_names`/`zvariant*` come from `oo7`. None is exploitable by TunL. |
+| 3 | rejected | A file name from the server, shown to the user in an SFTP error, is not a secret: S7 does not apply. |
+| (§4) | compliant | The 2FA answer is hidden when the server poses `echo: false`: `src/features/prompts/PromptInteractive.tsx:66`. |
 
-### 2. Constats de la passe 2
+### 2. Pass 2 findings
 
-| # | Gravité | Règle | Où | Scénario | État |
+| # | Severity | Rule | Where | Scenario | Status |
 |---|---|---|---|---|---|
-| A | à corriger | S5, S12 | `store/exchange.rs`, `plan_import` | Un export JSON reçu d'un tiers ramenait, sans le dire, les arguments FreeRDP libres d'une connexion RDP (`/drive:`, `/shell:`…) et le partage du dossier personnel. | corrigé `b4f88f7` (retirés, le toast le dit) ; `store/exchange_untrusted_tests.rs` |
-| B | à corriger | S6 | `ssh/forward.rs`, `bind_tunnel` | Port de tunnel de la connexion déjà pris → port aléatoire → nouvelle entrée de certificat : `/cert:tofu` acceptait n'importe quel certificat. | corrigé : sur le port de repli, pas de `/cert:tofu`, FreeRDP demande ; `rdp/tunnel_fallback_tests.rs` |
-| C | à corriger | S6 | `model/validate_args.rs` | Un argument supplémentaire `/server-name:` (passé en dernier) annulait la vérification du certificat derrière un bastion (T28c). | corrigé `bd96796` (réservé) ; `model/review_lot6_tests.rs` |
-| D | mineur | — | `plan_import` | Un groupe au nom invalide faisait échouer tout l'import. | corrigé `b4f88f7` |
-| E | mineur | — | `features/connections/exchange.ts` | Le sélecteur de l'import n'avait pas de filtre JSON. | corrigé `b4f88f7` |
+| A | to fix | S5, S12 | `store/exchange.rs`, `plan_import` | A JSON export received from a third party silently brought back the free FreeRDP arguments of an RDP connection (`/drive:`, `/shell:`…) and the home folder share. | fixed `b4f88f7` (removed, the toast says so); `store/exchange_untrusted_tests.rs` |
+| B | to fix | S6 | `ssh/forward.rs`, `bind_tunnel` | A tunnel port of the connection already taken → random port → new certificate entry: `/cert:tofu` accepted any certificate. | fixed: on the fallback port, no `/cert:tofu`, FreeRDP asks; `rdp/tunnel_fallback_tests.rs` |
+| C | to fix | S6 | `model/validate_args.rs` | An extra `/server-name:` argument (passed last) cancelled the certificate check behind a bastion (T28c). | fixed `bd96796` (reserved); `model/review_lot6_tests.rs` |
+| D | minor | — | `plan_import` | A group with an invalid name failed the whole import. | fixed `b4f88f7` |
+| E | minor | — | `features/connections/exchange.ts` | The import selector had no JSON filter. | fixed `b4f88f7` |
 
-### 3. Vérifications faites
+### 3. Checks done
 
-- **CSP sur le binaire** (`npx tauri build --debug --no-bundle`, lancé sous Xvfb avec l'inspecteur WebKit) : la
-  politique arrive en en-tête (pas de balise `meta`). Violations relevées par `securitypolicyviolation` :
-  `script-src-elem inline` (script en ligne), `script-src-elem https://cdnjs…` (script externe), `connect-src
-  https://example.com/` (`fetch` refusé, `TypeError`), `script-src eval` (`setTimeout` avec une chaîne). Un `eval`
-  lancé depuis la console de l'inspecteur passe : c'est l'inspecteur qui contourne la CSP, pas la page.
-- **Menu contextuel** : un `contextmenu` sur la page est annulé ; dans un champ de saisie, il passe (menu natif).
-- **S4** : `rdp/launch_tests.rs`, `the_arguments_go_on_stdin_and_only_args_from_stdin_on_the_command_line` lance un
-  faux FreeRDP et vérifie que son `argv` vaut `/args-from:stdin` seul ; `launch()` est le seul lancement de FreeRDP.
-- **S12** : `grep -rn "Command::new" src-tauri/src` → deux sites seulement, `rdp/launch.rs:46` (le client) et
-  `rdp/detect.rs:133` (sa détection). Ni l'import `~/.ssh/config` ni l'import JSON ne peuvent lancer un programme.
-- **S16** : `npm audit --omit=dev` → 0 ; `npm audit` complet → `@vitest/mocker` (modéré) et `braces` (élevé),
-  outils de test et de build seulement.
-- **Flatpak** (manifeste) : chaque `finish-args` est commenté ; ni `--filesystem=home`, ni
-  `--talk-name=org.freedesktop.Flatpak` ; `~/.ssh` en lecture seule ; FreeRDP compilé dans le bac à sable.
-- **CI** : actions épinglées par commit, `permissions: contents: read` sauf le job de publication (`contents: write`,
-  brouillon seulement), aucun `pull_request_target`, aucune expression `${{ github.event… }}` dans un `run`.
+- **CSP on the binary** (`npx tauri build --debug --no-bundle`, launched under Xvfb with the WebKit inspector): the
+  policy arrives in a header (no `meta` tag). Violations caught by `securitypolicyviolation`:
+  `script-src-elem inline` (inline script), `script-src-elem https://cdnjs…` (external script), `connect-src
+  https://example.com/` (`fetch` refused, `TypeError`), `script-src eval` (`setTimeout` with a string). An `eval`
+  launched from the inspector's console passes: it's the inspector that bypasses the CSP, not the page.
+- **Context menu**: a `contextmenu` on the page is cancelled; in a text field, it passes (native menu).
+- **S4**: `rdp/launch_tests.rs`, `the_arguments_go_on_stdin_and_only_args_from_stdin_on_the_command_line` launches a
+  fake FreeRDP and checks that its `argv` equals `/args-from:stdin` alone; `launch()` is the only FreeRDP launch.
+- **S12**: `grep -rn "Command::new" src-tauri/src` → only two sites, `rdp/launch.rs:46` (the client) and
+  `rdp/detect.rs:133` (its detection). Neither the `~/.ssh/config` import nor the JSON import can launch a program.
+- **S16**: `npm audit --omit=dev` → 0; full `npm audit` → `@vitest/mocker` (moderate) and `braces` (high),
+  test and build tools only.
+- **Flatpak** (manifest): each `finish-args` is commented; no `--filesystem=home`, no
+  `--talk-name=org.freedesktop.Flatpak`; `~/.ssh` read-only; FreeRDP compiled in the sandbox.
+- **CI**: actions pinned by commit, `permissions: contents: read` except the release job (`contents: write`,
+  draft only), no `pull_request_target`, no `${{ github.event… }}` expression in a `run`.
 
-### 4. Menaces : complément
+### 4. Threats: addition
 
-| Actif | Menace | Protection | Test |
+| Asset | Threat | Protection | Test |
 |---|---|---|---|
-| Config importée | export JSON d'un tiers (options RDP) | options retirées à l'import (constat A) | `store/exchange_untrusted_tests.rs` |
-| Confiance dans un serveur RDP | certificat non vérifié derrière un bastion | port stable + `/server-name` (T28c), réservé (C), repli sans tofu (B) | `rdp/tunnel_cert_tests.rs`, `model/review_lot6_tests.rs`, `rdp/tunnel_fallback_tests.rs` |
+| Imported config | JSON export from a third party (RDP options) | options removed on import (finding A) | `store/exchange_untrusted_tests.rs` |
+| Trust in an RDP server | unverified certificate behind a bastion | stable port + `/server-name` (T28c), reserved (C), fallback without tofu (B) | `rdp/tunnel_cert_tests.rs`, `model/review_lot6_tests.rs`, `rdp/tunnel_fallback_tests.rs` |
 
-### 5. Risques acceptés par écrit (Florian, 2026-10-22)
+### 5. Accepted risks in writing (Florian, 2026-10-22)
 
-- [x] `RUSTSEC-2023-0071` (`rsa`, attaque Marvin) : aucune version corrigée. TunL ne déchiffre jamais avec RSA, il signe
-  une fois par connexion ; une clé ed25519 ou l'agent SSH ne passent pas par cette crate. Exception gardée jusqu'à une
-  version corrigée.
-- [x] Avis `npm audit` sur `braces` (via `micromatch` → `fast-glob` → la CLI `shadcn`) : déni de service par un motif
-  de fichiers piégé, dans un outil de développement qu'on lance soi-même ; rien n'est livré dans l'app, et aucune
-  version de `shadcn` ne le corrige. (`@vitest/mocker` : corrigé, Vitest passé en 5.0.5.)
-- ~~Cache Rust dans le job de publication~~ : corrigé, le job de publication n'utilise plus de cache.
-- ~~Sondes toutes les 60 s~~ : atténué, décision de Florian. Une connexion TCP par adresse **toutes les 5 minutes** par
-  défaut (`model/review_t40_tests.rs`), sans rien envoyer ; `sshguard` ou `fail2ban` très stricts peuvent encore la
-  compter. Réglable de 15 s à 1 h, ou désactivable, dans les Paramètres.
+- [x] `RUSTSEC-2023-0071` (`rsa`, Marvin attack): no patched version. TunL never decrypts with RSA, it signs
+  once per connection; an ed25519 key or the SSH agent does not go through this crate. Exception kept until a
+  patched version.
+- [x] `npm audit` advisory on `braces` (via `micromatch` → `fast-glob` → the `shadcn` CLI): denial of service by a
+  trap file pattern, in a development tool we launch ourselves; nothing is shipped in the app, and no version of
+  `shadcn` fixes it. (`@vitest/mocker`: fixed, Vitest moved to 5.0.5.)
+- ~~Rust cache in the release job~~: fixed, the release job no longer uses a cache.
+- ~~Probes every 60 s~~: mitigated, Florian's decision. One TCP connection per address **every 5 minutes** by
+  default (`model/review_t40_tests.rs`), sending nothing; very strict `sshguard` or `fail2ban` may still count it.
+  Adjustable from 15 s to 1 h, or disableable, in Settings.
 
-### 6. Reste à faire à la main (Florian, sur son poste)
+### 6. Left to do by hand (Florian, on his machine)
 
-Tout est regroupé dans `scripts/security-checks.sh` (interactif, résultats dans `~/tunl-t40-checks.txt`) : S1 (`grep` du mot de passe après une vraie session et dans un export), S8 (logs après usage), S9 (`stat` du dossier
-de configuration), S15 (`ss -tnp` / `tcpdump`, sondes coupées puis actives), le Flatpak (T40 §3 : `secret-tool`,
-`ls ~` dans le bac à sable), puis la liste de publication (T40 §5 : tag signé, paquets du brouillon).
+Everything is grouped in `scripts/security-checks.sh` (interactive, results in `~/tunl-t40-checks.txt`): S1 (`grep` of the password after a real session and in an export), S8 (logs after use), S9 (`stat` of the
+configuration folder), S15 (`ss -tnp` / `tcpdump`, probes off then on), the Flatpak (T40 §3: `secret-tool`,
+`ls ~` in the sandbox), then the release checklist (T40 §5: signed tag, packages of the draft).
 
-### 7. Vérifications faites sur la devbox (Claude, 2026-10-25)
+### 7. Checks done on the devbox (Claude, 2026-10-25)
 
-App de développement (`npm run tauri dev`) sous Xvfb, contre les conteneurs podman de T16, avec une configuration de
-test (serveur de test, bastion, hôte caché derrière le bastion), restaurée ensuite. Pas de trousseau sur la devbox :
-l'enregistrement d'un secret y échoue, ce qui reste à voir sur le poste de Florian.
+Development app (`npm run tauri dev`) under Xvfb, against the podman containers of T16, with a test configuration
+(test server, bastion, hidden host behind the bastion), then restored. No keyring on the devbox:
+registering a secret fails there, which remains to be seen on Florian's machine.
 
-| Règle | Essai | Résultat |
+| Rule | Trial | Result |
 |---|---|---|
-| S15 (sondes coupées) | 5 min sans action, `ss` toutes les 0,2 s | OK : aucune connexion vers les hôtes |
-| S15 (sondes actives, 15 s) | état des sondes dans l'interface, `nstat` sur 60 s comparé aux sondes coupées | OK : 7 connexions de plus pour 2 adresses (une par adresse et par tour) ; l'hôte derrière le bastion est `skipped`, aucun paquet vers lui |
-| S1 | session par mot de passe avec « mémoriser », export JSON, `grep` du mot de passe | OK : absent de la configuration, des données, des journaux, de l'export et de la sortie de l'app |
-| S8 | journaux après la session | OK : aucun secret ; seulement « system keyring unavailable ». Niveau `Debug` (messages de `russh`) en développement seulement, `Info` en release (`src-tauri/src/lib.rs:44`) |
-| S9 | `stat` | OK : dossier 700, `connections.json`, `.bak`, `known_hosts`, `settings.json` et export en 600 ; les journaux sont en 664, dans un dossier en 700 |
-| Clé d'hôte | serveur de test recréé (nouvelle clé) | OK : connexion refusée (`hostKeyChanged`) avant toute authentification |
-| Écoute réseau | `ss -tlnp` | OK : l'app n'écoute sur aucun port (celui vu pendant l'essai venait de l'inspecteur WebKit, activé pour l'essai) |
+| S15 (probes off) | 5 min without action, `ss` every 0.2 s | OK: no connection to the hosts |
+| S15 (probes on, 15 s) | probe state in the interface, `nstat` over 60 s compared to probes off | OK: 7 more connections for 2 addresses (one per address and per round); the host behind the bastion is `skipped`, no packet to it |
+| S1 | password session with "remember", JSON export, `grep` of the password | OK: absent from configuration, data, logs, export and the app output |
+| S8 | logs after the session | OK: no secret; only “system keyring unavailable”. `Debug` level (russh messages) in development only, `Info` in release (`src-tauri/src/lib.rs:44`) |
+| S9 | `stat` | OK: folder 700, `connections.json`, `.bak`, `known_hosts`, `settings.json` and export in 600; logs in 664, in a 700 folder |
+| Host key | test server recreated (new key) | OK: connection refused (`hostKeyChanged`) before any authentication |
+| Network listening | `ss -tlnp` | OK: the app listens on no port (the one seen during the trial came from the WebKit inspector, enabled for the trial) |
 
-S1 avec un vrai trousseau, sur le poste de Florian (paquet `.rpm` v0.1.0, 2026-10-25) : mot de passe enregistré dans
-le trousseau, `grep` du mot de passe dans la configuration et les données de TunL sans résultat. OK.
+S1 with a real keyring, on Florian's machine (.rpm package v0.1.0, 2026-10-25): password stored in the keyring, `grep` of the password in TunL's configuration and data without result. OK.
 
-Flatpak (T40 §3), sur le poste de Florian (Fedora, build local du manifeste, 2026-10-25) : build et installation
-réussis ; icône dans le menu ; session SSH par mot de passe ; mot de passe mémorisé absent de
-`~/.var/app/io.github.fleorens.TunL` ; le bac à sable ne voit de `~` que `.ssh`, `Téléchargements`, `.var` et
-`.local/share/flatpak` (l'installation `--user` de Flatpak). RDP non essayé (pas de serveur RDP sous la main). OK.
+Flatpak (T40 §3), on Florian's machine (Fedora, local build of the manifest, 2026-10-25): build and installation
+succeeded; icon in the menu; SSH session by password; remembered password absent from
+`~/.var/app/io.github.fleorens.TunL`; the sandbox sees of `~` only `.ssh`, `Téléchargements` (Downloads), `.var` and
+`.local/share/flatpak` (Flatpak's `--user` installation). RDP not tried (no RDP server at hand). OK.
