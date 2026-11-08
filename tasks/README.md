@@ -1,243 +1,243 @@
-# Plan de réalisation — TunL v1
+# Implementation plan — TunL v1
 
-70 fiches en 11 jalons, toutes écrites. Chaque fiche tient dans **une session opencode** du modèle local.
-L'orchestrateur (Claude) écrit les fiches détaillées **par lots** : chaque lot est ajusté après relecture de ce que
-le modèle a réellement livré. Une fiche qui cite des signatures de code pas encore écrit finirait par mentir.
+70 task sheets in 11 milestones, all written. Each task sheet fits in **one opencode session** of the local model.
+The orchestrator (Claude) writes the detailed task sheets **by batch**: each batch is adjusted after rereading what the model
+actually delivered. A task sheet that cites code signatures not yet written would end up lying.
 
-## Où on en est (2026-11-01)
+## Where we are (2026-11-01)
 
-- Lots 1 à 5 : **validés** (T01 → T30). Revue du lot 5 le 2026-10-20 : quatre défauts corrigés et figés
-  (`e2e/review-lot5.spec.ts`, `src-tauri/src/sftp/transfer_reserve_tests.rs`), voir le commit de revue.
-- Lot 6 : **validé** (T28c, T30b, T31 → T39). Revue du 2026-10-22 : deux défauts figés (`e2e/review-lot6.spec.ts`,
-  `src-tauri/src/model/review_lot6_tests.rs`). T40 (revue de sécurité, faite par Claude) validée le 2026-10-25 : paquets du brouillon `v0.1.0` vérifiés, `.rpm` testé par Florian.
-- Lot 7 : **validé** (T43 → T53), issu de la revue globale du 2026-10-27 (`docs/09-revue-globale.md`). Revue du
-  2026-10-30 : le focus sur « Nom » de T44 ne marchait qu'au démarrage de l'app (son test passait par chance de
-  timing, et la file de `dev` ne lance pas les e2e), corrigé et figé (`e2e/review-lot7.spec.ts`).
-- Lot 8 : **validé** (T54 → T60, M10 : SFTP et onglets). Revue du 2026-10-31 : T59 relancée (job #78) puis
-  complétée (titre d'un doublon, garde du dialogue de fermeture, `tabsRightOf`), critères visuels vérifiés sur
-  captures du mock.
-- Lot 9 : **prêt** (T61 → T64d, M10 : commandes enregistrées, clés SSH, RDP rapide, volets), écrit le 2026-11-01.
-  Ordre conseillé : celui du tableau M10 (chaque fiche dépend de la précédente). Décisions prises à l'écriture :
-  `docs/10-fonctions-a-venir.md` § « Décisions prises à l'écriture du lot 9 ».
-- À partir de T17b, `npm run review` démarre aussi les conteneurs SSH de test (podman, `npm run test:ssh`).
-- En attente de Florian, dans la vraie app (`npm run tauri dev`) :
-  - T10 et T11 : créer, modifier et supprimer une connexion, avec un bastion (voir « À regarder » des deux fiches) ;
-  - T05 : instance unique, taille de fenêtre retenue ;
-  - T12 et T15b : un mot de passe dans KWallet, l'import de ton vrai `~/.ssh/config` ;
-  - T21 et T21b : **la première vraie session SSH** (sans bastion jusqu'à T22), avec un serveur absent de ton
-    `~/.ssh/known_hosts` pour voir le dialogue de clé d'hôte.
-  - T22 : une session derrière un vrai bastion (puis deux) ;
-  - T25 → T26b : un onglet SFTP sur un de tes serveurs : parcourir, actions, téléchargement (`nom (1).ext`, aucun
-    `.part` après annulation), envoi par le sélecteur et par glisser-déposer depuis Dolphin ;
-  - T28b (FreeRDP 3 installé) : une session RDP directe, puis via bastion ; T29 : un réveil réel ; T30 : les pastilles
-    sur ton réseau.
-  - T28c : une session RDP via bastion, deux fois de suite : la 2ᵉ ne redemande pas le certificat ;
-  - T30b : F5 dans la vraie app ferme les sessions SSH (`ss -tn` côté serveur) ; le focus revient au terminal ;
-  - T31 → T32 : les Paramètres sur tes vraies données, un export puis un import dans un profil vide ;
-  - T33 : la coche qui se dessine, et le tunnel en thème clair ; T34 : l'anneau de focus sur un onglet, les
-    infobulles de la barre SFTP ;
-  - T35 : la barre TunL sous KDE (déplacer, double-clic pour maximiser, Fermer rougit au survol) ;
-  - T36 → T38 : un `npm run tauri build` (paquet `tunl`, entrée de menu, icône), puis le Flatpak (`flatpak-builder`).
+- Batches 1 to 5: **validated** (T01 → T30). Batch 5 review on 2026-10-20: four defects fixed and frozen
+  (`e2e/review-lot5.spec.ts`, `src-tauri/src/sftp/transfer_reserve_tests.rs`), see the review commit.
+- Batch 6: **validated** (T28c, T30b, T31 → T39). Review on 2026-10-22: two defects frozen (`e2e/review-lot6.spec.ts`,
+  `src-tauri/src/model/review_lot6_tests.rs`). T40 (security review, done by Claude) validated on 2026-10-25: the `v0.1.0` draft packages verified, `.rpm` tested by Florian.
+- Batch 7: **validated** (T43 → T53), from the global review of 2026-10-27 (`docs/09-revue-globale.md`). Review on
+  2026-10-30: the focus on "Name" of T44 only worked at the app startup (its test passed by luck on
+  timing, and the `dev` branch does not run the e2e), fixed and frozen (`e2e/review-lot7.spec.ts`).
+- Batch 8: **validated** (T54 → T60, M10: SFTP and tabs). Review on 2026-10-31: T59 relaunched (job #78) then
+  completed (title of a duplicate, guard of the close dialog, `tabsRightOf`), visual criteria verified on
+  captures of the mock.
+- Batch 9: **ready** (T61 → T64d, M10: saved commands, SSH keys, quick RDP, panes), written on 2026-11-01.
+  Recommended order: that of the M10 table (each task sheet depends on the previous). Decisions made while
+  writing: `docs/10-fonctions-a-venir.md` § "Decisions made while writing batch 9".
+- From T17b, `npm run review` also starts the SSH test containers (podman, `npm run test:ssh`).
+- Awaiting Florian, in the real app (`npm run tauri dev`):
+  - T10 and T11: create, modify and delete a connection, with a bastion (see "To look at" of the two task sheets);
+  - T05: single instance, window size kept;
+  - T12 and T15b: a password in KWallet, the import of your real `~/.ssh/config` ;
+  - T21 and T21b: **the first real SSH session** (without bastion until T22), with a server missing from your
+    `~/.ssh/known_hosts` to see the host key dialog.
+  - T22: a session behind a real bastion (then two);
+  - T25 → T26b: an SFTP tab on one of your servers: browse, actions, download (`name (1).ext`, no `.part`
+    after cancel), upload via the selector and via drag-and-drop from Dolphin;
+  - T28b (FreeRDP 3 installed): a direct RDP session, then via bastion; T29: a real wake; T30: the status dots
+    on your network.
+  - T28c: an RDP session via bastion, twice in a row: the 2nd does not ask for the certificate again;
+  - T30b: F5 in the real app closes the SSH sessions (`ss -tn` on the server side); focus returns to the terminal;
+  - T31 → T32: Settings on your real data, an export then an import in an empty profile;
+  - T33: the checkmark that gets drawn, and the tunnel in light theme; T34: the focus ring on a tab, the
+  tooltips of the SFTP bar;
+  - T35: the TunL bar under KDE (move, double-click to maximize, Close reddens on hover);
+  - T36 → T38: an `npm run tauri build` (`tunl` package, menu entry, icon), then the Flatpak (`flatpak-builder`).
 
-## Comment Florian fait tourner une fiche
+## How Florian runs a task sheet
 
-Objectif fixé par Florian (2026-09-26) : **économiser au maximum le quota Claude** et voir jusqu'où va le modèle
-local. Claude n'intervient donc qu'**une fois par lot**, pas une fois par fiche.
+Goal set by Florian (2026-09-26): **save the Claude quota as much as possible** and see how far the local model
+goes. Claude therefore intervenes only **once per batch**, not once per task sheet.
 
 ```bash
-cd ~/Documents/GitHub/TunL && opencode      # une session neuve par fiche
-/tache T06                                  # le modèle code jusqu'à ce que `npm run review` soit vert
+cd ~/Documents/GitHub/TunL && opencode      # one fresh session per task sheet
+/tache T06                                  # the model codes until `npm run review` is green
 ```
 
-`/tache` impose le bon modèle et la méthode qui tient dans le contexte du modèle local : index de la fiche, tests
-écrits par `scripts/contract-tests.mjs`, lectures ciblées, reprise après compaction. Un simple message (« Tu
-t'occupes de T10 ») fonctionne aussi, puisque les règles sont dans `AGENTS.md`, mais sans ces rappels.
+`/tache` sets the right model and the method that fits in the context of the local model: the task sheet index,
+tests written by `scripts/contract-tests.mjs`, targeted reads, resume after compaction. A simple message
+("I'll take care of T10") also works, since the rules are in `AGENTS.md`, but without these reminders.
 
-Après chaque fiche :
-1. **Contrôle rapide, sans Claude** : `npm run review` (1 à 2 minutes). Il inclut `npm run rules` : règles projet,
-   et tests du contrat de toutes les fiches livrées restés intacts. Les e2e échouent aussi sur une erreur console,
-   et `expectSaneUi` vérifie la mise en page sans captures (voir `AGENTS.md`).
-   - Vert : jeter un œil à l'app (`npm run tauri dev`, section « À regarder » de la fiche), puis fiche suivante.
-   - Rouge, ou modèle arrêté sur un blocage : nouvelle session opencode, puis `/repare T06`. Le modèle relance la
-     recette et corrige son code sans toucher aux tests.
-   - Toujours rouge après `/repare` : prendre le modèle de la colonne **Repli**, ou demander à Claude
-     « débloque T06 ».
-2. **En fin de lot**, un seul message à Claude : « revue du lot N et écris le lot N+1 ». Claude relit tout le lot
-   d'un coup : recette, exceptions `project-rules: allow`, tableau « Where it stands » du `README.md`, captures ciblées.
-   Il corrige si besoin, transforme chaque défaut trouvé en contrôle automatique, puis écrit les fiches suivantes.
+After each task sheet:
+1. **Quick check, without Claude**: `npm run review` (1 to 2 minutes). It includes `npm run rules` : project rules,
+   and the contract tests of all delivered task sheets still intact. The e2e also fail on a console error,
+   and `expectSaneUi` checks the layout without captures (see `AGENTS.md`).
+   - Green: take a look at the app (`npm run tauri dev`, "To look at" section of the task sheet), then the next task sheet.
+   - Red, or model stuck on a block: new opencode session, then `/repare T06`. The model reruns the acceptance
+    and fixes its code without touching the tests.
+   - Still red after `/repare` : take the model of the **Fallback** column, or ask Claude "unblock T06".
+     “débloque T06”.
+2. **At the end of a batch**, a single message to Claude: "review of batch N and write batch N+1". Claude
+   rereads the whole batch at once: acceptance, `project-rules: allow` exceptions, the "Where it stands" table of the `README.md`, targeted captures.
+   It fixes if needed, turns each defect found into an automatic check, then writes the next task sheets.
 
-Noter au fil de l'eau ce qui cloche à l'écran (texte, alignement, couleur) : Claude le traitera à la revue de lot.
+Note on the fly what is wrong on screen (text, alignment, color): Claude will handle it at the batch review.
 
-## Statuts
+## Statuses
 
-`à écrire` (fiche pas encore détaillée) → `prête` → `livrée` (le modèle a fini, `npm run review` vert) → `validée`
-(relue par Claude à la revue du lot). Ce que Florian doit voir dans la vraie app est listé dans « Où on en est ».
+`à écrire` (task sheet not yet detailed) → `prête` → `livrée` (the model is done, `npm run review` green) → `validée`
+(reread by Claude at the batch review). What Florian must see in the real app is listed in "Where we are".
 
-## Jalons et fiches
+## Milestones and task sheets
 
-### M0 — Fondations
+### M0 — Foundations
 
-| Fiche | Titre | Dépend de | Risque | Repli | Statut |
+| Task sheet | Title | Depends on | Risk | Fallback | Status |
 |---|---|---|---|---|---|
-| T01 | Initialiser le dépôt (Vite + React + Tauri 2 + Biome + Vitest) | — | moyen | Sonnet 5 · medium | validée |
-| T02 | Design system : shadcn, tokens TunL, polices, thème, galerie | T01 | moyen | Sonnet 5 · medium | validée |
-| T03 | i18n (en / fr) : infrastructure, clés typées, test de parité | T02 | faible | Haiku 4.5 · low | validée |
-| T04 | Coquille de l'app (TopBar, Sidebar, TabBar, StatusBar, accueil vide), textes via i18n | T03 | moyen | Sonnet 5 · medium | validée |
-| T05 | Socle Rust (AppError, chemins, état, logs, ts-rs) + `ipc.ts` et mock | T04 | moyen | Sonnet 5 · high | validée |
-| T05b | Tests de recette dans le navigateur (Playwright) + `npm run review` | T05 | faible | Sonnet 5 · low | validée |
+| T01 | Initialize the repo (Vite + React + Tauri 2 + Biome + Vitest) | — | medium | Sonnet 5 · medium | validée |
+| T02 | Design system: shadcn, TunL tokens, fonts, theme, gallery | T01 | medium | Sonnet 5 · medium | validée |
+| T03 | i18n (en / fr): infrastructure, typed keys, parity test | T02 | low | Haiku 4.5 · low | validée |
+| T04 | App shell (TopBar, Sidebar, TabBar, StatusBar, empty home), texts via i18n | T03 | medium | Sonnet 5 · medium | validée |
+| T05 | Rust base (AppError, paths, state, logs, ts-rs) + `ipc.ts` and mock | T04 | medium | Sonnet 5 · high | validée |
+| T05b | Acceptance tests in the browser (Playwright) + `npm run review` | T05 | low | Sonnet 5 · low | validée |
 
-### M1 — Connexions
+### M1 — Connections
 
-| Fiche | Titre | Dépend de | Risque | Repli | Statut |
+| Task sheet | Title | Depends on | Risk | Fallback | Status |
 |---|---|---|---|---|---|
-| T06 | Modèle de données Rust + validation + bindings + tests | T05b | moyen | Sonnet 5 · medium | validée |
-| T07 | Store JSON atomique, `.bak`, `.corrupt`, migrations, permissions 0600 | T06 | moyen | Sonnet 5 · high | validée |
-| T08 | Commandes CRUD connexions / groupes / réglages + ipc + mock | T07 | faible | Sonnet 5 · low | validée |
-| T09 | Stores zustand + Sidebar branchée (sections, filtre, menu contextuel) | T08 | moyen | Sonnet 5 · medium | validée |
-| T10 | Éditeur de connexion — Général + Authentification | T09 | moyen | Sonnet 5 · medium | validée |
-| T11 | Éditeur de connexion — Réseau (bastion, WoL) + Avancé (SSH, RDP) | T10 | moyen | Sonnet 5 · medium | validée |
-| T12 | Trousseau (oo7) : `secret_set/has/delete` + secrets dans l'éditeur | T11 | moyen | Opus 5 · high | validée |
-| T13 | Palette de commandes + connexion rapide + aide des raccourcis (F1) | T15b | moyen | Sonnet 5 · medium | validée |
-| T14 | Accueil : cartes favoris / récents, premier lancement | T13 | faible | Sonnet 5 · low | validée |
-| T15 | Import `~/.ssh/config` : parseur, aperçu, application (backend + mock) | T12 | moyen | Sonnet 5 · medium | validée |
-| T15b | Import `~/.ssh/config` : dialogue (tableau, sélection, groupe) | T15 | faible | Sonnet 5 · medium | validée |
+| T06 | Rust data model + validation + bindings + tests | T05b | medium | Sonnet 5 · medium | validée |
+| T07 | Atomic JSON store, `.bak`, `.corrupt`, migrations, 0600 permissions | T06 | medium | Sonnet 5 · high | validée |
+| T08 | CRUD commands for connections / groups / settings + ipc + mock | T07 | low | Sonnet 5 · low | validée |
+| T09 | zustand stores + wired Sidebar (sections, filter, context menu) | T08 | medium | Sonnet 5 · medium | validée |
+| T10 | Connection editor — General + Authentication | T09 | medium | Sonnet 5 · medium | validée |
+| T11 | Connection editor — Network (bastion, WoL) + Advanced (SSH, RDP) | T10 | medium | Sonnet 5 · medium | validée |
+| T12 | Keyring (oo7): `secret_set/has/delete` + secrets in the editor | T11 | medium | Opus 5 · high | validée |
+| T13 | Command palette + quick connect + shortcut help (F1) | T15b | medium | Sonnet 5 · medium | validée |
+| T14 | Home: favorite / recent cards, first launch | T13 | low | Sonnet 5 · low | validée |
+| T15 | Import `~/.ssh/config`: parser, preview, application (backend + mock) | T12 | medium | Sonnet 5 · medium | validée |
+| T15b | Import `~/.ssh/config`: dialog (table, selection, group) | T15 | low | Sonnet 5 · medium | validée |
 
 ### M2 — SSH
 
-| Fiche | Titre | Dépend de | Risque | Repli | Statut |
+| Task sheet | Title | Depends on | Risk | Fallback | Status |
 |---|---|---|---|---|---|
-| T16 | Environnement de test podman (cible, bastion, hôte caché, clés de test) | T05b | moyen | Sonnet 5 · medium | validée |
-| T17 | Prompts et `known_hosts` : `PromptBroker`, fichier des clés d'hôte, erreurs SSH (Rust) | T12 | moyen | Opus 5 · high | validée |
-| T17b | Poignée de main SSH : TCP, confiance dans la clé d'hôte, tests contre podman | T17, T16 | **élevé** | Opus 5 · high | validée |
-| T18 | Authentification : mot de passe, clé + passphrase, agent, keyboard-interactive | T17b | **élevé** | Opus 5 · high | validée |
-| T19 | Session shell : PTY, flux d'octets, registre de sessions, `ssh_open` / `write` / `resize` / `close`, mock | T18 | **élevé** | Opus 5 · high | validée |
-| T19b | Clés d'hôte : `known_hosts` lu comme OpenSSH (haché, jokers, `@revoked`), type de clé changé = refus | T19 | moyen | Opus 5 · high | validée |
-| T20 | Composant terminal xterm.js 6 (thèmes, ajustement, recherche, liens, copier / coller, zoom) | T19 | moyen | Sonnet 5 · medium | validée |
-| T21 | Onglets de session : terminal branché, étapes, erreur, fin, reconnexion, StatusBar | T20, T19b | moyen | Sonnet 5 · medium | validée |
-| T21b | Prompts (clé d'hôte, mot de passe, passphrase, 2FA) et clé d'hôte changée | T21 | moyen | Sonnet 5 · medium | validée |
+| T16 | Podman test environment (target, bastion, hidden host, test keys) | T05b | medium | Sonnet 5 · medium | validée |
+| T17 | Prompts and `known_hosts`: `PromptBroker`, the host key file, SSH errors (Rust) | T12 | medium | Opus 5 · high | validée |
+| T17b | SSH handshake: TCP, trust in the host key, tests against podman | T17, T16 | **high** | Opus 5 · high | validée |
+| T18 | Authentication: password, key + passphrase, agent, keyboard-interactive | T17b | **high** | Opus 5 · high | validée |
+| T19 | Shell session: PTY, byte stream, session registry, `ssh_open` / `write` / `resize` / `close`, mock | T18 | **high** | Opus 5 · high | validée |
+| T19b | Host keys: `known_hosts` read like OpenSSH (hashed, wildcards, `@revoked`), changed key type = refused | T19 | medium | Opus 5 · high | validée |
+| T20 | xterm.js 6 terminal component (themes, fit, search, links, copy / paste, zoom) | T19 | medium | Sonnet 5 · medium | validée |
+| T21 | Session tabs: wired terminal, steps, error, end, reconnect, StatusBar | T20, T19b | medium | Sonnet 5 · medium | validée |
+| T21b | Prompts (host key, password, passphrase, 2FA) and changed host key | T21 | medium | Sonnet 5 · medium | validée |
 
 ### M3 — Bastion
 
-| Fiche | Titre | Dépend de | Risque | Repli | Statut |
+| Task sheet | Title | Depends on | Risk | Fallback | Status |
 |---|---|---|---|---|---|
-| T22 | Chaîne de bastions : résolution, cycles, direct-tcpip + connect_stream, étapes | T21b | **élevé** | Opus 5 · high | validée |
-| T23 | Lien SSH réutilisable (`establish`) + tunnel local 127.0.0.1:port → cible via la chaîne (moteur pour le RDP) | T22, T29 | **élevé** | Opus 5 · high | validée |
+| T22 | Chain of bastions: resolution, cycles, direct-tcpip + connect_stream, steps | T21b | **high** | Opus 5 · high | validée |
+| T23 | Reusable SSH link (`establish`) + local tunnel 127.0.0.1:port → target via the chain (engine for the RDP) | T22, T29 | **high** | Opus 5 · high | validée |
 
 ### M4 — SFTP
 
-| Fiche | Titre | Dépend de | Risque | Repli | Statut |
+| Task sheet | Title | Depends on | Risk | Fallback | Status |
 |---|---|---|---|---|---|
-| T24 | Backend SFTP : session, list, mkdir, rename, remove, chmod (+ ipc et mock) | T23 | moyen | Sonnet 5 · high | validée |
-| T25 | Onglet SFTP : explorateur (fil d'Ariane, tableau virtualisé, tri, fichiers cachés) | T24 | moyen | Sonnet 5 · medium | validée |
-| T25b | Explorateur SFTP : nouveau dossier, renommer, supprimer (avec le compte), droits, copier le chemin | T25 | moyen | Sonnet 5 · medium | validée |
-| T26 | Transferts : moteur Rust (téléchargement, envoi), annulation, commandes, ipc et mock | T25b | **élevé** | Opus 5 · high | validée |
-| T26c | Transferts : modèle et store (frontend) | T26 | moyen | Sonnet 5 · medium | validée |
-| T26d | Transferts : panneau, téléchargement depuis l'explorateur (double-clic, menu) | T26c | moyen | Sonnet 5 · medium | validée |
-| T26b | Envoi de fichiers : sélecteur natif et glisser-déposer depuis le bureau | T26d, T28b | moyen | Sonnet 5 · medium | validée |
+| T24 | SFTP backend: session, list, mkdir, rename, remove, chmod (+ ipc and mock) | T23 | medium | Sonnet 5 · high | validée |
+| T25 | SFTP tab: explorer (breadcrumb, virtualized table, sorting, hidden files) | T24 | medium | Sonnet 5 · medium | validée |
+| T25b | SFTP explorer: new folder, rename, delete (with the account), permissions, copy the path | T25 | medium | Sonnet 5 · medium | validée |
+| T26 | Transfers: Rust engine (download, upload), cancel, commands, ipc and mock | T25b | **high** | Opus 5 · high | validée |
+| T26c | Transfers: model and store (frontend) | T26 | medium | Sonnet 5 · medium | validée |
+| T26d | Transfers: panel, download from the explorer (double-click, menu) | T26c | medium | Sonnet 5 · medium | validée |
+| T26b | File upload: native selector and drag-and-drop from the desktop | T26d, T28b | medium | Sonnet 5 · medium | validée |
 
 ### M5 — RDP
 
-| Fiche | Titre | Dépend de | Risque | Repli | Statut |
+| Task sheet | Title | Depends on | Risk | Fallback | Status |
 |---|---|---|---|---|---|
-| T27 | Détection FreeRDP + constructeur d'arguments pur + tests exhaustifs | T08 | moyen | Sonnet 5 · medium | validée |
-| T28 | RDP : lancement par `/args-from:stdin`, suivi, journal filtré, tunnel via bastion (+ ipc et mock) | T23, T27 | **élevé** | Opus 5 · high | validée |
-| T28b | Onglet RDP : carte de session, journal, fin traduite, client introuvable | T28, T26d | moyen | Sonnet 5 · medium | validée |
-| T28c | RDP via bastion : port de tunnel stable et `/server-name`, pour que FreeRDP vérifie le certificat | T28b | moyen | Sonnet 5 · medium | validée |
+| T27 | FreeRDP detection + pure argument builder + exhaustive tests | T08 | medium | Sonnet 5 · medium | validée |
+| T28 | RDP: launch via `/args-from:stdin`, tracking, filtered log, tunnel via bastion (+ ipc and mock) | T23, T27 | **high** | Opus 5 · high | validée |
+| T28b | RDP tab: session card, log, translated end, client not found | T28, T26d | medium | Sonnet 5 · medium | validée |
+| T28c | RDP via bastion: stable tunnel port and `/server-name`, so FreeRDP verifies the certificate | T28b | medium | Sonnet 5 · medium | validée |
 
-### M6 — Wake-on-LAN et disponibilité
+### M6 — Wake-on-LAN and availability
 
-| Fiche | Titre | Dépend de | Risque | Repli | Statut |
+| Task sheet | Title | Depends on | Risk | Fallback | Status |
 |---|---|---|---|---|---|
-| T29 | WoL : paquet magique, bouton, réveil avant connexion + attente du port | T22 | faible | Sonnet 5 · low | validée |
-| T30 | Sondes de disponibilité (TCP, pastilles, latence) | T09 | moyen | Sonnet 5 · medium | validée |
-| T30b | Corrections de la vraie app : une sonde par adresse, sessions fermées au rechargement, focus après un dialogue, opener 2.7 | T30 | moyen | Sonnet 5 · medium | validée |
+| T29 | WoL: magic packet, button, wake before connect + wait for the port | T22 | low | Sonnet 5 · low | validée |
+| T30 | Availability probes (TCP, status dots, latency) | T09 | medium | Sonnet 5 · medium | validée |
+| T30b | Fixes to the real app: one probe per address, sessions closed on reload, focus after a dialog, opener 2.7 | T30 | medium | Sonnet 5 · medium | validée |
 
-### M7 — Finitions
+### M7 — Finishing touches
 
-| Fiche | Titre | Dépend de | Risque | Repli | Statut |
+| Task sheet | Title | Depends on | Risk | Fallback | Status |
 |---|---|---|---|---|---|
-| T31 | Onglet Paramètres : apparence, terminal, disponibilité, à propos | T30b | moyen | Sonnet 5 · medium | validée |
-| T31b | Paramètres : SSH (valeurs par défaut, serveurs connus), SFTP (dossier de téléchargement), RDP (client) | T31 | moyen | Sonnet 5 · medium | validée |
-| T32 | Export / import JSON des connexions (sans secrets), section « Sauvegarde » des Paramètres | T31b | faible | Sonnet 5 · medium | validée |
-| T33 | Animations : tunnel de connexion, coche tracée, « Réduire les animations » aussi pour le CSS | T32 | moyen | Sonnet 5 · medium | validée |
-| T34 | Accessibilité et clavier : `IconButton` partout, flèches dans la sidebar et les onglets, aide F1 | T33 | moyen | Sonnet 5 · medium | validée |
-| T35 | *(optionnelle)* Barre de titre personnalisée avec repli natif | T34 | **élevé** | Opus 5 · high | validée |
+| T31 | Settings tab: appearance, terminal, availability, about | T30b | medium | Sonnet 5 · medium | validée |
+| T31b | Settings: SSH (default values, known servers), SFTP (download folder), RDP (client) | T31 | medium | Sonnet 5 · medium | validée |
+| T32 | Export / import JSON of connections (without secrets), "Save" section of Settings | T31b | low | Sonnet 5 · medium | validée |
+| T33 | Animations: connection tunnel, checked box drawn, "Reduce animations" also for CSS | T32 | medium | Sonnet 5 · medium | validée |
+| T34 | Accessibility and keyboard: `IconButton` everywhere, arrows in the sidebar and the tabs, F1 help | T33 | medium | Sonnet 5 · medium | validée |
+| T35 | *(optional)* custom title bar with native fallback | T34 | **high** | Opus 5 · high | validée |
 
 ### M8 — Distribution
 
-| Fiche | Titre | Dépend de | Risque | Repli | Statut |
+| Task sheet | Title | Depends on | Risk | Fallback | Status |
 |---|---|---|---|---|---|
-| T36 | Icône d'app (SVG fourni dans `branding/`), paquet `tunl`, `.desktop`, metainfo AppStream, captures | T34 | faible | Sonnet 5 · low | validée |
-| T37 | Paquets deb / rpm / AppImage + CI GitHub Actions (recette, audits, publication brouillon) | T36 | moyen | Sonnet 5 · high | validée |
-| T38 | Flatpak (manifeste, FreeRDP embarqué, sources hors ligne) → Flathub | T37 | **élevé** | Opus 5 · high | validée |
-| T39 | README public, CONTRIBUTING, LICENSE, CHANGELOG | T37 | faible | Haiku 4.5 · low | validée |
-| T40a | Revue sécurité, 1ʳᵉ passe sur le code (constats seulement, aucune correction) | T38, T39 | moyen | Cyber Tiel | validée |
-| T40 | Revue sécurité finale + liste de publication (**faite par Claude**) | T40a | — | Opus 5 · xhigh | validée |
-| T41 | Paquet RPM pour COPR (spec, sources hors ligne, construction à chaque tag) | T37, T38 | moyen | Cyber Tiel | validée |
-| T42 | Version de la spec RPM vérifiée par `check-version.mjs` | T41 | faible | Cyber Tiel | validée |
+| T36 | App icon (SVG provided in `branding/`), `tunl` package, `.desktop`, AppStream metainfo, captures | T34 | low | Sonnet 5 · low | validée |
+| T37 | deb / rpm / AppImage packages + CI GitHub Actions (acceptance, audits, draft publishing) | T36 | medium | Sonnet 5 · high | validée |
+| T38 | Flatpak (manifest, embedded FreeRDP, offline sources) → Flathub | T37 | **high** | Opus 5 · high | validée |
+| T39 | Public README, CONTRIBUTING, LICENSE, CHANGELOG | T37 | low | Haiku 4.5 · low | validée |
+| T40a | Security review, first pass over the code (findings only, no fix) | T38, T39 | medium | Cyber Tiel | validée |
+| T40 | Final security review + publication list (**done by Claude**) | T40a | — | Opus 5 · xhigh | validée |
+| T41 | RPM package for COPR (spec, offline sources, build at each tag) | T37, T38 | medium | Cyber Tiel | validée |
+| T42 | RPM spec version verified by `check-version.mjs` | T41 | low | Cyber Tiel | validée |
 
-### M9 — Revue globale (lot 7)
+### M9 — Global review (batch 7)
 
-| Fiche | Titre | Dépend de | Risque | Repli | Statut |
+| Task sheet | Title | Depends on | Risk | Fallback | Status |
 |---|---|---|---|---|---|
-| T43 | Barre latérale : la liste défile seule, Récents toujours affichés, groupes repliés conservés | T34 | faible | Sonnet 5 · medium | validée |
-| T44 | Éditeur : un seul enregistrement, focus sur le nom, champs resserrés, plusieurs écrans en plein écran | T43 | faible | Sonnet 5 · medium | validée |
-| T45 | Sessions : carte d'erreur explicite, questions retirées en fin de tentative, « Modifier » sur la carte RDP | T44 | moyen | Sonnet 5 · medium | validée |
-| T46 | SFTP (interface) : un envoi ne ramène plus au dossier de départ, la suppression montre qu'elle travaille | T45 | faible | Sonnet 5 · medium | validée |
-| T47 | SFTP (moteur) : envois simultanés sans collision, dossier refusé, comptage sans un `stat` par entrée | T46 | moyen | Opus 5 · high | validée |
-| T48 | SFTP : un lien symbolique vers un fichier se télécharge comme un fichier | T47 | moyen | Sonnet 5 · high | validée |
-| T49 | SSH : délai jusqu'à la clé d'hôte, boucle d'acceptation du tunnel, une copie en moins | T48 | **élevé** | Opus 5 · high | validée |
-| T50 | Terminal : contrôle de flux des gros affichages, copie à la sélection groupée | T49 | **élevé** | Opus 5 · high | validée |
-| T51 | Palette et menus : pas de groupe vide, connexion rapide RDP, favori sans coche, « bastion » en français | T50 | faible | Sonnet 5 · medium | validée |
-| T52 | Import `~/.ssh/config` : notes et erreurs traduites, avertissements du fichier affichés | T51 | faible | Sonnet 5 · medium | validée |
-| T53 | Réglages et sondes : deux changements rapprochés gardés, une seule alerte de sonde | T52 | faible | Sonnet 5 · medium | validée |
+| T43 | Sidebar: the list scrolls on its own, Recent always shown, collapsed groups kept | T34 | low | Sonnet 5 · medium | validée |
+| T44 | Editor: a single save, focus on the name, fields tightened, multiple screens fullscreen | T43 | low | Sonnet 5 · medium | validée |
+| T45 | Sessions: explicit error card, questions removed at the end of the attempt, "Modify" on the RDP card | T44 | medium | Sonnet 5 · medium | validée |
+| T46 | SFTP (interface): an upload no longer returns to the start folder, deletion shows it is working | T45 | low | Sonnet 5 · medium | validée |
+| T47 | SFTP (engine): simultaneous uploads without collision, folder refused, counting without a `stat` per entry | T46 | medium | Opus 5 · high | validée |
+| T48 | SFTP: a symlink to a file downloads like a file | T47 | medium | Sonnet 5 · high | validée |
+| T49 | SSH: delay until the host key, tunnel acceptance loop, one fewer copy | T48 | **high** | Opus 5 · high | validée |
+| T50 | Terminal: flow control of large displays, copy on grouped selection | T49 | **high** | Opus 5 · high | validée |
+| T51 | Palette and menus: no empty group, quick RDP connect, favorite without checkmark, "bastion" in French | T50 | low | Sonnet 5 · medium | validée |
+| T52 | Import `~/.ssh/config`: translated notes and errors, warnings of the file shown | T51 | low | Sonnet 5 · medium | validée |
+| T53 | Settings and probes: two close changes kept, a single probe alert | T52 | low | Sonnet 5 · medium | validée |
 
-### M10 — Nouvelles fonctions (lots 8 et 9)
+### M10 — New features (batches 8 and 9)
 
-Périmètre et décisions : `docs/10-fonctions-a-venir.md`.
+Scope and decisions: `docs/10-fonctions-a-venir.md`.
 
-| Fiche | Titre | Dépend de | Risque | Repli | Statut |
+| Task sheet | Title | Depends on | Risk | Fallback | Status |
 |---|---|---|---|---|---|
-| T54 | SFTP : sélection multiple, téléchargement et suppression en lot | T53 | moyen | Sonnet 5 · medium | validée |
-| T55 | SFTP : téléchargement récursif d'un dossier | T54 | moyen | Opus 5 · high | validée |
-| T56 | SFTP : envoi récursif d'un dossier | T55 | moyen | Opus 5 · high | validée |
-| T57 | SFTP : éditer un fichier distant — moteur (dossier privé, surveillance, renvoi, conflit) | T56 | **élevé** | Opus 5 · high | validée |
-| T57b | SFTP : éditer un fichier distant — interface | T57 | moyen | Sonnet 5 · medium | validée |
-| T58 | SSH ↔ SFTP en un clic (ouvrir en SFTP, terminal dans le dossier) | T57b | faible | Sonnet 5 · medium | validée |
-| T59 | Onglets : glisser pour réordonner, menu d'onglet (dupliquer, fermer les autres) | T58 | moyen | Sonnet 5 · medium | validée |
-| T60 | Rouvrir les onglets de la dernière fois (réglage Jamais / Demander / Toujours) | T59 | faible | Sonnet 5 · medium | validée |
-| T61 | Commandes enregistrées : modèle, `snippets.json`, commandes, ipc et mock | T60 | moyen | Sonnet 5 · high | livrée |
-| T61b | Commandes enregistrées : palette, menu du terminal, Paramètres | T61 | moyen | Sonnet 5 · medium | livrée |
-| T62 | Clés SSH : générer une paire ed25519 | T61b | moyen | Opus 5 · high | livrée |
-| T62b | Clés SSH : installer la clé publique sur un serveur | T62 | moyen | Opus 5 · high | livrée |
-| T63 | RDP rapide sans enregistrer (reprend le contrat de T51 sur `rdp://`) | T62b | moyen | Sonnet 5 · high | livrée |
-| T64 | Terminal en volets : modèle et store | T63 | moyen | Opus 5 · high | livrée |
-| T64b | Terminal en volets : rendu, redimensionnement, focus, raccourcis | T64 | **élevé** | Opus 5 · high | livrée |
-| T64c | Terminal en volets : fermer et reconnecter un volet (store) | T64b | moyen | Opus 5 · high | livrée |
-| T64d | Terminal en volets : fermeture et reconnexion à l'écran, barre d'état | T64c | moyen | Opus 5 · high | livrée |
+| T54 | SFTP: multiple selection, batch download and delete | T53 | medium | Sonnet 5 · medium | validée |
+| T55 | SFTP: recursive download of a folder | T54 | medium | Opus 5 · high | validée |
+| T56 | SFTP: recursive upload of a folder | T55 | medium | Opus 5 · high | validée |
+| T57 | SFTP: edit a remote file — engine (private folder, watch, resend, conflict) | T56 | **high** | Opus 5 · high | validée |
+| T57b | SFTP: edit a remote file — interface | T57 | medium | Sonnet 5 · medium | validée |
+| T58 | SSH ↔ SFTP in one click (open in SFTP, terminal in the folder) | T57b | low | Sonnet 5 · medium | validée |
+| T59 | Tabs: drag to reorder, tab menu (duplicate, close others) | T58 | medium | Sonnet 5 · medium | validée |
+| T60 | Reopen the tabs from last time (setting Never / Ask / Always) | T59 | low | Sonnet 5 · medium | validée |
+| T61 | Saved commands: model, `snippets.json`, commands, ipc and mock | T60 | medium | Sonnet 5 · high | livrée |
+| T61b | Saved commands: palette, terminal menu, Settings | T61 | medium | Sonnet 5 · medium | livrée |
+| T62 | SSH keys: generate an ed25519 pair | T61b | medium | Opus 5 · high | livrée |
+| T62b | SSH keys: install the public key on a server | T62 | medium | Opus 5 · high | livrée |
+| T63 | Quick RDP without saving (takes over the contract of T51 on `rdp://`) | T62b | medium | Sonnet 5 · high | livrée |
+| T64 | Split-terminal: model and store | T63 | medium | Opus 5 · high | livrée |
+| T64b | Split-terminal: rendering, resizing, focus, shortcuts | T64 | **high** | Opus 5 · high | livrée |
+| T64c | Split-terminal: close and reconnect a pane (store) | T64b | medium | Opus 5 · high | livrée |
+| T64d | Split-terminal: close and reconnect on the screen, status bar | T64c | medium | Opus 5 · high | livrée |
 
-## Chemin critique
+## Critical path
 
 ```
 T01 → … → T12 ─┬─ T17 → … → T21b → T22 → T29 → T23 ─┬─ T24 → T25 → T25b → T26 → T26b
-T05b → T16 ─────┤                                     └─ T28 (avec T27) → T28b
-                └─ T15 → T15b → T13 → T14        (validé jusqu’à T30)
-T27, T32 : parallélisables après T08 · T30 : après T09
+T05b → T16 ─────┤                                     └─ T28 (with T27) → T28b
+                └─ T15 → T15b → T13 → T14        (validated up to T30)
+T27, T32 : parallelizable after T08 · T30 : after T09
 ```
 
-## Lots d'écriture des fiches
+## Batch writing of task sheets
 
-À partir du lot 2, les fiches sont au format **contrat** (types, comportement, pièges, tests) : c'est le modèle
-local qui écrit le code (voir `AGENTS.md`).
+Starting from batch 2, the task sheets are in **contract** format (types, behavior, pitfalls, tests): it is the
+local model that writes the code (see `AGENTS.md`).
 
-| Lot | Fiches | Écrit quand |
+| Batch | Task sheets | Written when |
 |---|---|---|
-| 1 | T01 → T05b | **validé** (T05b déjà au format contrat) |
-| 2 | T06 → T11 | **validé** à la revue du 2026-09-27 (format contrat) |
-| 3 | T12, T15, T15b, T13, T14, T16 | **validé** à la revue du 2026-09-28 |
-| 4 | T17 → T21b | **validé** à la revue du 2026-10-18 (T19b ajoutée le 2026-10-11 après une revue de T17 → T19) |
-| 5 | T22 → T30 (+ T25b, T26b, T26c, T26d, T28b) | **validé** à la revue du 2026-10-20 |
-| 6 | T31 → T40 (+ T28c, T30b) | **validé** à la revue du 2026-10-22, T40 le 2026-10-25 |
-| 7 | T43 → T53 | **validé** à la revue du 2026-10-30 (écrit le 2026-10-27, `docs/09-revue-globale.md`) |
-| 8 | T54 → T60 (+ T57b) | **validé** à la revue du 2026-10-31 (écrit le 2026-10-30) |
-| 9 | T61 → T64 (+ T61b, T62b, T64b, T64c, T64d) | écrit le 2026-11-01, à la revue du lot 8 |
+| 1 | T01 → T05b | **validated** (T05b already in contract format) |
+| 2 | T06 → T11 | **validated** at the review of 2026-09-27 (contract format) |
+| 3 | T12, T15, T15b, T13, T14, T16 | **validated** at the review of 2026-09-28 |
+| 4 | T17 → T21b | **validated** at the review of 2026-10-18 (T19b added on 2026-10-11 after a review of T17 → T19) |
+| 5 | T22 → T30 (+ T25b, T26b, T26c, T26d, T28b) | **validated** at the review of 2026-10-20 |
+| 6 | T31 → T40 (+ T28c, T30b) | **validated** at the review of 2026-10-22, T40 on 2026-10-25 |
+| 7 | T43 → T53 | **validated** at the review of 2026-10-30 (written on 2026-10-27, `docs/09-revue-globale.md`) |
+| 8 | T54 → T60 (+ T57b) | **validated** at the review of 2026-10-31 (written on 2026-10-30) |
+| 9 | T61 → T64 (+ T61b, T62b, T64b, T64c, T64d) | written on 2026-11-01, at the review of batch 8 |
