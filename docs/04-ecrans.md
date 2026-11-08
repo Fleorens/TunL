@@ -250,12 +250,12 @@ Move to group ▸ · Copy `user@host` · — · Delete (destructive).
 - **Keyboard-interactive (2FA)**: one question per field, with echo depending on the server (`echo=false` → masked).
 
 ## 10. Settings tab
+
 A tab like the others, after the sessions (T31). Vertical navigation on the left (200 px) and content on the right
 (max 720 px):
-
 - **Appearance**: theme, language, reduce animations, confirm closing a connected tab.
 - **Terminal**: theme, font, size, line spacing, cursor, scrollback, copy on selection. (The bell
-  waits for a code to listen).
+  will wait until some code listens to it.)
 - **SSH**: connection delay and keepalive by default, known servers (those in TunL's `known_hosts`, with
   "Forget").
 - **SFTP**: download folder.
