@@ -27,7 +27,7 @@ Default window 1280 × 800, minimum 960 × 600. Size and position are remembered
 │ NO GROUP             │                                                              │
 │    ▣ nas          ○  │                                                              │
 │──────────────────────│                                                              │
-│ 14 connections  [⇩]   │                                                              │
+│ 14 connections  [⇩]  │                                                              │
 ├──────────────────────┴──────────────────────────────────────────────────────────────┤
 │ 3 active sessions                    SSH · deploy@10.0.0.12 · via bastion · 120×40  │ StatusBar 28 px
 └─────────────────────────────────────────────────────────────────────────────────────┘
@@ -73,7 +73,7 @@ Legend: `▣` = SSH icon (mint green), `▭` = RDP (blue), `●` = online, `◌`
 ```
 ┌──────────────────────────────────────────────────────────────┐
 │                                                              │
-│   Good evening 👋                         (greeting according to the time)│
+│   Good evening 👋                    (greeting by time of day) │
 │   14 connections · 3 online                                  │
 │                                                              │
 │   ┌──────────────────────────────────────────────────────┐   │
@@ -90,7 +90,7 @@ Legend: `▣` = SSH icon (mint green), `▭` = RDP (blue), `●` = online, `◌`
 │                                                              │
 │   RECENT                                                     │
 │   ▣ db-prod        root@db.internal       5 min ago   ⏎      │  list 
-│   ▭ ad-01          CORP\admin@10.0.0.5    yesterday           ⏎   │
+│   ▭ ad-01          CORP\admin@10.0.0.5    yesterday      ⏎   │
 │                                                              │
 │   Ctrl⇧P palette · Ctrl⇧N new connection · F1 shortcuts      │
 └──────────────────────────────────────────────────────────────┘
@@ -109,9 +109,9 @@ Legend: `▣` = SSH icon (mint green), `▭` = RDP (blue), `●` = online, `◌`
 │ New connection                        ✕      │
 │ [  SSH  |  RDP  ]   (segmented control)      │
 │ ─────────────────────────────────────────────│
-│ General   Authentication   Network   Advanced │  (Tabs)
+│ General   Authentication   Network  Advanced │  (Tabs)
 │                                              │
-│ Name *            [web-01                 ]   │
+│ Name *            [web-01                ]   │
 │ Host *           [10.0.0.12        ] Port [22]│
 │ User      [deploy                 ]          │
 │ Group           [Production          ▾]      │
@@ -156,7 +156,7 @@ Floating window centered at 20% from the top, 640 px, `glass rounded-xl shadow-e
 ┌────────────────────────────────────────────────────────┐
 │ ⌕ web                                                  │
 │────────────────────────────────────────────────────────│
-│ CONNECTIONS                                             │
+│ CONNECTIONS                                            │
 │ ▣ web-01            deploy@10.0.0.12        ⏎ open     │
 │ ▣ web-02            deploy@10.0.0.13                   │
 │ QUICK CONNECT                                          │
@@ -190,12 +190,12 @@ Floating window centered at 20% from the top, 640 px, `glass rounded-xl shadow-e
 
 ```
 ┌──────────────────────────────────────────────────────────────────────┐
-│ [↑] [⟳]  / › var › www › html                 [+ Folder] [⇧ Send] [👁]     │ toolbar       
+│ [↑] [⟳]  / › var › www › html                 [+ Folder] [⇧ Upload] [👁]   │ toolbar
 │──────────────────────────────────────────────────────────────────────│
-│ Name ▲                          Size     Modified           Permissions    │
+│ Name ▲                         Size       Modified          Rights    │
 │ 📁 ..                                                                 │
-│ 📁 assets                          —      Sep 12, 14:02    drwxr-xr-x  │
-│ 📄 index.html                   4.2 KB    yesterday 18:40        -rw-r--r-- │
+│ 📁 assets                          —      Sep 12, 14:02     drwxr-xr-x │
+│ 📄 index.html                   4.2 KB    yesterday 18:40   -rw-r--r-- │
 │ …                                                                     │ virtualized table 
 │──────────────────────────────────────────────────────────────────────│
 │ ▾ Transfers (2)                                                       │ collapsible panel

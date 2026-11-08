@@ -39,7 +39,7 @@ pub struct Connection {
     pub favorite: bool,
     pub color: Option<AccentColor>,
     pub notes: Option<String>,
-// bastion = another SSH connection
+    pub jump_host_id: Option<Uuid>,     // bastion = another SSH connection
     pub wol: Option<WolConfig>,
     pub settings: ProtocolSettings,
     pub created_at: i64,
@@ -71,27 +71,27 @@ pub enum ProtocolSettings {
 
 pub struct SshSettings {
     pub auth: SshAuth,
-// None = global setting
-// None = global setting
+    pub keepalive_secs: Option<u32>,        // None = global setting
+    pub connect_timeout_secs: Option<u32>,  // None = global setting
 }
 
 #[serde(tag = "method", rename_all = "camelCase", rename_all_fields = "camelCase")]
 pub enum SshAuth {
-// "password" secret from the keyring, otherwise prompt; keyboard-interactive as fallback
-// "passphrase" from the keyring if the key is encrypted, otherwise prompt
+    Password,              // "password" secret from the keyring, otherwise prompt; keyboard-interactive as fallback
+    Key { path: String },  // "passphrase" from the keyring if the key is encrypted, otherwise prompt
     Agent,                 // SSH_AUTH_SOCK
 }
 
 pub struct RdpSettings {
     pub domain: Option<String>,
     pub display: RdpDisplay,
-// default false
-// default true
-// default true
-// default Local
-// default false
-// default Prompt
-// validated (§6)
+    pub multimon: bool,             // default false
+    pub dynamic_resolution: bool,   // default true
+    pub clipboard: bool,            // default true
+    pub audio: RdpAudio,            // default Local
+    pub share_home: bool,           // default false
+    pub cert_policy: RdpCertPolicy, // default Prompt
+    pub extra_args: Vec<String>,    // validated (§6)
 }
 
 #[serde(tag = "mode", rename_all = "camelCase", rename_all_fields = "camelCase")]
@@ -101,11 +101,11 @@ pub enum RdpAudio { Local, Remote, Off }
 pub enum RdpCertPolicy { Prompt, Tofu }
 
 pub struct WolConfig {
-// normalized "AA:BB:CC:DD:EE:FF"
-// IPv4, default "255.255.255.255"
-// default 9
-// default false
-// default 120
+    pub mac: String,               // normalized "AA:BB:CC:DD:EE:FF"
+    pub broadcast: String,         // IPv4, default "255.255.255.255"
+    pub port: u16,                 // default 9
+    pub wake_before_connect: bool, // default false
+    pub wait_timeout_secs: u32,    // default 120
 }
 
 pub enum AccentColor { Slate, Red, Orange, Amber, Green, Teal, Cyan, Blue, Violet, Pink }
@@ -167,11 +167,11 @@ pub struct Settings {
     pub ui: UiSettings,
 }
 pub struct TerminalSettings {
-// Auto | TunlNight | TunlDay   (Auto = follows the app theme)
+    pub theme: TerminalTheme,         // Auto | TunlNight | TunlDay   (Auto = follows the app theme)
     pub font_family: String,          // "Geist Mono Variable"
     pub font_size: u8,                // 13   (8..=32)
     pub line_height: f32,             // 1.25 (1.0..=2.0)
-// Block | Bar | Underline  (default Bar)
+    pub cursor_style: CursorStyle,    // Block | Bar | Underline  (default Bar)
     pub cursor_blink: bool,           // true
     pub scrollback: u32,              // 10_000 (1_000..=100_000)
     pub copy_on_select: bool,         // false
@@ -184,7 +184,7 @@ pub struct UiSettings {
     pub sidebar_width: u16,                     // 272 (220..=400)
     pub sidebar_collapsed: bool,                // false
     pub confirm_close_active_session: bool,     // true
-// None = system Downloads folder
+    pub download_dir: Option<String>,           // None = system Downloads folder
 }
 ```
 
@@ -243,7 +243,7 @@ pub enum ErrorKind { NotFound, Validation, Io, Store, Secret, Network, Timeout, 
 pub enum ErrorDetail {
     HostKeyChanged { host: String, port: u16, key_type: String, fingerprint: String, known_fingerprint: String,
                      known_hosts_path: String, line: u32, removable: bool },   // removable: in TunL's own file (T17)
-// e.g. deleting a bastion still in use
+    InUse { names: Vec<String> },   // e.g. deleting a bastion still in use
 }
 
 // Store (T08)
@@ -272,7 +272,7 @@ pub enum SessionTarget { Saved { connection_id: Uuid }, Quick { host: String, po
 pub enum SessionEvent {
     Step { step: StepKind, label: String, state: StepState },
     Connected,
-// RDP only, already filtered
+    Log { line: String },                                   // RDP only, already filtered
     Closed { reason: CloseReason, exit_status: Option<i32> },
     Error { error: AppError },
 }
@@ -284,7 +284,7 @@ pub enum CloseReason { UserClosed, RemoteClosed, ProcessExited, Error }
 #[serde(tag = "type", rename_all = "camelCase", rename_all_fields = "camelCase")]
 pub enum TransferEvent {
     Progress { transferred: u64, total: Option<u64>, bytes_per_sec: u64 },
-// where the file finished: local (download) or remote (upload) — T26
+    Done { path: String },   // where the file finished: local (download) or remote (upload) — T26
     Failed { error: AppError },
     Cancelled,
 }
