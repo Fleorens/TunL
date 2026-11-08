@@ -20,10 +20,10 @@ Source of truth: the Rust types in `src-tauri/src/model/`. The TypeScript types 
 #[serde(tag = "<discriminant>", rename_all = "camelCase", rename_all_fields = "camelCase")]
 ```
 
-Uuid → string. i64 (Unix milliseconds) → number (setting `TS_RS_LARGE_INT=number`).
-`Option<T>` → `T | null`. **Always** null on the JSON side, never a missing field (no `skip_serializing_if`).
-Default values live in `impl Default` and Rust constructors. The frontend does not invent them:
-it calls the exported constants or uses the backend's response.
+- `Uuid` → `string`. `i64` (Unix milliseconds) → `number` (setting `TS_RS_LARGE_INT=number`).
+- `Option<T>` → `T | null`. **Always** `null` on the JSON side, never a missing field (no `skip_serializing_if`).
+- Default values live in `impl Default` and Rust constructors. The frontend does not invent them:
+  it calls the exported constants or uses the backend's response.
 
 ## 2. Connections
 
@@ -196,24 +196,24 @@ struct of settings.
 
 | Field | Rule |
 |---|---|
-after `trim`: 1–80 characters, no control character
-after `trim`: 1–253 characters. IPv4, **or** IPv6 without brackets, **or** a host name: tags `[A-Za-z0-9_-]{1,63}` separated by `.`, neither starting nor ending with `-`. No space, `@`, `/` or control character
+| `name` | after `trim`: 1–80 characters, no control character |
+| `host` | after `trim`: 1–253 characters. IPv4, **or** IPv6 without brackets, **or** a host name: tags `[A-Za-z0-9_-]{1,63}` separated by `.`, neither starting nor ending with `-`. No space, `@`, `/` or control character |
 | `port` | 1–65535 |
-optional. After `trim`: 1–128 characters, no control character. Empty string → `None`
-each: `trim` + lowercase, 1–24 characters, `[a-z0-9._-]`. At most 10, deduplicated
-≤ 2000 characters. Empty → `None`
-must exist
-must exist, be SSH and ≠ itself. The full chain does not loop and counts ≤ 4 bastions
-1–4096, absolute or starting with `~/`, no control character
+| `username` | optional. After `trim`: 1–128 characters, no control character. Empty string → `None` |
+| `tags` | each: `trim` + lowercase, 1–24 characters, `[a-z0-9._-]`. At most 10, deduplicated |
+| `notes` | ≤ 2000 characters. Empty → `None` |
+| `group_id` | must exist |
+| `jump_host_id` | must exist, be SSH and ≠ itself. The full chain does not loop and counts ≤ 4 bastions |
+| `SshAuth::Key.path` | 1–4096, absolute or starting with `~/`, no control character |
 | `keepalive_secs` / `connect_timeout_secs` | 0–3600 / 1–120 |
-≤ 64, no control character
-width 640–8192, height 480–8192
-≤ 20 elements. Each: 1–200 characters, starts with `/`, `+` or `-`, **no control character (including \n and \r)**. Rejection (case-insensitive) of those starting with `/p:`, `/password`, `/u:`, `/d:`, `/v:`, `/port:`, `/args-from`, `/from-stdin`, `/gateway`, `/gp:`, `/gu:`, `/gd:`, `/cert:`
-6 hex bytes separated by `:` or `-`, or 12 hex digits stuck together. Normalized to `AA:BB:CC:DD:EE:FF`
-IPv4
-10–600
+| `rdp.domain` | ≤ 64, no control character |
+| `RdpDisplay::Fixed` | width 640–8192, height 480–8192 |
+| `rdp.extra_args` | ≤ 20 elements. Each: 1–200 characters, starts with `/`, `+` or `-`, **no control character (including `\n` and `\r`)**. Rejection (case-insensitive) of those starting with `/p:`, `/password`, `/u:`, `/d:`, `/v:`, `/port:`, `/args-from`, `/from-stdin`, `/gateway`, `/gp:`, `/gu:`, `/gd:`, `/cert:` |
+| `wol.mac` | 6 hex bytes separated by `:` or `-`, or 12 hex digits stuck together. Normalized to `AA:BB:CC:DD:EE:FF` |
+| `wol.broadcast` | IPv4 |
+| `wol.wait_timeout_secs` | 10–600 |
 
-Why reject \n: the FreeRDP arguments are passed **line by line** on stdin. A line break would allow an argument to be injected. The same rule therefore applies to **any** field that ends up in the FreeRDP arguments:
+Why reject `\n`: the FreeRDP arguments are passed **line by line** on stdin. A line break would allow an argument to be injected. The same rule therefore applies to **any** field that ends up in the FreeRDP arguments:
 host,
 user, domain, password.
 
@@ -226,10 +226,10 @@ Groups: name after `trim` of 1 to 80 characters, no control character, **unique 
 
 ## 7. Secrets (keyring via oo7)
 
-Attributes: `{ "application": "io.github.fleorens.TunL", "connection": "<uuid>", "kind": "password" | "passphrase" }.
-Label shown in KWallet / Seahorse: `TunL — <connection name> (<kind>)`.
-`SecretKind { Password, Passphrase }` (enum without data).
-Deleting a connection deletes its secrets. Duplicating a connection **does not copy** its secrets.
+- Attributes: `{ "application": "io.github.fleorens.TunL", "connection": "<uuid>", "kind": "password" | "passphrase" }`.
+- Label shown in KWallet / Seahorse: `TunL — <connection name> (<kind>)`.
+- `SecretKind { Password, Passphrase }` (enum without data).
+- Deleting a connection deletes its secrets. Duplicating a connection **does not copy** its secrets.
 
 ## 8. Message types (IPC)
 

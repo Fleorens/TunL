@@ -38,27 +38,27 @@ Legend: `▣` = SSH icon (mint green), `▭` = RDP (blue), `●` = online, `◌`
 ### TopBar (background `sidebar`, bottom border `border`)
 - Left: icon button "Show/hide the sidebar" (`PanelLeft`), `Logo` 20 px + wordmark.
 - Center: **fake field** (a `button` that looks like an input, max width 460 px, centered). It shows a magnifier,
-the placeholder "Search or connect…" and `ShortcutHint` `Ctrl ⇧ P`. Click → opens the palette.
+  the placeholder "Search or connect…" and `ShortcutHint` `Ctrl ⇧ P`. Click → opens the palette.
 - Right: `default` button "New" with the `Plus` icon, then icon button `Settings2` (opens the Settings tab).
 - The whole bar is non-selectable (`select-none`).
 
 ### Sidebar (background `sidebar`, resizable 220–400 px, default 272, collapsible)
 - Field "Filter…" (h-8). It filters on name, host, user and tags, without accents or case.
-During a filter, the sections disappear in favor of a flat list of results.
+  During a filter, the sections disappear in favor of a flat list of results.
 - Sections: **Favorites**, **Recent** (last 5 connections, computed from `lastConnectedAt`), **Groups**
-(collapsible, colored status dot, counter), **No group**. An empty section is hidden, except Groups
-(shows "Create a group").
-- Connection line (h-8, `rounded-md`, `px-2`) :
-`ProtocolIcon` · name (truncated) · [tag `Waypoints` if bastion] · `StatusDot` on the right.
-- Hover: `bg-sidebar-accent`. The `⋯` button (menu) replaces the status dot.
-- Selected: `bg-sidebar-accent` + a 2 px `bg-primary` bar on the left.
-- Double-click or `Enter`: default action (SSH → terminal, RDP → launch).
-- Right-click or `⋯`: context menu (§8).
+  (collapsible, colored status dot, counter), **No group**. An empty section is hidden, except Groups
+  (shows "Create a group").
+- Connection line (h-8, `rounded-md`, `px-2`):
+  `ProtocolIcon` · name (truncated) · [tag `Waypoints` if bastion] · `StatusDot` on the right.
+  - Hover: `bg-sidebar-accent`. The `⋯` button (menu) replaces the status dot.
+  - Selected: `bg-sidebar-accent` + a 2 px `bg-primary` bar on the left.
+  - Double-click or `Enter`: default action (SSH → terminal, RDP → launch).
+  - Right-click or `⋯`: context menu (§8).
 - Footer: "N connections", then the Import icon button (`FileInput`).
 
 ### TabBar (background `sidebar`)
 - Tab: width 120–220 px, `StatusDot` + `ProtocolIcon` + title (connection name, suffixed ` (2)` if it is
-opened several times) + `✕` (visible on hover and on the active tab).
+  opened several times) + `✕` (visible on hover and on the active tab).
 - Active tab: `background` background (it "blends" into the content) + a 2 px `bg-brand-gradient` indicator at the bottom.
 - Middle-click = close. Horizontal scroll with a fade on the edges when it overflows.
 - `+` button at the end: palette in quick-connect mode.
@@ -66,7 +66,7 @@ opened several times) + `✕` (visible on hover and on the active tab).
 ### StatusBar (background `sidebar`, `text-xs text-muted-foreground`, `font-mono` for the right part)
 - Left: "N active sessions" (or nothing if 0).
 - Right (depending on the active tab): `ProtocolBadge` · `user@host:port` · "via bastion-01" · size `cols×rows` for
-a terminal · latency if known.
+  a terminal · latency if known.
 
 ## 2. Home (no active tab)
 
@@ -96,10 +96,10 @@ a terminal · latency if known.
 └──────────────────────────────────────────────────────────────┘
 ```
 
-- **Connection card** (`ConnectionCard`) : `rounded-xl border bg-card p-4`. Hover: §4.4 animation of
+- **Connection card** (`ConnectionCard`): `rounded-xl border bg-card p-4`. Hover: §4.4 animation of
   `03-design.md`, and the action buttons appear at the bottom (Connect · SFTP for SSH · Wake if WoL · ⋯).
   Click = connect.
-- **First launch** (0 connection) : `EmptyState` centered. Title "Welcome to TunL", one line of text,
+- **First launch** (0 connection): `EmptyState` centered. Title "Welcome to TunL", one line of text,
   three actions: "New connection" (primary), "Import ~/.ssh/config", "Quick connect".
 
 ## 3. Connection editor (right side panel, 520 px)
@@ -124,10 +124,10 @@ a terminal · latency if known.
 └──────────────────────────────────────────────┘
 ```
 
-- **General** : name, host, port (pre-filled with 22 or 3389 depending on the protocol; if the user has not changed it,
+- **General**: name, host, port (pre-filled with 22 or 3389 depending on the protocol; if the user has not changed it,
   it changes with the protocol), user, group (list + "New group…"), tags (entry + `Enter`),
   color (10 dots), notes.
-- **Authentication** :
+- **Authentication**:
   - SSH: method `Password` / `Private key` / `SSH agent` (radio as cards).
     - Password: optional masked field, written to the keyring on save (empty = asked at the
       connection; the "Remember" checkbox lives in the connection dialog, T18. If a secret already exists:
@@ -135,10 +135,10 @@ a terminal · latency if known.
     - Key: path + "Browse…" button (file dialog, `~/.ssh` folder by default), optional passphrase,
       same logic.
   - RDP: domain, password (same keyring logic).
-- **Network** : bastion (list of SSH connections, excluding itself; shows the resulting chain
+- **Network**: bastion (list of SSH connections, excluding itself; shows the resulting chain
   "you → bastion-01 → web-01"), Wake-on-LAN (MAC, broadcast address, port, "Wake before connecting",
   wait timeout).
-- **Advanced** :
+- **Advanced**:
   - SSH: keepalive (s), connection delay (s).
   - RDP: display (Fit / Full screen / Fixed size + width × height), multi-monitor, dynamic resolution,
     clipboard, audio (Local / Remote / None), share my home folder, certificate policy
@@ -177,13 +177,13 @@ Floating window centered at 20% from the top, 640 px, `glass rounded-xl shadow-e
 ## 5. Terminal tab (SSH)
 
 - The terminal takes over everything, with its own background (theme §9 of `03-design.md`).
-- **Mini floating bar** at the top right, visible on hover of the top area or when search is open :
+- **Mini floating bar** at the top right, visible on hover of the top area or when search is open:
   Search · Open in SFTP · Reconnect · Menu `⋯` (copy `user@host`, font size, close).
-- **Search** (`Ctrl+Shift+F`) : small floating field with next / previous, case, regex.
+- **Search** (`Ctrl+Shift+F`): small floating field with next / previous, case, regex.
 - **Connection overlay** (§4.2 of `03-design.md`) over the terminal while `status = connecting`.
-- **Error** : centered card, `ShieldAlert` or `Unplug` icon, title, explanation (§7), collapsible "Details",
+- **Error**: centered card, `ShieldAlert` or `Unplug` icon, title, explanation (§7), collapsible "Details",
   buttons "Retry" and "Edit connection".
-- **End of session** : banner at the bottom of the terminal (content stays readable): "Session ended (code 0)" +
+- **End of session**: banner at the bottom of the terminal (content stays readable): "Session ended (code 0)" +
   Reconnect.
 
 ## 6. SFTP tab
@@ -214,7 +214,7 @@ Floating window centered at 20% from the top, 640 px, `glass rounded-xl shadow-e
 
 ## 7. RDP tab
 
-RDP display happens in the FreeRDP window. The tab shows a **session card** :
+RDP display happens in the FreeRDP window. The tab shows a **session card**:
 
 ```
             ╭─────────────────────────────────────────╮
@@ -240,34 +240,34 @@ Move to group ▸ · Copy `user@host` · — · Delete (destructive).
 
 ## 9. Prompt dialogs (`features/prompts`)
 
-- **Unknown host key** : `ShieldQuestion` icon, "First connection to db.internal:22", key type,
+- **Unknown host key**: `ShieldQuestion` icon, "First connection to db.internal:22", key type,
   fingerprint `SHA256:…` in `font-mono`, selectable, text "Verify this fingerprint with the administrator.",
   buttons "Cancel" / "Trust and continue" (primary).
-- **Host key changed** (error, not a prompt) : red `ShieldAlert`, old and new fingerprints, explanation
+- **Host key changed** (error, not a prompt): red `ShieldAlert`, old and new fingerprints, explanation
   (§7 of `03-design.md`), buttons "Close" and "Delete the old key…". The latter opens a second confirmation
   where you must type the host name.
-- **Password / passphrase** : masked field with eye, "Remember in the keyring", "Cancel" / "Connect".
-- **Keyboard-interactive (2FA)** : one question per field, with echo depending on the server (`echo=false` → masked).
+- **Password / passphrase**: masked field with eye, "Remember in the keyring", "Cancel" / "Connect".
+- **Keyboard-interactive (2FA)**: one question per field, with echo depending on the server (`echo=false` → masked).
 
 ## 10. Settings tab
 A tab like the others, after the sessions (T31). Vertical navigation on the left (200 px) and content on the right
-(max 720 px) :
+(max 720 px):
 
-- **Appearance** : theme, language, reduce animations, confirm closing a connected tab.
-- **Terminal** : theme, font, size, line spacing, cursor, scrollback, copy on selection. (The bell
+- **Appearance**: theme, language, reduce animations, confirm closing a connected tab.
+- **Terminal**: theme, font, size, line spacing, cursor, scrollback, copy on selection. (The bell
   waits for a code to listen).
-- **SSH** : connection delay and keepalive by default, known servers (those in TunL's `known_hosts`, with
+- **SSH**: connection delay and keepalive by default, known servers (those in TunL's `known_hosts`, with
   "Forget").
-- **SFTP** : download folder.
-- **RDP** : client detected (path, version) or "not found", program chosen by hand.
-- **Availability** : enable probes, interval.
-- **About** : version, license, source code, configuration and log folders (show).
+- **SFTP**: download folder.
+- **RDP**: client detected (path, version) or "not found", program chosen by hand.
+- **Availability**: enable probes, interval.
+- **About**: version, license, source code, configuration and log folders (show).
 
 Every setting applies **immediately**, without a Save button, with a discreet toast on error.
 
 ## 11. Import `~/.ssh/config` (wide dialog)
 
-Table with checkboxes :
+Table with checkboxes:
 `Host` · `HostName` · `User` · `Port` · key · bastion (`ProxyJump` resolved) · warnings (ignored options, e.g.
 example `ProxyCommand`.
 Generic hosts (`*`) are excluded automatically. Duplicates (same host + port + user as an existing connection

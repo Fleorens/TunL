@@ -1,72 +1,72 @@
 # Implementation plan — TunL v1
 
 70 task sheets in 11 milestones, all written. Each task sheet fits in **one opencode session** of the local model.
-The orchestrator (Claude) writes the detailed task sheets **by batch** : each batch is adjusted after rereading what the model
+The orchestrator (Claude) writes the detailed task sheets **by batch**: each batch is adjusted after rereading what the model
 actually delivered. A task sheet that cites code signatures not yet written would end up lying.
 
 ## Where we are (2026-11-01)
 
-Batches 1 to 5 : **validated** (T01 → T30). Batch 5 review on 2026-10-20 : four defects fixed and frozen
-(`e2e/review-lot5.spec.ts`, `src-tauri/src/sftp/transfer_reserve_tests.rs`), see the review commit.
-Batch 6 : **validated** (T28c, T30b, T31 → T39). Review on 2026-10-22 : two defects frozen (`e2e/review-lot6.spec.ts`,
-  `src-tauri/src/model/review_lot6_tests.rs`). T40 (security review, done by Claude) validated on 2026-10-25 : the `v0.1.0` draft packages verified, `.rpm` tested by Florian.
-Batch 7 : **validated** (T43 → T53), from the global review of 2026-10-27 (`docs/09-revue-globale.md`). Review on
-  2026-10-30 : the focus on "Name" of T44 only worked at the app startup (its test passed by luck on
+- Batches 1 to 5: **validated** (T01 → T30). Batch 5 review on 2026-10-20: four defects fixed and frozen
+  (`e2e/review-lot5.spec.ts`, `src-tauri/src/sftp/transfer_reserve_tests.rs`), see the review commit.
+- Batch 6: **validated** (T28c, T30b, T31 → T39). Review on 2026-10-22: two defects frozen (`e2e/review-lot6.spec.ts`,
+  `src-tauri/src/model/review_lot6_tests.rs`). T40 (security review, done by Claude) validated on 2026-10-25: the `v0.1.0` draft packages verified, `.rpm` tested by Florian.
+- Batch 7: **validated** (T43 → T53), from the global review of 2026-10-27 (`docs/09-revue-globale.md`). Review on
+  2026-10-30: the focus on "Name" of T44 only worked at the app startup (its test passed by luck on
   timing, and the `dev` branch does not run the e2e), fixed and frozen (`e2e/review-lot7.spec.ts`).
-Batch 8 : **validated** (T54 → T60, M10 : SFTP and tabs). Review on 2026-10-31 : T59 relaunched (job #78) then
+- Batch 8: **validated** (T54 → T60, M10: SFTP and tabs). Review on 2026-10-31: T59 relaunched (job #78) then
   completed (title of a duplicate, guard of the close dialog, `tabsRightOf`), visual criteria verified on
   captures of the mock.
-Batch 9 : **ready** (T61 → T64d, M10 : saved commands, SSH keys, quick RDP, panes), written on 2026-11-01.
-  Recommended order : that of the M10 table (each task sheet depends on the previous). Decisions made while
-  writing : `docs/10-fonctions-a-venir.md` § "Decisions made while writing batch 9".
-From T17b, `npm run review` also starts the SSH test containers (podman, `npm run test:ssh`).
-Awaiting Florian, in the real app (`npm run tauri dev`) :
-T10 and T11 : create, modify and delete a connection, with a bastion (see "To look at" of the two task sheets) ;
-T05 : single instance, window size kept ;
-T12 and T15b : a password in KWallet, the import of your real `~/.ssh/config` ;
-T21 and T21b : **the first real SSH session** (without bastion until T22), with a server missing from your
+- Batch 9: **ready** (T61 → T64d, M10: saved commands, SSH keys, quick RDP, panes), written on 2026-11-01.
+  Recommended order: that of the M10 table (each task sheet depends on the previous). Decisions made while
+  writing: `docs/10-fonctions-a-venir.md` § "Decisions made while writing batch 9".
+- From T17b, `npm run review` also starts the SSH test containers (podman, `npm run test:ssh`).
+- Awaiting Florian, in the real app (`npm run tauri dev`):
+  - T10 and T11: create, modify and delete a connection, with a bastion (see "To look at" of the two task sheets);
+  - T05: single instance, window size kept;
+  - T12 and T15b: a password in KWallet, the import of your real `~/.ssh/config` ;
+  - T21 and T21b: **the first real SSH session** (without bastion until T22), with a server missing from your
     `~/.ssh/known_hosts` to see the host key dialog.
-T22 : a session behind a real bastion (then two) ;
-T25 → T26b : an SFTP tab on one of your servers : browse, actions, download (`name (1).ext`, no `.part`
-    after cancel), upload via the selector and via drag-and-drop from Dolphin ;
-T28b (FreeRDP 3 installed) : a direct RDP session, then via bastion ; T29 : a real wake ; T30 : the status dots
+  - T22: a session behind a real bastion (then two);
+  - T25 → T26b: an SFTP tab on one of your servers: browse, actions, download (`name (1).ext`, no `.part`
+    after cancel), upload via the selector and via drag-and-drop from Dolphin;
+  - T28b (FreeRDP 3 installed): a direct RDP session, then via bastion; T29: a real wake; T30: the status dots
     on your network.
-T28c : an RDP session via bastion, twice in a row : the 2nd does not ask for the certificate again ;
-T30b : F5 in the real app closes the SSH sessions (`ss -tn` on the server side) ; focus returns to the terminal ;
-T31 → T32 : Settings on your real data, an export then an import in an empty profile ;
-T33 : the checkmark that gets drawn, and the tunnel in light theme ; T34 : the focus ring on a tab, the
-  tooltips of the SFTP bar ;
-T35 : the TunL bar under KDE (move, double-click to maximize, Close reddens on hover) ;
-T36 → T38 : an `npm run tauri build` (`tunl` package, menu entry, icon), then the Flatpak (`flatpak-builder`).
+  - T28c: an RDP session via bastion, twice in a row: the 2nd does not ask for the certificate again;
+  - T30b: F5 in the real app closes the SSH sessions (`ss -tn` on the server side); focus returns to the terminal;
+  - T31 → T32: Settings on your real data, an export then an import in an empty profile;
+  - T33: the checkmark that gets drawn, and the tunnel in light theme; T34: the focus ring on a tab, the
+  tooltips of the SFTP bar;
+  - T35: the TunL bar under KDE (move, double-click to maximize, Close reddens on hover);
+  - T36 → T38: an `npm run tauri build` (`tunl` package, menu entry, icon), then the Flatpak (`flatpak-builder`).
 
 ## How Florian runs a task sheet
 
-Goal set by Florian (2026-09-26) : **save the Claude quota as much as possible** and see how far the local model
+Goal set by Florian (2026-09-26): **save the Claude quota as much as possible** and see how far the local model
 goes. Claude therefore intervenes only **once per batch**, not once per task sheet.
 
 ```bash
-# one fresh session per task sheet
-# the model codes until `npm run review` is green
+cd ~/Documents/GitHub/TunL && opencode      # one fresh session per task sheet
+/tache T06                                  # the model codes until `npm run review` is green
 ```
 
-`/tache` sets the right model and the method that fits in the context of the local model : the task sheet index,
+`/tache` sets the right model and the method that fits in the context of the local model: the task sheet index,
 tests written by `scripts/contract-tests.mjs`, targeted reads, resume after compaction. A simple message
 ("I'll take care of T10") also works, since the rules are in `AGENTS.md`, but without these reminders.
 
-After each task sheet :
-1. **Quick check, without Claude** : `npm run review` (1 to 2 minutes). It includes `npm run rules` : project rules,
+After each task sheet:
+1. **Quick check, without Claude**: `npm run review` (1 to 2 minutes). It includes `npm run rules` : project rules,
    and the contract tests of all delivered task sheets still intact. The e2e also fail on a console error,
    and `expectSaneUi` checks the layout without captures (see `AGENTS.md`).
-Green : take a look at the app (`npm run tauri dev`, "To look at" section of the task sheet), then the next task sheet.
-Red, or model stuck on a block : new opencode session, then `/repare T06`. The model reruns the acceptance
+   - Green: take a look at the app (`npm run tauri dev`, "To look at" section of the task sheet), then the next task sheet.
+   - Red, or model stuck on a block: new opencode session, then `/repare T06`. The model reruns the acceptance
     and fixes its code without touching the tests.
-Still red after `/repare` : take the model of the **Fallback** column, or ask Claude "unblock T06".
-     « débloque T06 ».
-2. **At the end of a batch**, a single message to Claude : "review of batch N and write batch N+1". Claude
-   rereads the whole batch at once : acceptance, `project-rules: allow` exceptions, the "Where it stands" table of the `README.md`, targeted captures.
+   - Still red after `/repare` : take the model of the **Fallback** column, or ask Claude "unblock T06".
+     “débloque T06”.
+2. **At the end of a batch**, a single message to Claude: "review of batch N and write batch N+1". Claude
+   rereads the whole batch at once: acceptance, `project-rules: allow` exceptions, the "Where it stands" table of the `README.md`, targeted captures.
    It fixes if needed, turns each defect found into an automatic check, then writes the next task sheets.
 
-Note on the fly what is wrong on screen (text, alignment, color) : Claude will handle it at the batch review.
+Note on the fly what is wrong on screen (text, alignment, color): Claude will handle it at the batch review.
 
 ## Statuses
 
@@ -194,7 +194,7 @@ Note on the fly what is wrong on screen (text, alignment, color) : Claude will h
 
 ### M10 — New features (batches 8 and 9)
 
-Scope and decisions : `docs/10-fonctions-a-venir.md`.
+Scope and decisions: `docs/10-fonctions-a-venir.md`.
 
 | Task sheet | Title | Depends on | Risk | Fallback | Status |
 |---|---|---|---|---|---|
@@ -216,8 +216,8 @@ Scope and decisions : `docs/10-fonctions-a-venir.md`.
 | T64c | Split-terminal: close and reconnect a pane (store) | T64b | medium | Opus 5 · high | livrée |
 | T64d | Split-terminal: close and reconnect on the screen, status bar | T64c | medium | Opus 5 · high | livrée |
 
-## Chemin critique
 ## Critical path
+
 ```
 T01 → … → T12 ─┬─ T17 → … → T21b → T22 → T29 → T23 ─┬─ T24 → T25 → T25b → T26 → T26b
 T05b → T16 ─────┤                                     └─ T28 (with T27) → T28b
@@ -227,7 +227,7 @@ T27, T32 : parallelizable after T08 · T30 : after T09
 
 ## Batch writing of task sheets
 
-Starting from batch 2, the task sheets are in **contract** format (types, behavior, pitfalls, tests) : it is the
+Starting from batch 2, the task sheets are in **contract** format (types, behavior, pitfalls, tests): it is the
 local model that writes the code (see `AGENTS.md`).
 
 | Batch | Task sheets | Written when |
