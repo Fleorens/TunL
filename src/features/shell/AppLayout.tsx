@@ -14,6 +14,8 @@ import { SessionView } from "@/features/sessions/SessionView";
 import { useSessions } from "@/features/sessions/store";
 import { SETTINGS_TAB } from "@/features/sessions/tabs";
 import { SettingsView } from "@/features/settings/SettingsView";
+import { QuitDialog } from "@/features/shell/QuitDialog";
+import { useQuit } from "@/features/shell/quit-store";
 import { StatusBar } from "@/features/shell/StatusBar";
 import { Sidebar } from "@/features/shell/sidebar/Sidebar";
 import { TabBar } from "@/features/shell/TabBar";
@@ -21,6 +23,7 @@ import { TopBar } from "@/features/shell/TopBar";
 import { useUi } from "@/features/shell/ui-store";
 import { type ShortcutHandlers, useGlobalShortcuts } from "@/features/shell/use-global-shortcuts";
 import { useWindowChrome } from "@/features/shell/use-window-chrome";
+import { onCloseRequested } from "@/lib/events";
 import { cn } from "@/lib/utils";
 
 /** Split the active tab (the store refuses anything but an SSH tab). */
@@ -96,6 +99,10 @@ export function AppLayout() {
   useReachabilityPolling();
   useWindowChrome();
 
+  // Ask before the window closes: the answer is whether the pending quit may go. Subscribed once, unsubscribed on
+  // unmount (docs/01 §7), like the other listeners.
+  useEffect(() => onCloseRequested(() => useQuit.getState().request()), []);
+
   return (
     <div
       className={cn(
@@ -143,6 +150,7 @@ export function AppLayout() {
       <CommandPalette />
       <ShortcutsDialog />
       <CloseSessionDialog />
+      <QuitDialog />
       <PromptHost />
     </div>
   );

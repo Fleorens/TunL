@@ -6,6 +6,14 @@
     "restore": "Restaurer",
     "close": "Fermer la fenêtre"
   },
+  "quit": {
+    "title": "Quitter TunL ?",
+    "sessions_one": "{{count}} session est ouverte et sera fermée.",
+    "sessions_other": "{{count}} sessions sont ouvertes et seront fermées.",
+    "transfers_one": "{{count}} transfert n'est pas terminé et sera annulé.",
+    "transfers_other": "{{count}} transferts ne sont pas terminés et seront annulés.",
+    "confirm": "Quitter"
+  },
   "settings": {
     "title": "Paramètres",
     "sectionsLabel": "Sections des paramètres",

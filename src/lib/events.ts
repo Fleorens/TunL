@@ -11,7 +11,7 @@ import { type DragDropEvent, getCurrentWebview } from "@tauri-apps/api/webview";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import type { PromptRequest } from "@/bindings/PromptRequest";
 import { subscribeMockPrompts } from "./mock/prompts";
-import { subscribeMockWindowMaximized } from "./mock/window";
+import { subscribeMockCloseRequested, subscribeMockWindowMaximized } from "./mock/window";
 
 /** The global event the backend emits a prompt on. */
 export const PROMPT_EVENT = "tunl://prompt";
@@ -65,6 +65,32 @@ export function onWindowMaximized(handler: (maximized: boolean) => void): () => 
     };
   }
   return subscribeMockWindowMaximized(handler);
+}
+
+/**
+ * Ask before the window closes (T69b): call `handler` for every close the window poses (the cross, `Alt+F4`).
+ * It answers `true` to let the window go, `false` to keep it open; the answer must be synchronous, before
+ * `preventDefault()` returns. Returns the unsubscribe function.
+ */
+export function onCloseRequested(handler: () => boolean): () => void {
+  if (isTauri()) {
+    let unlisten: (() => void) | null = null;
+    let cancelled = false;
+    const appWindow = getCurrentWindow();
+    void appWindow
+      .onCloseRequested((event) => {
+        if (!handler()) event.preventDefault();
+      })
+      .then((fn) => {
+        unlisten = fn;
+        if (cancelled) fn();
+      });
+    return () => {
+      cancelled = true;
+      unlisten?.();
+    };
+  }
+  return subscribeMockCloseRequested(handler);
 }
 
 /** The drag-and-drop phases the window reports back (T26b). */

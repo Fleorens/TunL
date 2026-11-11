@@ -134,6 +134,7 @@ export const ipc = {
   windowToggleMaximize: () =>
     runOnWindow("window_toggle_maximize", (appWindow) => appWindow.toggleMaximize()),
   windowClose: () => runOnWindow("window_close", (appWindow) => appWindow.close()),
+  windowDestroy: () => runOnWindow("window_destroy", (appWindow) => appWindow.destroy()),
 
   // Import: preview a `~/.ssh/config`, then apply the selected candidates.
   importSshConfigPreview: (path: string | null) =>

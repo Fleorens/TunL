@@ -1,9 +1,10 @@
-// Mock of the window the TunL title bar controls (T35): the maximize state it follows and the command that
-// drops (or keeps) the decorations.
+// Mock of the window the TunL title bar controls (T35, T69b): the maximize state it follows, the command that
+// drops (or keeps) the decorations, and the close the app poses (or the destroy it forces).
 //
 // The window is never maximized by default; `window_toggle_maximize` inverts the state and tells every
 // subscriber of `onWindowMaximized` (events.ts), like the real resize event. `window_apply_title_bar` just
-// reports the chosen mode; `window_minimize` and `window_close` do nothing. Reset by `resetMockWindow()`.
+// reports the chosen mode; `window_minimize` does nothing. `window_close` asks every close handler (T69b) and
+// only closes when none keeps it open; `window_destroy` closes without asking. Reset by `resetMockWindow()`.
 import type { TitleBarMode } from "@/bindings/TitleBarMode";
 import type { WindowChrome } from "@/bindings/WindowChrome";
 import type { Handler } from "./data";
@@ -11,7 +12,11 @@ import { arg } from "./data";
 
 type MaximizedSubscriber = (maximized: boolean) => void;
 
+/** A close handler: `true` lets the window close, `false` keeps it open. */
+type CloseSubscriber = () => boolean;
+
 const subscribers = new Set<MaximizedSubscriber>();
+const closeSubscribers = new Set<CloseSubscriber>();
 let maximized = false;
 
 /** Register `handler` for every maximize/restore, and return its unsubscribe. */
@@ -22,8 +27,29 @@ export function subscribeMockWindowMaximized(handler: MaximizedSubscriber): () =
   };
 }
 
+/** Register `handler` for every close the window poses, and return its unsubscribe. */
+export function subscribeMockCloseRequested(handler: CloseSubscriber): () => void {
+  closeSubscribers.add(handler);
+  return () => {
+    closeSubscribers.delete(handler);
+  };
+}
+
 function notifyMaximized(): void {
   for (const handler of subscribers) handler(maximized);
+}
+
+/** True when every close handler lets the window go; one `false` keeps it open. */
+function mayClose(): boolean {
+  for (const handler of closeSubscribers) {
+    if (!handler()) return false;
+  }
+  return true;
+}
+
+/** A closed window: the e2e scenarios read this flag. */
+function setClosed(closed: boolean): void {
+  document.documentElement.dataset.windowClosed = String(closed);
 }
 
 /** The window chrome the top bar reads: the chosen mode, never forced (the mock keeps its decorations). */
@@ -48,12 +74,22 @@ export const windowHandlers: Record<string, Handler<Record<string, unknown>>> = 
   },
 
   window_close(state) {
+    // A handler that keeps the window open (T69b) leaves it as-is; otherwise the window closes.
+    setClosed(mayClose());
+    return { state, result: null };
+  },
+
+  window_destroy(state) {
+    // The deliberate quit: close without asking the handlers.
+    setClosed(true);
     return { state, result: null };
   },
 };
 
-/** Clear subscribers and the maximize state, for `resetMockBackend()`. */
+/** Clear subscribers, the maximize state and the closed flag, for `resetMockBackend()`. */
 export function resetMockWindow(): void {
   maximized = false;
   subscribers.clear();
+  closeSubscribers.clear();
+  setClosed(false);
 }
