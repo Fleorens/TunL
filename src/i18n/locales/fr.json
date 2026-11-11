@@ -770,6 +770,7 @@
       "clear": "Effacer les terminés",
       "rate": "{{rate}}/s",
       "done": "Terminé",
+      "queued": "En attente",
       "failed": "Échoué",
       "cancelled": "Annulé",
       "cancel": "Annuler {{name}}",

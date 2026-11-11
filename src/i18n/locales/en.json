@@ -768,6 +768,7 @@
       "clear": "Clear finished",
       "rate": "{{rate}}/s",
       "done": "Done",
+      "queued": "Waiting",
       "failed": "Failed",
       "cancelled": "Cancelled",
       "cancel": "Cancel {{name}}",

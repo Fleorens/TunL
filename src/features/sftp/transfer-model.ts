@@ -5,8 +5,11 @@ import type { TransferEvent } from "@/bindings/TransferEvent";
 
 /** A download or an upload (T26b owns the upload side). */
 export type TransferDirection = "download" | "upload";
-/** A running transfer, or one that reached a final state and will not move again. */
-export type TransferStatus = "running" | "done" | "failed" | "cancelled";
+/**
+ * Waiting for a free slot of its tab (`queued`), running, or one that reached a final state and will not move
+ * again (T68: a tab runs at most three transfers at a time, the others wait).
+ */
+export type TransferStatus = "queued" | "running" | "done" | "failed" | "cancelled";
 
 /** A transfer as the panel shows it: progress toward a total, and where it ended. */
 export interface Transfer {
