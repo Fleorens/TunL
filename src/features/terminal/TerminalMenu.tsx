@@ -16,6 +16,7 @@ import {
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
 import { useConnections } from "@/features/connections/store";
+import { findRun } from "@/features/sessions/runs";
 import { useSessions } from "@/features/sessions/store";
 import { sendSnippet } from "@/features/snippets/send-snippet";
 import { snippetsFor } from "@/features/snippets/snippet-model";
@@ -48,9 +49,10 @@ export function TerminalMenu({
   const { t } = useTranslation();
 
   // The session behind this terminal: its connection (for the offered commands) and its status (the submenu is
-  // disabled until it is connected). The snippets are read raw, then the offered ones are derived (no filter in
+  // disabled until it is connected). `sessionId` is the pane's id (PaneBody passes it), so `findRun` finds a
+  // pane other than the tab's own. The snippets are read raw, then the offered ones are derived (no filter in
   // the selector, so it does not rebuild every render).
-  const session = useSessions((s) => s.sessions.find((x) => x.id === sessionId));
+  const session = useSessions((s) => findRun(s.sessions, s.layouts, sessionId ?? ""));
   const connections = useConnections((s) => s.connections);
   const connectionId = session?.connectionId ?? null;
   const connection = useMemo(

@@ -253,11 +253,11 @@ test("the palette sends the command to the focused pane", async ({ page }) => {
 
 ## Acceptance criteria
 
-- [ ] `npm run review` passes, and `node scripts/contract-tests.mjs T66 --check` prints `OK` everywhere.
-- [ ] `grep -n "sessions.find" src/features/snippets/send-snippet.ts src/features/terminal/TerminalMenu.tsx` prints
+- [x] `npm run review` passes, and `node scripts/contract-tests.mjs T66 --check` prints `OK` everywhere.
+- [x] `grep -n "sessions.find" src/features/snippets/send-snippet.ts src/features/terminal/TerminalMenu.tsx` prints
       nothing.
-- [ ] `wc -l src/features/palette/CommandPalette.tsx`: 400 lines at most.
-- [ ] No new `project-rules: allow` exception.
+- [x] `wc -l src/features/palette/CommandPalette.tsx`: 400 lines at most.
+- [x] No new `project-rules: allow` exception.
 
 ## For Florian to look at
 
