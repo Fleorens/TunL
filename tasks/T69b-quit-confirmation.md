@@ -313,10 +313,10 @@ test("with a session open, closing asks first; Cancel stays, Quit closes", async
 
 ## Acceptance criteria
 
-- [ ] `npm run review` passes, and `node scripts/contract-tests.mjs T69b --check` prints `OK` everywhere.
-- [ ] `grep -rn "onCloseRequested" src --include=*.ts --include=*.tsx | grep -v "src/lib/events.ts" | grep -v test`
+- [x] `npm run review` passes, and `node scripts/contract-tests.mjs T69b --check` prints `OK` everywhere.
+- [x] `grep -rn "onCloseRequested" src --include=*.ts --include=*.tsx | grep -v "src/lib/events.ts" | grep -v test`
       shows only the import and the call in `AppLayout.tsx`.
-- [ ] No new `project-rules: allow` exception.
+- [x] No new `project-rules: allow` exception.
 - [ ] The dialog shows its two buttons on one line, Cancel then Quit, and reads correctly in French.
 
 ## For Florian to look at

@@ -232,7 +232,7 @@ Findings of the global review of 2026-11-09 (code reading, `npm run verify`, one
 | T67 | SFTP folder upload: every file keeps its name, no listing per file | T66 | medium | Opus 5 · high | livrée |
 | T68 | SFTP transfers: at most three at once per tab, the rest wait | T67 | medium | Sonnet 5 · high | livrée |
 | T69 | Quitting ends what was running: sessions, FreeRDP, edited files | T68 | **high** | Opus 5 · high | livrée |
-| T69b | Closing the window with sessions open asks first | T69 | medium | Sonnet 5 · high | prête |
+| T69b | Closing the window with sessions open asks first | T69 | medium | Sonnet 5 · high | livrée |
 | T70 | Public documents catch up with batches 7 to 10 | T69b | low | Haiku 4.5 · low | prête |
 
 ## Critical path
