@@ -210,12 +210,12 @@ async fn the_app_shutdown_without_an_edit_folder_is_fine() {
 
 ## Acceptance criteria
 
-- [ ] `npm run review` passes, and `node scripts/contract-tests.mjs T69 --check` prints `OK` everywhere.
-- [ ] `grep -c "\.track(" src-tauri/src/commands/ssh.rs src-tauri/src/commands/sftp.rs src-tauri/src/commands/rdp.rs src-tauri/src/commands/transfer.rs`
+- [x] `npm run review` passes, and `node scripts/contract-tests.mjs T69 --check` prints `OK` everywhere.
+- [x] `grep -c "\.track(" src-tauri/src/commands/ssh.rs src-tauri/src/commands/sftp.rs src-tauri/src/commands/rdp.rs src-tauri/src/commands/transfer.rs`
       prints at least 1 for each of the first three files and 2 for `transfer.rs`.
-- [ ] `grep -n "RunEvent::Exit" src-tauri/src/lib.rs` prints one line.
-- [ ] `git diff src-tauri/Cargo.lock` shows no new package.
-- [ ] No new `project-rules: allow` exception (the one on `expect` only moved).
+- [x] `grep -n "RunEvent::Exit" src-tauri/src/lib.rs` prints one line.
+- [x] `git diff src-tauri/Cargo.lock` shows no new package.
+- [x] No new `project-rules: allow` exception (the one on `expect` only moved).
 
 ## For Florian to look at
 

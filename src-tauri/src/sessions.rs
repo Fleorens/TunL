@@ -5,10 +5,12 @@
 //! when it ends; sending to a finished task fails like an unknown one.
 use std::collections::HashMap;
 use std::sync::Mutex;
+use std::time::Duration;
 
 use serde::Serialize;
 use tokio::sync::mpsc;
 use tokio_util::sync::CancellationToken;
+use tokio_util::task::task_tracker::{TaskTracker, TrackedFuture};
 use ts_rs::TS;
 use uuid::Uuid;
 
@@ -106,12 +108,15 @@ pub struct SessionHandle {
 #[derive(Default)]
 pub struct SessionRegistry {
     sessions: Mutex<HashMap<Uuid, SessionHandle>>,
+    /// Every session or transfer task spawned through `track`, so `shutdown` can wait for them to end.
+    tracker: TaskTracker,
 }
 
 impl SessionRegistry {
     pub fn new() -> Self {
         Self {
             sessions: Mutex::new(HashMap::new()),
+            tracker: TaskTracker::new(),
         }
     }
 
@@ -192,5 +197,25 @@ impl SessionRegistry {
             .lock()
             .map(|map| map.is_empty())
             .unwrap_or(true)
+    }
+
+    /// Wrap the task of a session (or of a transfer) so `shutdown` can wait for it. The wrapper is `'static`
+    /// when `future` is: it never borrows the registry.
+    pub fn track<F: Future>(&self, future: F) -> TrackedFuture<F> {
+        self.tracker.track_future(future)
+    }
+
+    /// Cancel every session (`close_all`), then wait until every tracked task has ended, at most `delay`.
+    /// `true` when they all ended in time. Calling it again is harmless.
+    pub async fn shutdown(&self, delay: Duration) -> bool {
+        // `close_all` releases the lock before cancelling, so no guard is held across the `.await` below.
+        self.close_all();
+        // `wait` only completes once the tracker is closed and empty: close it first. A closed tracker still
+        // accepts `track_future`, so a page reload (`end_all_sessions` alone) is unchanged.
+        self.tracker.close();
+        match tokio::time::timeout(delay, self.tracker.wait()).await {
+            Ok(()) => true,
+            Err(_) => false,
+        }
     }
 }

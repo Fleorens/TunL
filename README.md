@@ -73,6 +73,7 @@ What TunL relies on, beside the package's own dependencies (WebKitGTK 4.1):
 | `~/.ssh/config` import: preview, select hosts, choose a group, apply (T15, T15b) | |
 | Command palette (Ctrl+Shift+P / Ctrl+K): search connections, quick connect, toggle theme, keyboard shortcuts (F1) | |
 | Secrets: passwords and SSH key passphrases in the system keyring, saved/replaced/forgotten in the connection editor (T12) | |
+| Quitting the window cleanly: ends the SSH/SFTP sessions, closes the FreeRDP client TunL started and removes the edited local copies (T69) | |
 | Storage: `~/.config/io.github.fleorens.TunL/connections.json` (mode 0600, `.bak` copy) | |
 | SSH sessions in tabs: terminal, connecting steps, error card with Retry, end banner with Reconnect, through a chain of jump hosts (T21, T22) | |
 | Connection prompts: host key, password/passphrase (keyring), 2FA, changed host key (T21b) | |

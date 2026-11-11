@@ -1,5 +1,6 @@
 use std::path::PathBuf;
 use std::sync::Arc;
+use std::time::Duration;
 
 use tokio::sync::{Mutex, RwLock};
 
@@ -183,6 +184,19 @@ impl AppState {
         self.transfers.cancel_all();
         self.prompts.cancel_all();
         count
+    }
+
+    /// What quitting does: `end_all_sessions`, wait for the tracked tasks (`sessions.shutdown(delay)`), then
+    /// remove the edit folder when there is one (`clear_edits`; a failure is logged with `log::warn!`).
+    pub async fn shutdown(&self, delay: Duration) {
+        self.end_all_sessions();
+        let ended_in_time = self.sessions.shutdown(delay).await;
+        log::info!("shutting down, everything ended in time: {ended_in_time}");
+        if let Some(edit_dir) = &self.paths.edit_dir
+            && let Err(error) = crate::sftp::edit::clear_edits(edit_dir)
+        {
+            log::warn!("could not clear the edit folder: {error}");
+        }
     }
 }
 
