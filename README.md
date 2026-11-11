@@ -10,16 +10,20 @@
 
 - **SSH terminal in tabs** (xterm.js): password, private key with passphrase, SSH agent, keyboard-interactive
   (two-factor). Search, links, copy and paste, zoom.
+- **Panes**: split a terminal tab into up to four panes, side by side or stacked.
+- **Saved commands**: send a saved snippet from the palette or the terminal's right-click menu, as one paste
+  that never runs on its own.
+- **SSH keys**: list and generate ed25519 pairs, install a public key on a server like ssh-copy-id.
 - **Host keys checked** like OpenSSH (`~/.ssh/known_hosts` is read, never changed): a first connection shows the
   fingerprint, a changed key is refused with an explanation.
 - **Jump hosts**: chain up to four saved SSH connections; SSH, SFTP and RDP all go through them.
-- **SFTP explorer**: browse, create, rename, delete, permissions, downloads and uploads with progress, drag and drop
-  from the desktop.
+- **SFTP explorer**: browse, create, rename, delete, permissions; downloads and uploads of files and whole folders with progress, several at once, drag and drop from the desktop; edit a remote file in its application, each save sent back.
 - **RDP** through FreeRDP 3 in its own window, with the credentials passed on its standard input, never on its
   command line; behind a jump host too.
 - **Wake-on-LAN**, before connecting or on demand, and **reachability dots** for every connection.
-- **Organisation**: groups, tags, favorites, recents, instant filter, command palette (`Ctrl+Shift+P`), quick
-  connect (`user@host:port`), import of `~/.ssh/config`, export and import of your connections as a JSON file.
+- **Organisation**: groups, tags, favorites, recents, instant filter, reorderable tabs reopened at startup,
+  command palette (`Ctrl+Shift+P`), quick connect (`user@host:port`), import of `~/.ssh/config`,
+  export and import of your connections as a JSON file.
 - **Private**: passwords and passphrases live in the system keyring (Secret Service: KWallet, GNOME Keyring…). No
   account, no telemetry, no update check: TunL only connects where you ask it to.
 - English and French; light, dark or system theme; reduced motion.
