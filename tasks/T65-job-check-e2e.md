@@ -120,11 +120,11 @@ test("with TUNL_E2E_PORT the suite starts its own server and never reuses one", 
 
 ## Acceptance criteria
 
-- [ ] `npm run review` passes, and `node scripts/contract-tests.mjs T65 --check` prints `OK` everywhere.
-- [ ] `bash .devbox/check` ends with code 0, and its output shows the Playwright summary (`… passed`).
-- [ ] `npm run e2e` (without the variable) still uses port 1420.
-- [ ] `git ls-files -s .devbox/check` shows mode `100755`.
-- [ ] `git diff --stat` shows no file under `e2e/`, `src/features/` or `src-tauri/`.
+- [x] `npm run review` passes, and `node scripts/contract-tests.mjs T65 --check` prints `OK` everywhere.
+- [x] `bash .devbox/check` ends with code 0, and its output shows the Playwright summary (`… passed`).
+- [x] `npm run e2e` (without the variable) still uses port 1420.
+- [x] `git ls-files -s .devbox/check` shows mode `100755`.
+- [x] `git diff --stat` shows no file under `e2e/`, `src/features/` or `src-tauri/`.
 
 ## For Florian to look at
 

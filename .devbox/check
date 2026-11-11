@@ -1,10 +1,14 @@
 #!/usr/bin/env bash
-# Vérifications automatiques de Tunl : le pipeline « npm run verify » du projet.
-# Code 0 = tout passe. Les tests e2e (Playwright) n'y sont pas : ils demandent l'application lancée.
+# Automatic checks for Tunl: the project's "npm run verify" pipeline, then the end-to-end suite.
+# Code 0 = everything passes.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-# Dépendances : seulement si node_modules manque ou si le lock a changé
+# Dependencies: only if node_modules is missing or the lock changed
 if [[ ! -f node_modules/.package-lock.json || package-lock.json -nt node_modules/.package-lock.json ]]; then
   npm ci --no-audit --no-fund
 fi
 npm run verify
+
+# End-to-end tests: run them on a server of their own, on port 1521, so the check never reuses the Vite server of
+# another clone or a running `npm run dev` (playwright.config.ts would otherwise test someone else's code).
+TUNL_E2E_PORT=1521 npx playwright test --reporter=line

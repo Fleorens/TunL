@@ -7,12 +7,17 @@ const systemChromium = ["/usr/bin/chromium-browser", "/usr/bin/chromium"].find((
 );
 const executablePath = process.env.TUNL_CHROMIUM ?? systemChromium;
 
+// TUNL_E2E_PORT: run the suite on its own Vite server, on that port, never reusing one (the job check, or a
+// clone beside a running `npm run dev`).
+const ownPort = process.env.TUNL_E2E_PORT;
+const baseURL = `http://localhost:${ownPort ?? "1420"}`;
+
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
   reporter: [["list"]],
   use: {
-    baseURL: "http://localhost:1420",
+    baseURL,
     locale: "en-US",
     colorScheme: "dark",
     trace: "retain-on-failure",
@@ -24,10 +29,17 @@ export default defineConfig({
       use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } },
     },
   ],
-  webServer: {
-    command: "npm run dev",
-    url: "http://localhost:1420",
-    reuseExistingServer: true,
-    timeout: 60_000,
-  },
+  webServer: ownPort
+    ? {
+        command: `npx vite --port ${ownPort} --strictPort`,
+        url: baseURL,
+        reuseExistingServer: false,
+        timeout: 60_000,
+      }
+    : {
+        command: "npm run dev",
+        url: baseURL,
+        reuseExistingServer: true,
+        timeout: 60_000,
+      },
 });

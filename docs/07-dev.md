@@ -45,6 +45,7 @@ is missing, it stops and reports it.
 | `npm run rules` | project rules (`scripts/project-rules.mjs`) and the contract tests of every delivered sheet (`contract-tests.mjs --all`) |
 | `npm run verify` | typecheck + check + rules + test + verify:rust |
 | `npm run e2e` | Playwright scenarios in the system Chromium (`e2e/`), Vite server launched automatically (T05b). A test also fails on a console error (`e2e/support/test.ts`) |
+| `TUNL_E2E_PORT=<port> npm run e2e` | runs the suite on its own Vite server (a second clone, or a job), never reusing one |
 | `npm run review` | **everything**: `verify`, `test:ssh` (from T17b), then `e2e`. This is the recipe for a sheet |
 
 ## 3. Agent work loop
