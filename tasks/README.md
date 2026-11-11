@@ -229,7 +229,7 @@ Findings of the global review of 2026-11-09 (code reading, `npm run verify`, one
 |---|---|---|---|---|---|
 | T65 | The job check runs the end-to-end tests, on a port of its own | T64d | low | Sonnet 5 · low | livrée |
 | T66 | Saved commands follow the focused pane | T65 | low | Sonnet 5 · medium | livrée |
-| T67 | SFTP folder upload: every file keeps its name, no listing per file | T66 | medium | Opus 5 · high | prête |
+| T67 | SFTP folder upload: every file keeps its name, no listing per file | T66 | medium | Opus 5 · high | livrée |
 | T68 | SFTP transfers: at most three at once per tab, the rest wait | T67 | medium | Sonnet 5 · high | prête |
 | T69 | Quitting ends what was running: sessions, FreeRDP, edited files | T68 | **high** | Opus 5 · high | prête |
 | T69b | Closing the window with sessions open asks first | T69 | medium | Sonnet 5 · high | prête |

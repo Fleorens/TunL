@@ -214,11 +214,11 @@ async fn a_file_and_its_part_twin_both_keep_their_names() {
 
 ## Acceptance criteria
 
-- [ ] `npm run review` passes, and `node scripts/contract-tests.mjs T67 --check` prints `OK` everywhere.
-- [ ] `grep -n "reserve_remote(\|ops::list\|list(" src-tauri/src/sftp/tree_upload.rs` prints nothing
+- [x] `npm run review` passes, and `node scripts/contract-tests.mjs T67 --check` prints `OK` everywhere.
+- [x] `grep -n "reserve_remote(\|ops::list\|list(" src-tauri/src/sftp/tree_upload.rs` prints nothing
       (`reserve_remote_dir` is fine).
-- [ ] `src-tauri/src/sftp/ops.rs` and `src-tauri/src/sftp/transfer.rs` are unchanged (`git diff --stat`).
-- [ ] No new `project-rules: allow` exception.
+- [x] `src-tauri/src/sftp/ops.rs` and `src-tauri/src/sftp/transfer.rs` are unchanged (`git diff --stat`).
+- [x] No new `project-rules: allow` exception.
 
 ## For Florian to look at
 

@@ -11,11 +11,12 @@ use std::time::Instant;
 
 use russh_sftp::client::SftpSession;
 use russh_sftp::client::error::Error as SftpError;
+use russh_sftp::protocol::OpenFlags;
 use tokio::io::AsyncWriteExt;
 use tokio_util::sync::CancellationToken;
 
 use crate::error::{AppError, ErrorKind};
-use crate::sftp::ops::{is_taken, join, map_sftp_error, reserve_remote, suffixed, valid_name};
+use crate::sftp::ops::{is_taken, join, map_sftp_error, suffixed, valid_name};
 use crate::sftp::transfer::{
     Cumulative, Outcome, TransferEvent, TransferSink, copy, emit_final, local_io_error,
 };
@@ -133,7 +134,46 @@ async fn reserve_remote_dir(
     )))
 }
 
-/// Upload one local file to `target` through a free `.part` in its remote folder, renamed at the end.
+/// A free `.part` for `base` in `remote_parent`, opened with `CREATE | EXCLUDE | WRITE`, without listing the
+/// folder (T67): a name already taken (an `O_EXCL` collision, reported as `Failure`) moves on to the next
+/// `suffixed("<base>.part", n)`, up to 100 tries, then fails with a clear `Sftp` error, like `reserve_remote`.
+/// The final name is always `base`, so nothing is renamed to `name (1)` and no listing is spent per file.
+async fn reserve_part(
+    sftp: &SftpSession,
+    remote_parent: &str,
+    base: &str,
+) -> Result<(String, String, russh_sftp::client::fs::File), Outcome> {
+    let part = format!("{base}.part");
+    for n in 0..100 {
+        let candidate = if n == 0 {
+            join(remote_parent, &part)
+        } else {
+            join(remote_parent, &suffixed(&part, n))
+        };
+        match sftp
+            .open_with_flags(
+                &candidate,
+                OpenFlags::CREATE | OpenFlags::EXCLUDE | OpenFlags::WRITE,
+            )
+            .await
+        {
+            Ok(file) => return Ok((join(remote_parent, base), candidate, file)),
+            Err(error) if is_taken(&error) => continue,
+            Err(error) => {
+                return Err(Outcome::Failed(map_sftp_error(
+                    "create", &candidate, &error,
+                )));
+            }
+        }
+    }
+    Err(Outcome::Failed(AppError::new(
+        ErrorKind::Sftp,
+        "could not reserve a free name for the upload",
+    )))
+}
+
+/// Upload one local file to its own name in `remote_parent`, through a free `.part` opened without listing
+/// (T67), renamed at the end; the `.part` is removed on any failure or cancel.
 async fn copy_file(
     sftp: &SftpSession,
     file: &LocalFile,
@@ -149,10 +189,7 @@ async fn copy_file(
         .file_name()
         .and_then(|name| name.to_str())
         .unwrap_or("");
-    let (target, part, mut dst) = match reserve_remote(sftp, remote_parent, base).await {
-        Ok(reserved) => reserved,
-        Err(error) => return Err(Outcome::Failed(error)),
-    };
+    let (target, part, mut dst) = reserve_part(sftp, remote_parent, base).await?;
     let mut src = match tokio::fs::File::open(&file.local).await {
         Ok(file) => file,
         Err(error) => {
