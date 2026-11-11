@@ -4,6 +4,25 @@
 import type { TabLayout } from "./pane-model";
 import type { Session } from "./session-model";
 
+/**
+ * The session that has the keyboard: the focused pane of the active tab when it is split
+ * (`layouts[activeId].activePane`), else the tab itself. `null` when there is no active tab, when it is the
+ * Settings tab, or when the id is unknown.
+ */
+export function focusedRun(
+  sessions: readonly Session[],
+  layouts: Readonly<Record<string, TabLayout>>,
+  activeId: string | null,
+): Session | null {
+  if (activeId === null) return null;
+  const tab = sessions.find((session) => session.id === activeId);
+  if (!tab) return null;
+  const layout = layouts[activeId];
+  if (!layout) return tab;
+  if (layout.activePane === activeId) return tab;
+  return layout.panes.find((pane) => pane.id === layout.activePane) ?? null;
+}
+
 /** The session of a tab or of a pane, by its id; null when none. */
 export function findRun(
   sessions: readonly Session[],

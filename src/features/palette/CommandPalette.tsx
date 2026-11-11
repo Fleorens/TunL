@@ -30,6 +30,7 @@ import {
   type QuickTarget,
 } from "@/features/palette/quick-connect";
 import { openQuickSession, openSession, openSftpFrom } from "@/features/sessions/open-session";
+import { focusedRun } from "@/features/sessions/runs";
 import { useSessions } from "@/features/sessions/store";
 import { useSettings } from "@/features/settings/store";
 import { SHORTCUTS, type ShortcutId } from "@/features/shell/shortcuts";
@@ -79,15 +80,18 @@ export function CommandPalette() {
   // "Open in SFTP" for the active terminal tab: shown only when the active tab is SSH, and filtered like the
   // actions. It is not an action (not in `PALETTE_ACTIONS`), so it lives in its own group.
   const activeSession = useSessions((s) => s.sessions.find((x) => x.id === s.activeId));
+  // The session that has the keyboard: the focused pane of the active tab, or the tab itself. The saved commands
+  // are shown for it and sent to it; « Open in SFTP » above keeps the active tab.
+  const focused = useSessions((s) => focusedRun(s.sessions, s.layouts, s.activeId));
   const tabAction = useMemo(() => {
     if (activeSession?.kind !== "ssh") return null;
     const label = t("tabMenu.openSftp");
     return matchesSearch(label, search) ? label : null;
   }, [activeSession, search, t]);
 
-  // The saved commands offered on the active tab, like « Open in SFTP » (T58) but one row per command.
-  // Shown only for a connected SSH tab; the connection (a quick target has none) selects which are offered.
-  const snippetConnectionId = activeSession?.connectionId ?? null;
+  // The saved commands offered on the focused pane, like « Open in SFTP » (T58) but one row per command.
+  // Shown only for a connected SSH pane; the connection (a quick target has none) selects which are offered.
+  const snippetConnectionId = focused?.connectionId ?? null;
   const snippetConnection = useMemo(
     () =>
       snippetConnectionId ? (connections.find((c) => c.id === snippetConnectionId) ?? null) : null,
@@ -98,13 +102,13 @@ export function CommandPalette() {
     () => snippetsFor(allSnippets, snippetConnection),
     [allSnippets, snippetConnection],
   );
-  // Filtered by the translated label, and shown only for a connected SSH tab.
+  // Filtered by the translated label, and shown only for a connected SSH pane.
   const snippetEntries = useMemo(() => {
-    if (activeSession?.kind !== "ssh" || activeSession.status !== "connected") return [];
+    if (focused?.kind !== "ssh" || focused.status !== "connected") return [];
     return offeredSnippets.filter((snippet) =>
       matchesSearch(t("palette.sendSnippet", { name: snippet.name }), search),
     );
-  }, [activeSession, offeredSnippets, t, search]);
+  }, [focused, offeredSnippets, t, search]);
   const snippetIds = useMemo(() => snippetEntries.map((snippet) => snippet.id), [snippetEntries]);
 
   // The first visible item, so the highlight can reset to it whenever the list changes. For a quick target
@@ -226,7 +230,7 @@ export function CommandPalette() {
                       value={snippetValue(snippet.id)}
                       onSelect={() => {
                         closePalette();
-                        if (activeSession) sendSnippet(activeSession.id, snippet);
+                        if (focused) sendSnippet(focused.id, snippet);
                       }}
                     >
                       <span className="flex-1 truncate">
