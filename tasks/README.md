@@ -1,10 +1,10 @@
 # Implementation plan — TunL v1
 
-70 task sheets in 11 milestones, all written. Each task sheet fits in **one opencode session** of the local model.
+77 task sheets in 12 milestones, all written. Each task sheet fits in **one opencode session** of the local model.
 The orchestrator (Claude) writes the detailed task sheets **by batch**: each batch is adjusted after rereading what the model
 actually delivered. A task sheet that cites code signatures not yet written would end up lying.
 
-## Where we are (2026-11-01)
+## Where we are (2026-11-09)
 
 - Batches 1 to 5: **validated** (T01 → T30). Batch 5 review on 2026-10-20: four defects fixed and frozen
   (`e2e/review-lot5.spec.ts`, `src-tauri/src/sftp/transfer_reserve_tests.rs`), see the review commit.
@@ -19,6 +19,11 @@ actually delivered. A task sheet that cites code signatures not yet written woul
 - Batch 9: **ready** (T61 → T64d, M10: saved commands, SSH keys, quick RDP, panes), written on 2026-11-01.
   Recommended order: that of the M10 table (each task sheet depends on the previous). Decisions made while
   writing: `docs/10-fonctions-a-venir.md` § "Decisions made while writing batch 9".
+- Batch 9: **delivered, not validated yet** (T61 → T64d). The global review of 2026-11-09 found that saved
+  commands ignore panes (T66) and that `e2e/review-lot6.spec.ts` had been red on `main` since T62 (fixed at the
+  review; the job check did not run the e2e, T65). The screens of batch 9 are still to be looked at on captures.
+- Batch 10: **ready** (T65 → T70, M11), written on 2026-11-09 from that review. Recommended order: that of the M11
+  table, T65 first (it makes every later job run the e2e).
 - From T17b, `npm run review` also starts the SSH test containers (podman, `npm run test:ssh`).
 - Awaiting Florian, in the real app (`npm run tauri dev`):
   - T10 and T11: create, modify and delete a connection, with a bastion (see "To look at" of the two task sheets);
@@ -216,6 +221,20 @@ Scope and decisions: `docs/10-fonctions-a-venir.md`.
 | T64c | Split-terminal: close and reconnect a pane (store) | T64b | medium | Opus 5 · high | livrée |
 | T64d | Split-terminal: close and reconnect on the screen, status bar | T64c | medium | Opus 5 · high | livrée |
 
+### M11 — Global review 2 (batch 10)
+
+Findings of the global review of 2026-11-09 (code reading, `npm run verify`, one full e2e run).
+
+| Task sheet | Title | Depends on | Risk | Fallback | Status |
+|---|---|---|---|---|---|
+| T65 | The job check runs the end-to-end tests, on a port of its own | T64d | low | Sonnet 5 · low | prête |
+| T66 | Saved commands follow the focused pane | T65 | low | Sonnet 5 · medium | prête |
+| T67 | SFTP folder upload: every file keeps its name, no listing per file | T66 | medium | Opus 5 · high | prête |
+| T68 | SFTP transfers: at most three at once per tab, the rest wait | T67 | medium | Sonnet 5 · high | prête |
+| T69 | Quitting ends what was running: sessions, FreeRDP, edited files | T68 | **high** | Opus 5 · high | prête |
+| T69b | Closing the window with sessions open asks first | T69 | medium | Sonnet 5 · high | prête |
+| T70 | Public documents catch up with batches 7 to 10 | T69b | low | Haiku 4.5 · low | prête |
+
 ## Critical path
 
 ```
@@ -241,3 +260,4 @@ local model that writes the code (see `AGENTS.md`).
 | 7 | T43 → T53 | **validated** at the review of 2026-10-30 (written on 2026-10-27, `docs/09-revue-globale.md`) |
 | 8 | T54 → T60 (+ T57b) | **validated** at the review of 2026-10-31 (written on 2026-10-30) |
 | 9 | T61 → T64 (+ T61b, T62b, T64b, T64c, T64d) | written on 2026-11-01, at the review of batch 8 |
+| 10 | T65 → T70 (+ T69b) | written on 2026-11-09, at the global review (English sheets from here on) |

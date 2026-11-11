@@ -15,6 +15,8 @@ test("a real-length fingerprint is truncated in a narrow window, without a horiz
   await expect(rows).toHaveCount(3);
 
   for (const row of await rows.all()) {
+    // Since T62 the SSH keys sit above this list: bring the row into view, the check is about its width.
+    await row.scrollIntoViewIfNeeded();
     await expect(row.getByRole("button", { name: /^Forget / })).toBeInViewport();
     const overflow = await row.evaluate((li) => li.scrollWidth - li.clientWidth);
     expect(overflow).toBeLessThanOrEqual(0);
