@@ -69,13 +69,15 @@ pub async fn ssh_open(
     let sessions = state.sessions.clone();
     let prompts = state.prompts.clone();
     let ctx = state.ssh_context();
+    // A second clone so `track` borrows it while the block moves `sessions` (T69).
+    let registry = state.sessions.clone();
     // One sink for the wake step and the session, so both report through the same two channels.
     let sink: Arc<dyn SessionSink> = Arc::new(TauriSessionSink {
         on_event,
         on_output,
     });
 
-    tauri::async_runtime::spawn(async move {
+    tauri::async_runtime::spawn(registry.track(async move {
         // Wake first, and only connect when it finished (a failure or a closed tab stops here). The
         // cleanup below runs in every case.
         let woke = match wake {
@@ -95,7 +97,7 @@ pub async fn ssh_open(
         }
         sessions.remove(session_id);
         prompts.cancel_session(session_id);
-    });
+    }));
 
     Ok(())
 }

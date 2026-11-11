@@ -16,6 +16,17 @@ pub mod store;
 pub mod window_chrome;
 pub mod wol;
 
+use std::time::Duration;
+
+use tauri::{Emitter, Manager, webview::PageLoadEvent};
+
+use crate::paths::AppPaths;
+use crate::secrets::SecretStore;
+use crate::state::AppState;
+
+/// How long quitting waits for the tracked tasks to end before giving up (T69).
+const SHUTDOWN_DELAY: Duration = Duration::from_secs(2);
+
 #[cfg(test)]
 mod probe_dedup_tests;
 #[cfg(test)]
@@ -29,15 +40,11 @@ mod secrets_tests;
 #[cfg(test)]
 mod sessions_tests;
 #[cfg(test)]
+mod shutdown_tests;
+#[cfg(test)]
 mod window_chrome_tests;
 #[cfg(test)]
 mod wol_tests;
-
-use tauri::{Emitter, Manager, webview::PageLoadEvent};
-
-use crate::paths::AppPaths;
-use crate::secrets::SecretStore;
-use crate::state::AppState;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -47,7 +54,7 @@ pub fn run() {
         log::LevelFilter::Info
     };
 
-    tauri::Builder::default()
+    let app = tauri::Builder::default()
         // Must stay the first plugin: a second launch focuses the running window instead.
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
             focus_main_window(app);
@@ -121,9 +128,17 @@ pub fn run() {
             }
         })
         .invoke_handler(invoke_handler())
-        .run(tauri::generate_context!())
+        .build(tauri::generate_context!())
         // project-rules: allow no-panic-in-app-code — run() has no caller to hand an error to
         .expect("error while running TunL");
+    // On quit, end what the page was running and wait for the tracked tasks to finish (T69).
+    app.run(|handle, event| {
+        if let tauri::RunEvent::Exit = event
+            && let Some(state) = handle.try_state::<AppState>()
+        {
+            tauri::async_runtime::block_on(state.shutdown(SHUTDOWN_DELAY));
+        }
+    });
 }
 
 /// Every command of the app. Generic over the runtime so `commands/ipc_tests.rs` can drive it with `MockRuntime`.

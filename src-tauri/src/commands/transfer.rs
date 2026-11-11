@@ -67,7 +67,9 @@ pub async fn sftp_download<R: Runtime>(
     let token = CancellationToken::new();
     state.transfers.insert(transfer_id, token.clone())?;
     let transfers = state.transfers.clone();
-    tauri::async_runtime::spawn(async move {
+    // A second clone so `track` borrows it while the block moves `transfers` (T69).
+    let registry = state.sessions.clone();
+    tauri::async_runtime::spawn(registry.track(async move {
         let sink = ChannelSink(on_event);
         // An lstat that fails leaves the file path, whose own `Failed` reports the error as before.
         if matches!(is_dir(&session, &remote_path).await, Ok(true)) {
@@ -76,7 +78,7 @@ pub async fn sftp_download<R: Runtime>(
             download(&session, &remote_path, &dir, token, &sink).await;
         }
         transfers.remove(transfer_id);
-    });
+    }));
     Ok(())
 }
 
@@ -101,7 +103,9 @@ pub async fn sftp_upload(
     let token = CancellationToken::new();
     state.transfers.insert(transfer_id, token.clone())?;
     let transfers = state.transfers.clone();
-    tauri::async_runtime::spawn(async move {
+    // A second clone so `track` borrows it while the block moves `transfers` (T69).
+    let registry = state.sessions.clone();
+    tauri::async_runtime::spawn(registry.track(async move {
         let sink = ChannelSink(on_event);
         let local = PathBuf::from(local_path);
         // `lstat`: a real folder goes whole (T56); a symlink to a folder is not one here, so it falls to
@@ -123,7 +127,7 @@ pub async fn sftp_upload(
             upload(&session, &local, &remote_dir, token, &sink).await;
         }
         transfers.remove(transfer_id);
-    });
+    }));
     Ok(())
 }
 

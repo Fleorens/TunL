@@ -149,13 +149,15 @@ where
     // Everything the spawned task needs, cloned out of `state` before the command returns.
     let sessions = state.sessions.clone();
     let prompts = state.prompts.clone();
+    // A second clone so `track` borrows it while the block moves `sessions` (T69).
+    let registry = state.sessions.clone();
     let sink: Arc<dyn SessionSink> = Arc::new(EventSink { on_event });
 
-    tauri::async_runtime::spawn(async move {
+    tauri::async_runtime::spawn(registry.track(async move {
         run(sink, cancel).await;
         sessions.remove(session_id);
         prompts.cancel_session(session_id);
-    });
+    }));
 
     Ok(())
 }
