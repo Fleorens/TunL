@@ -84,6 +84,7 @@ What TunL relies on, beside the package's own dependencies (WebKitGTK 4.1):
 | SFTP uploads: Upload files (several at once) and drag-and-drop from the desktop, beside an existing name (T26b) | |
 | SFTP multi-select: select several files (Ctrl, Shift, Ctrl+A) and download or delete them at once (T54) | |
 | SFTP folder download: a whole folder from its menu, as one transfer with its file count; links skipped (T55) | |
+| SFTP transfers: at most three at a time per tab, the others wait their turn (oldest first) (T68) | |
 | SFTP edit: open a remote file in its application from the menu, push each save back in place, warn before a large file, ask before replacing a version changed on the server (T57, T57b) | |
 | Open a terminal tab in SFTP (tab menu or palette), and a terminal in the SFTP folder shown (T58) | |
 | Tabs: drag to reorder, Ctrl+Shift+PgUp/PgDn, duplicate, close others / to the right with one confirmation (T59) | |

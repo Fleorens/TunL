@@ -23,6 +23,7 @@ interface TransfersPanelProps {
 
 /** The final state of a transfer, in words: done, cancelled, or the title of its error. */
 function statusText(transfer: Transfer, t: TFunction): string {
+  if (transfer.status === "queued") return t("sftp.transfers.queued");
   if (transfer.status === "done") return t("sftp.transfers.done");
   if (transfer.status === "cancelled") return t("sftp.transfers.cancelled");
   // A folder uploads whole (T56), so a folder that fails is just a failed transfer: the generic
@@ -38,9 +39,9 @@ async function reveal(path: string): Promise<void> {
   }
 }
 
-/** The action on the right of a line: Cancel while it runs, Show in folder once a download is done. */
+/** The action on the right of a line: Cancel while it runs or waits, Show in folder once a download is done. */
 function rowAction(transfer: Transfer, t: TFunction) {
-  if (transfer.status === "running") {
+  if (transfer.status === "running" || transfer.status === "queued") {
     const label = t("sftp.transfers.cancel", { name: transfer.name });
     return (
       <IconButton
@@ -135,7 +136,10 @@ export function TransfersPanel({ sessionId }: TransfersPanelProps) {
   if (active.length === 0) return null;
 
   const locale = i18n.language;
-  const finished = active.some((transfer) => transfer.status !== "running");
+  const finished = active.some(
+    (transfer) =>
+      transfer.status === "done" || transfer.status === "failed" || transfer.status === "cancelled",
+  );
 
   return (
     <Collapsible open={open} onOpenChange={setOpen} className="border-t border-border">

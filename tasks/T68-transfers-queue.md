@@ -226,10 +226,10 @@ test("clearing the finished transfers keeps the waiting ones", async () => {
 
 ## Acceptance criteria
 
-- [ ] `npm run review` passes, and `node scripts/contract-tests.mjs T68 --check` prints `OK` everywhere.
-- [ ] `git diff --stat` shows no file under `src-tauri/` and no change to `src/lib/ipc.ts` or `src/lib/mock/`.
-- [ ] `wc -l src/features/sftp/transfers-store.ts`: 400 lines at most.
-- [ ] No new `project-rules: allow` exception.
+- [x] `npm run review` passes, and `node scripts/contract-tests.mjs T68 --check` prints `OK` everywhere.
+- [x] `git diff --stat` shows no file under `src-tauri/` and no change to `src/lib/ipc.ts` or `src/lib/mock/`.
+- [x] `wc -l src/features/sftp/transfers-store.ts`: 400 lines at most.
+- [x] No new `project-rules: allow` exception.
 - [ ] A waiting row reads "Waiting" ("En attente" in French) and its cancel button sits where a running row's does.
 
 ## For Florian to look at
