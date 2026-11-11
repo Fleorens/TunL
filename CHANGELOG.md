@@ -5,6 +5,37 @@ and the versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- SFTP: select several files (Ctrl, Shift, Ctrl+A) to download or delete them at once; download or upload a whole
+  folder as one transfer; transfers wait their turn, three at a time per tab.
+- SFTP: edit a remote file in its application; each save is sent back, with a question when the file changed on the
+  server meanwhile.
+- Open an SFTP tab from a terminal tab, and a terminal in the folder shown.
+- Tabs: drag to reorder, duplicate, close the others or those to the right; reopen last time's tabs at startup.
+- Terminal: split a tab into up to four panes, side by side or stacked; a right-click menu (copy, paste, saved
+  commands).
+- Saved commands: sent from the palette or the terminal menu as one paste, never run on their own.
+- SSH keys: list and generate ed25519 pairs, install a public key on a server.
+- Quick RDP: an `rdp://` address opens an RDP session without saving a connection.
+- Closing the window with sessions open asks first.
+- A Fedora repository on Copr (`strelok/tunl`).
+
+### Changed
+
+- Quitting closes the SSH sessions, the RDP windows TunL started and the local copies of edited files.
+
+### Fixed
+
+- Sidebar: the list scrolls on its own; a collapsed group stays collapsed after a search.
+- Editor: a double click on Save no longer creates two connections.
+- Sessions: the error card names the failed step and how to fix it; a port that accepts TCP without speaking SSH no
+  longer blocks the tab.
+- SFTP: two uploads of the same name no longer corrupt the file; a link to a file downloads like a file; an upload
+  no longer brings the explorer back to its start folder; a folder upload keeps every file name.
+- Terminal: a very large output no longer freezes the window.
+- Saved commands reach the focused pane of a split tab.
+
 ## [0.1.0] — 2026-10-23 — first preview
 
 ### Added

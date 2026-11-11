@@ -177,10 +177,10 @@ test("AGENTS.md no longer says the documents are in French", () => {
 
 ## Acceptance criteria
 
-- [ ] `npm run review` passes, and `node scripts/contract-tests.mjs T70 --check` prints `OK` everywhere.
-- [ ] `git diff --stat` shows only `CHANGELOG.md`, `README.md`, `AGENTS.md`, `src/docs-catch-up.test.ts`, this sheet
+- [x] `npm run review` passes, and `node scripts/contract-tests.mjs T70 --check` prints `OK` everywhere.
+- [x] `git diff --stat` shows only `CHANGELOG.md`, `README.md`, `AGENTS.md`, `src/docs-catch-up.test.ts`, this sheet
       and `tasks/README.md`.
-- [ ] `test -L CLAUDE.md` succeeds (still a symbolic link).
+- [x] `test -L CLAUDE.md` succeeds (still a symbolic link).
 
 ## For Florian to look at
 
