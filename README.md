@@ -17,7 +17,9 @@
 - **Host keys checked** like OpenSSH (`~/.ssh/known_hosts` is read, never changed): a first connection shows the
   fingerprint, a changed key is refused with an explanation.
 - **Jump hosts**: chain up to four saved SSH connections; SSH, SFTP and RDP all go through them.
-- **SFTP explorer**: browse, create, rename, delete, permissions; downloads and uploads of files and whole folders with progress, several at once, drag and drop from the desktop; edit a remote file in its application, each save sent back.
+- **SFTP explorer**: browse, create, rename, delete, permissions; downloads and uploads of files and whole
+  folders with progress, several at once, drag and drop from the desktop; edit a remote file in its application,
+  each save sent back.
 - **RDP** through FreeRDP 3 in its own window, with the credentials passed on its standard input, never on its
   command line; behind a jump host too.
 - **Wake-on-LAN**, before connecting or on demand, and **reachability dots** for every connection.
@@ -50,10 +52,10 @@ sudo dnf install ./tunl-*.x86_64.rpm     # Fedora
 chmod +x tunl_*_amd64.AppImage && ./tunl_*_amd64.AppImage
 ```
 
-You can also build a Flatpak for immutable distros (Silverblue, Kinoite, SteamOS…) from this repository: it builds offline from
-the two files in `packaging/flatpak/` (regenerate them with `npm run flatpak:sources` after a lockfile changes), with
-`flatpak-builder --user --install --force-clean build packaging/flatpak/io.github.fleorens.TunL.yml`, needing the GNOME 51
-runtime and the `rust-stable`, `node22` Flathub extensions.
+You can also build a Flatpak for immutable distros (Silverblue, Kinoite, SteamOS…) from this repository: it builds
+offline from the two files in `packaging/flatpak/` (regenerate them with `npm run flatpak:sources` after a lockfile
+changes), with `flatpak-builder --user --install --force-clean build packaging/flatpak/io.github.fleorens.TunL.yml`,
+needing the GNOME 51 runtime and the `rust-stable`, `node22` Flathub extensions.
 
 What TunL relies on, beside the package's own dependencies (WebKitGTK 4.1):
 - a **Secret Service** keyring (KWallet on Plasma, GNOME Keyring elsewhere) to remember passwords;
@@ -78,7 +80,7 @@ What TunL relies on, beside the package's own dependencies (WebKitGTK 4.1):
 | Command palette (Ctrl+Shift+P / Ctrl+K): search connections, quick connect, toggle theme, keyboard shortcuts (F1) | |
 | Secrets: passwords and SSH key passphrases in the system keyring, saved/replaced/forgotten in the connection editor (T12) | |
 | Quitting the window cleanly: ends the SSH/SFTP sessions, closes the FreeRDP client TunL started and removes the edited local copies (T69) | |
-| Closing the window with something live open (a session, a transfer): TunL asks first, the same « Confirmer avant de fermer un onglet connecté » setting decides, and « Quitter » drops the window (T69b) | |
+| Closing the window with something live open (a session, a transfer): TunL asks first, the same « Confirm before closing a connected tab » setting decides, and « Quit » drops the window (T69b) | |
 | Storage: `~/.config/io.github.fleorens.TunL/connections.json` (mode 0600, `.bak` copy) | |
 | SSH sessions in tabs: terminal, connecting steps, error card with Retry, end banner with Reconnect, through a chain of jump hosts (T21, T22) | |
 | Connection prompts: host key, password/passphrase (keyring), 2FA, changed host key (T21b) | |

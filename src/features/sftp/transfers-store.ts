@@ -15,9 +15,15 @@ type Transfers = Record<string, Transfer>;
 interface TransfersState {
   transfers: Transfers;
 
-  /** Start a download of `entry` on `sessionId`, and follow its events until it ends. */
+  /**
+   * Start a download of `entry` on `sessionId`. Resolves once the transfer is registered and started or
+   * queued, before the backend call ends: its events keep arriving through the channel afterwards.
+   */
   download: (sessionId: string, entry: RemoteEntry) => Promise<void>;
-  /** Start an upload of `localPath` to `remoteDir`; call `onDone` when it reaches a final state (T26b). */
+  /**
+   * Start an upload of `localPath` to `remoteDir`; call `onDone` when it reaches a final state (T26b).
+   * Resolves once the upload is registered and started or queued, before the backend call ends.
+   */
   upload: (
     sessionId: string,
     localPath: string,
@@ -54,25 +60,32 @@ function runningCount(get: () => TransfersState, sessionId: string, excludeId?: 
 }
 
 /**
- * The oldest `queued` transfer of `sessionId`, in creation order: the `transfers` record keeps insertion order,
- * so `Object.values` yields oldest first (do not sort by id).
+ * The oldest `queued` transfer of `sessionId` that can still start, in creation order: the `transfers` record
+ * keeps insertion order, so `Object.values` yields oldest first (do not sort by id). A queued transfer whose
+ * `pending` entry is gone can never start, so it is passed over and the next one takes its place.
  */
 function nextQueued(get: () => TransfersState, sessionId: string): Transfer | undefined {
   return Object.values(get().transfers).find(
-    (transfer) => transfer.sessionId === sessionId && transfer.status === "queued",
+    (transfer) =>
+      transfer.sessionId === sessionId && transfer.status === "queued" && pending.has(transfer.id),
   );
 }
 
 /**
- * Start the oldest waiting transfer of `sessionId`: launch it. Nothing to do when the tab has no waiting transfer
- * left, so every tab keeps its own three slots and never waits for another.
+ * Fill the free slots of `sessionId`: while the tab runs fewer than MAX_RUNNING_TRANSFERS, start the oldest
+ * waiting transfer that can still start. A queued transfer whose `pending` entry is gone can never start (its
+ * ipc closure is lost), so it is passed over and the next one takes its place: a slot is never left empty
+ * while another waiting transfer could run. `launch` marks the transfer running synchronously and drops its
+ * pending entry, so every pass makes progress and the loop ends.
  */
 function promote(get: () => TransfersState, sessionId: string): void {
-  const queued = nextQueued(get, sessionId);
-  if (!queued) return;
-  const entry = pending.get(queued.id);
-  if (!entry) return;
-  entry.start();
+  while (runningCount(get, sessionId) < MAX_RUNNING_TRANSFERS) {
+    const queued = nextQueued(get, sessionId);
+    if (!queued) return;
+    const entry = pending.get(queued.id);
+    if (!entry) return;
+    entry.start();
+  }
 }
 
 /**
@@ -114,10 +127,12 @@ function launch(
   const apply = eventApplier(set, get, id, onDone);
   pending.delete(id);
   const current = get().transfers[id];
+  // The transfer was cleared from the store in the meantime: there is nothing to start, and no entry to write.
+  if (!current) return;
   // A deferred start must never run a transfer that was cancelled in the meantime; a running one (started at once)
   // needs no re-mark.
-  if (current && current.status !== "running" && current.status !== "queued") return;
-  if (current?.status !== "running") {
+  if (current.status !== "running" && current.status !== "queued") return;
+  if (current.status !== "running") {
     set((state) => ({
       transfers: { ...state.transfers, [id]: { ...current, status: "running" } },
     }));
@@ -218,10 +233,5 @@ export const useTransfers = create<TransfersState>()((set, get) => ({
       }
       return { transfers: next };
     });
-    // Drop the pending entries of this tab that are no longer waiting: only the still-queued transfers keep theirs.
-    for (const id of pending.keys()) {
-      const transfer = get().transfers[id];
-      if (transfer?.sessionId === sessionId && transfer.status !== "queued") pending.delete(id);
-    }
   },
 }));

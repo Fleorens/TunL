@@ -1,5 +1,6 @@
 // The window-close confirmation (T69b): whether the window may close now, or what a quit would end while the
-// dialog is shown. Pure store: `request` reads the live counts, `confirm`/`cancel` only change what is shown.
+// dialog is shown. Not a pure store, by design: `request` reads the sessions, transfers and settings stores to
+// decide, and `confirm` drops the window through `ipc.windowDestroy`. Only `pending` is state here.
 
 import type { StoreApi, UseBoundStore } from "zustand";
 import { create } from "zustand";

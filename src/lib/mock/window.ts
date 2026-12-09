@@ -47,9 +47,13 @@ function mayClose(): boolean {
   return true;
 }
 
-/** A closed window: the e2e scenarios read this flag. */
+/** A closed window: the e2e scenarios read this flag. An open window carries no flag at all. */
 function setClosed(closed: boolean): void {
-  document.documentElement.dataset.windowClosed = String(closed);
+  if (closed) {
+    document.documentElement.dataset.windowClosed = "true";
+  } else {
+    delete document.documentElement.dataset.windowClosed;
+  }
 }
 
 /** The window chrome the top bar reads: the chosen mode, never forced (the mock keeps its decorations). */

@@ -80,9 +80,11 @@ pub async fn sftp_edit<R: Runtime>(
     }
 
     // Watch the local file for saves and push them back. It removes itself from the registry when it ends.
+    // The task is tracked so `shutdown` waits for it: a push in flight must not be cut short.
     let edits = state.edits.clone();
+    let sessions = state.sessions.clone();
     let local_for_watch = local.clone();
-    tauri::async_runtime::spawn(async move {
+    tauri::async_runtime::spawn(sessions.track(async move {
         run_edit_watch(
             session,
             &remote_path,
@@ -94,7 +96,7 @@ pub async fn sftp_edit<R: Runtime>(
         )
         .await;
         edits.remove(edit_id);
-    });
+    }));
 
     Ok(())
 }

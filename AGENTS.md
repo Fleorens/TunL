@@ -6,7 +6,8 @@ An orchestrator wrote the architecture (`docs/`) and split the work into task sh
 
 ## Language
 
-- Everything written for an agent is in English: this file and new task sheets. Sheets up to T64d are still in French: read them as they are, the code stays in English.
+- Everything written for an agent is in English: this file and new task sheets. Sheets up to T64d are still in
+  French: read them as they are, the code stays in English.
 - Code, identifiers, comments and commits: English.
 - Your **final report** is in **French**: Florian reads it.
 - Tokens parsed by the scripts keep their spelling: the statuses `livrée` / `validée` in `tasks/README.md`, and
