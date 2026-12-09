@@ -4,7 +4,7 @@
 %global debug_package %{nil}
 
 Name:           tunl
-Version:        0.1.0
+Version:        0.2.0
 Release:        1%{?dist}
 Summary:        Connect to your servers over SSH, SFTP and RDP
 License:        GPL-3.0-or-later
@@ -72,5 +72,9 @@ install -Dm644 src-tauri/icons/icon.png $RPM_BUILD_ROOT%{_datadir}/icons/hicolor
 %{_datadir}/icons/hicolor/512x512/apps/tunl.png
 
 %changelog
+* Wed Dec 09 2026 Fleorens <96118195+Fleorens@users.noreply.github.com> - 0.2.0-1
+- Saved commands, SSH key generation and install, split terminal, quick RDP, SFTP transfer queue,
+  clean quit; fixes for Wayland input, SFTP edit and quick connection keys.
+
 * Sun Oct 25 2026 Fleorens <96118195+Fleorens@users.noreply.github.com> - 0.1.0-1
 - Initial package built for COPR.

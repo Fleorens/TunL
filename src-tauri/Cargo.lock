@@ -5834,7 +5834,7 @@ dependencies = [
 
 [[package]]
 name = "tunl"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "hmac 0.13.0",
  "log",

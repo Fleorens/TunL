@@ -24,6 +24,9 @@ actually delivered. A task sheet that cites code signatures not yet written woul
   review; the job check did not run the e2e, T65). The screens of batch 9 are still to be looked at on captures.
 - Batch 10: **ready** (T65 → T70, M11), written on 2026-11-09 from that review. Recommended order: that of the M11
   table, T65 first (it makes every later job run the e2e).
+- Batches 9 and 10: **validated** on 2026-12-09 (`npm run review` green, screens of the mock looked at, review points
+  of the batch 10 jobs fixed). Released as v0.2.0 with three fixes outside any sheet: XWayland in a Wayland session
+  (a typed word was sent twice), SFTP Edit refuses a file that would run, quick connection tries `~/.ssh` keys.
 - From T17b, `npm run review` also starts the SSH test containers (podman, `npm run test:ssh`).
 - Awaiting Florian, in the real app (`npm run tauri dev`):
   - T10 and T11: create, modify and delete a connection, with a bastion (see "To look at" of the two task sheets);
@@ -211,15 +214,15 @@ Scope and decisions: `docs/10-fonctions-a-venir.md`.
 | T58 | SSH ↔ SFTP in one click (open in SFTP, terminal in the folder) | T57b | low | Sonnet 5 · medium | validée |
 | T59 | Tabs: drag to reorder, tab menu (duplicate, close others) | T58 | medium | Sonnet 5 · medium | validée |
 | T60 | Reopen the tabs from last time (setting Never / Ask / Always) | T59 | low | Sonnet 5 · medium | validée |
-| T61 | Saved commands: model, `snippets.json`, commands, ipc and mock | T60 | medium | Sonnet 5 · high | livrée |
-| T61b | Saved commands: palette, terminal menu, Settings | T61 | medium | Sonnet 5 · medium | livrée |
-| T62 | SSH keys: generate an ed25519 pair | T61b | medium | Opus 5 · high | livrée |
-| T62b | SSH keys: install the public key on a server | T62 | medium | Opus 5 · high | livrée |
-| T63 | Quick RDP without saving (takes over the contract of T51 on `rdp://`) | T62b | medium | Sonnet 5 · high | livrée |
-| T64 | Split-terminal: model and store | T63 | medium | Opus 5 · high | livrée |
-| T64b | Split-terminal: rendering, resizing, focus, shortcuts | T64 | **high** | Opus 5 · high | livrée |
-| T64c | Split-terminal: close and reconnect a pane (store) | T64b | medium | Opus 5 · high | livrée |
-| T64d | Split-terminal: close and reconnect on the screen, status bar | T64c | medium | Opus 5 · high | livrée |
+| T61 | Saved commands: model, `snippets.json`, commands, ipc and mock | T60 | medium | Sonnet 5 · high | validée |
+| T61b | Saved commands: palette, terminal menu, Settings | T61 | medium | Sonnet 5 · medium | validée |
+| T62 | SSH keys: generate an ed25519 pair | T61b | medium | Opus 5 · high | validée |
+| T62b | SSH keys: install the public key on a server | T62 | medium | Opus 5 · high | validée |
+| T63 | Quick RDP without saving (takes over the contract of T51 on `rdp://`) | T62b | medium | Sonnet 5 · high | validée |
+| T64 | Split-terminal: model and store | T63 | medium | Opus 5 · high | validée |
+| T64b | Split-terminal: rendering, resizing, focus, shortcuts | T64 | **high** | Opus 5 · high | validée |
+| T64c | Split-terminal: close and reconnect a pane (store) | T64b | medium | Opus 5 · high | validée |
+| T64d | Split-terminal: close and reconnect on the screen, status bar | T64c | medium | Opus 5 · high | validée |
 
 ### M11 — Global review 2 (batch 10)
 
@@ -227,13 +230,13 @@ Findings of the global review of 2026-11-09 (code reading, `npm run verify`, one
 
 | Task sheet | Title | Depends on | Risk | Fallback | Status |
 |---|---|---|---|---|---|
-| T65 | The job check runs the end-to-end tests, on a port of its own | T64d | low | Sonnet 5 · low | livrée |
-| T66 | Saved commands follow the focused pane | T65 | low | Sonnet 5 · medium | livrée |
-| T67 | SFTP folder upload: every file keeps its name, no listing per file | T66 | medium | Opus 5 · high | livrée |
-| T68 | SFTP transfers: at most three at once per tab, the rest wait | T67 | medium | Sonnet 5 · high | livrée |
-| T69 | Quitting ends what was running: sessions, FreeRDP, edited files | T68 | **high** | Opus 5 · high | livrée |
-| T69b | Closing the window with sessions open asks first | T69 | medium | Sonnet 5 · high | livrée |
-| T70 | Public documents catch up with batches 7 to 10 | T69b | low | Haiku 4.5 · low | livrée |
+| T65 | The job check runs the end-to-end tests, on a port of its own | T64d | low | Sonnet 5 · low | validée |
+| T66 | Saved commands follow the focused pane | T65 | low | Sonnet 5 · medium | validée |
+| T67 | SFTP folder upload: every file keeps its name, no listing per file | T66 | medium | Opus 5 · high | validée |
+| T68 | SFTP transfers: at most three at once per tab, the rest wait | T67 | medium | Sonnet 5 · high | validée |
+| T69 | Quitting ends what was running: sessions, FreeRDP, edited files | T68 | **high** | Opus 5 · high | validée |
+| T69b | Closing the window with sessions open asks first | T69 | medium | Sonnet 5 · high | validée |
+| T70 | Public documents catch up with batches 7 to 10 | T69b | low | Haiku 4.5 · low | validée |
 
 ## Critical path
 

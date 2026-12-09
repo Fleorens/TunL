@@ -5,6 +5,8 @@ and the versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.0] — 2026-12-09
+
 ### Added
 
 - SFTP: select several files (Ctrl, Shift, Ctrl+A) to download or delete them at once; download or upload a whole
@@ -35,6 +37,12 @@ and the versions follow [Semantic Versioning](https://semver.org/).
   no longer brings the explorer back to its start folder; a folder upload keeps every file name.
 - Terminal: a very large output no longer freezes the window.
 - Saved commands reach the focused pane of a split tab.
+- Terminal: in a Wayland session, a typed word was sent twice (`apt update` became `apt apt update`); TunL now runs
+  through XWayland when it is there (set `GDK_BACKEND` to choose otherwise).
+- SFTP: Edit refuses a file the default application would run instead of opening (`.exe`, `.desktop`, `.jar`,
+  binaries…).
+- SFTP: when a transfer ends, every free slot of the tab is filled again; the quit dialog counts live.
+- Quick connection: the default keys of `~/.ssh` are tried after the agent, before the password.
 
 ## [0.1.0] — 2026-10-23 — first preview
 
@@ -55,5 +63,6 @@ and the versions follow [Semantic Versioning](https://semver.org/).
 - English and French; light, dark and system themes; reduced motion.
 - Packages: `.deb`, `.rpm`, AppImage, with a desktop entry and AppStream metadata.
 
-[Unreleased]: https://github.com/Fleorens/TunL/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/Fleorens/TunL/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/Fleorens/TunL/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/Fleorens/TunL/releases/tag/v0.1.0
