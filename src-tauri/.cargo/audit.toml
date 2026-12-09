@@ -5,4 +5,8 @@ ignore = [
   # attacker. TunL never decrypts with RSA: it only signs, once per sign-in, with the user's own RSA key. No fixed
   # release exists yet; drop this line as soon as russh depends on one.
   "RUSTSEC-2023-0071",
+  # russh: its agent *server* signs with confirm-constrained keys without asking. TunL only uses the agent client
+  # (it talks to the user's agent) and never runs an agent server. The fix is russh 0.65, a breaking upgrade from
+  # the frozen 0.63: drop this line when the stack moves to it.
+  "RUSTSEC-2026-0495",
 ]
