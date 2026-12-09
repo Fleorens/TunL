@@ -28,6 +28,8 @@ mod authorized_keys_line_tests;
 #[cfg(test)]
 mod authorized_keys_tests;
 #[cfg(test)]
+mod edit_check_tests;
+#[cfg(test)]
 mod ops_tests;
 #[cfg(test)]
 mod transfer_reserve_tests;

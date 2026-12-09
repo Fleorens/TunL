@@ -58,8 +58,64 @@ pub enum EditEvent {
 }
 
 /// The base name of a remote path, so the local copy keeps it (S11: a plain name only).
-fn base_name(remote: &str) -> &str {
+pub(crate) fn base_name(remote: &str) -> &str {
     remote.rsplit('/').next().unwrap_or("")
+}
+
+/// File extensions the desktop's default application would run instead of opening in an editor
+/// (`.exe` runs in Wine, `.desktop` is a launcher, `.jar`, `.AppImage`, a binary…).
+const RUNNABLE_EXTENSIONS: &[&str] = &[
+    "app",
+    "apk",
+    "appimage",
+    "bat",
+    "bin",
+    "cmd",
+    "com",
+    "deb",
+    "desktop",
+    "dll",
+    "dmg",
+    "elf",
+    "exe",
+    "flatpak",
+    "flatpakref",
+    "flatpakrepo",
+    "jar",
+    "kexe",
+    "lnk",
+    "msi",
+    "pkg",
+    "rpm",
+    "run",
+    "scr",
+    "snap",
+    "so",
+    "url",
+];
+
+/// Refuse a downloaded file the edit must not hand to the desktop's default application: a runnable
+/// extension (the application would run the file), or binary content (a NUL byte in the first bytes).
+/// `name` is the base name, `head` the first bytes of the copy (at most 8192). An empty file is
+/// editable; a name without extension is decided by its content only.
+pub fn check_editable(name: &str, head: &[u8]) -> AppResult<()> {
+    let extension = name.rsplit_once('.').map_or("", |(_, ext)| ext);
+    if RUNNABLE_EXTENSIONS
+        .iter()
+        .any(|runnable| extension.eq_ignore_ascii_case(runnable))
+    {
+        return Err(AppError::new(
+            ErrorKind::Validation,
+            "this file type would run instead of opening in an editor",
+        ));
+    }
+    if head.contains(&0) {
+        return Err(AppError::new(
+            ErrorKind::Validation,
+            "this is not a text file",
+        ));
+    }
+    Ok(())
 }
 
 /// Create `dir` (and its parents) at mode 0700 at once, never leaving a looser window (S9).
