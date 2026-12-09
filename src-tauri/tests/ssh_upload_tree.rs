@@ -44,6 +44,21 @@ impl Events {
     }
 }
 
+/// Records the events, and cancels the transfer at its first `Progress`.
+struct CancelOnProgress {
+    events: Events,
+    stop: CancellationToken,
+}
+
+impl TransferSink for CancelOnProgress {
+    fn event(&self, event: TransferEvent) {
+        if matches!(event, TransferEvent::Progress { .. }) {
+            self.stop.cancel();
+        }
+        self.events.event(event);
+    }
+}
+
 /// A link to the target, its SFTP session, and a fresh remote directory.
 async fn sftp(env: &TestEnv, dir: &std::path::Path) -> (SshLink, SftpSession, String) {
     let target = SshTarget {
@@ -162,15 +177,14 @@ async fn a_cancelled_folder_upload_leaves_no_part_file_on_the_server() {
     let photos = local_tree(local.path());
     std::fs::write(photos.join("big.bin"), vec![7u8; 8 * 1024 * 1024]).unwrap();
 
+    // Cancel at the first bytes reported: a timer is outrun by a fast runner (the upload ends first).
     let cancel = CancellationToken::new();
-    let stop = cancel.clone();
-    tokio::spawn(async move {
-        tokio::time::sleep(Duration::from_millis(50)).await;
-        stop.cancel();
-    });
-    let events = Events::default();
+    let events = CancelOnProgress {
+        events: Events::default(),
+        stop: cancel.clone(),
+    };
     upload_dir(&sftp, &photos, &base, cancel, &events).await;
-    assert_eq!(events.all().last(), Some(&TransferEvent::Cancelled));
+    assert_eq!(events.events.all().last(), Some(&TransferEvent::Cancelled));
 
     let mut parts = Vec::new();
     let mut stack = vec![base.clone()];
