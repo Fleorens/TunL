@@ -64,5 +64,5 @@ and the versions follow [Semantic Versioning](https://semver.org/).
 - Packages: `.deb`, `.rpm`, AppImage, with a desktop entry and AppStream metadata.
 
 [Unreleased]: https://github.com/Fleorens/TunL/compare/v0.2.0...HEAD
-[0.2.0]: https://github.com/Fleorens/TunL/compare/v0.1.0...v0.2.0
+[0.2.0]: https://github.com/Fleorens/TunL/releases/tag/v0.2.0
 [0.1.0]: https://github.com/Fleorens/TunL/releases/tag/v0.1.0

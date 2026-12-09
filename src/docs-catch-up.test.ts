@@ -10,9 +10,9 @@ function flat(text: string): string {
   return text.replace(/\s+/g, " ");
 }
 
-/** The `[Unreleased]` section, up to the next version heading. */
+/** The section of the release that shipped batches 7 to 10 (0.2.0), up to the next version heading. */
 function unreleased(): string {
-  const start = changelog.indexOf("## [Unreleased]");
+  const start = changelog.indexOf("## [0.2.0]");
   const end = changelog.indexOf("\n## [", start + 1);
   return flat(changelog.slice(start, end === -1 ? undefined : end));
 }
