@@ -1,5 +1,6 @@
 //! SSH building blocks that build and test without a server (T17).
 pub mod auth;
+pub mod auth_default;
 pub mod auth_secret;
 pub mod chain;
 pub mod connect;
@@ -13,6 +14,8 @@ pub mod link;
 pub mod session;
 pub mod shell;
 
+#[cfg(test)]
+mod auth_default_tests;
 #[cfg(test)]
 mod auth_tests;
 #[cfg(test)]

@@ -9,6 +9,7 @@ use russh::client::Handle;
 use russh::keys::agent::client::AgentClient;
 use uuid::Uuid;
 
+use super::auth_default;
 use super::auth_secret;
 use crate::error::{AppError, AppResult, ErrorKind};
 use crate::model::SshAuth;
@@ -26,7 +27,9 @@ pub enum AuthPlan {
         path: String,
     },
     Agent,
-    /// Quick connection: the agent if there is one, else a password (nothing can be saved).
+    /// Quick connection: the agent if there is one, else the user's default private keys
+    /// (`~/.ssh/id_ed25519`, `~/.ssh/id_ecdsa`, `~/.ssh/id_rsa`, unencrypted only), else a
+    /// password (nothing can be saved).
     Auto,
 }
 
@@ -68,6 +71,17 @@ pub fn expand_home(path: &str, home: Option<&Path>) -> PathBuf {
             .unwrap_or_else(|| PathBuf::from(path)),
         _ => PathBuf::from(path),
     }
+}
+
+/// The default private key files OpenSSH tries, in this order, under `home/.ssh`: only the ones
+/// that exist as regular files (a directory named like a key is ignored).
+pub fn default_key_paths(home: &Path) -> Vec<PathBuf> {
+    const DEFAULT_KEYS: [&str; 3] = ["id_ed25519", "id_ecdsa", "id_rsa"];
+    DEFAULT_KEYS
+        .iter()
+        .map(|name| home.join(".ssh").join(name))
+        .filter(|path| path.is_file())
+        .collect()
 }
 
 /// Authenticate `target` with its plan.
@@ -121,7 +135,8 @@ async fn authenticate_agent(
 }
 
 /// The quick connection: the agent if there is one (socket present and at least one identity, any
-/// agent error ignored), else a password that cannot be saved (no connection id).
+/// agent error ignored), then the user's default private keys under `~/.ssh` (OpenSSH order,
+/// unencrypted only), else a password that cannot be saved (no connection id).
 async fn authenticate_auto(
     handle: &mut Handle<ClientHandler>,
     target: &AuthTarget,
@@ -129,6 +144,11 @@ async fn authenticate_auto(
 ) -> AppResult<()> {
     if let Some(socket) = &ctx.agent_socket
         && auth_secret::agent_signs(handle, socket, target, ctx).await
+    {
+        return Ok(());
+    }
+    if let Some(home) = std::env::home_dir()
+        && auth_default::default_keys_sign(handle, &home, target, ctx).await
     {
         return Ok(());
     }

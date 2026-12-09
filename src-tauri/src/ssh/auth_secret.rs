@@ -165,9 +165,9 @@ pub async fn authenticate_password(
     }
 }
 
-/// The public-key step shared by `Key` and the agent: load the hash, offer the key, fall back to a
-/// second factor when the server asks for one.
-async fn offer_key(
+/// The public-key step shared by `Key`, the agent, and the default keys: load the hash, offer the
+/// key, fall back to a second factor when the server asks for one.
+pub(crate) async fn offer_key(
     handle: &mut Handle<ClientHandler>,
     key: russh::keys::PrivateKey,
     target: &AuthTarget,
